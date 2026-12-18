@@ -5224,7 +5224,9 @@
     .weekly-view.is-active {
       transform: translateX(0);
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
+      z-index: 38;
     }
     .wk-topbar {
       position: relative;
@@ -5500,9 +5502,9 @@
       transition: opacity 0.52s ease, transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .wk-rep-slide.is-current .wk-st1-card { opacity: 1; transform: translateY(0); }
-    .wk-rep-slide.is-current .wk-st1-card:nth-child(2) { transition-delay: 0.06s; }
-    .wk-rep-slide.is-current .wk-st1-card:nth-child(3) { transition-delay: 0.16s; }
-    .wk-rep-slide.is-current .wk-st1-card:nth-child(4) { transition-delay: 0.26s; }
+    .wk-rep-slide.is-current .wk-st1-card:nth-child(1) { transition-delay: 0.05s; }
+    .wk-rep-slide.is-current .wk-st1-card:nth-child(2) { transition-delay: 0.15s; }
+    .wk-rep-slide.is-current .wk-st1-card:nth-child(3) { transition-delay: 0.25s; }
     .wk-st1-tag {
       display: inline-flex;
       align-items: center;
@@ -11289,8 +11291,7 @@
       };
 
       renderTrackBrowser();
-    })();
-  
+
       /* =======================================================================
          VIEW 6: WEEKLY 3D COTTON-PAPER CHECK-IN & 5-STEP REPORT ARCHIVE
          ======================================================================= */
@@ -11384,7 +11385,7 @@
 
         // ---------- Real Nene Data Aggregator for 5-Step Report ----------
         const getWeeklyRealData = () => {
-          const deck = state.decks[state.lang] || { lexicon: [], scenario: [] };
+          const deck = (state.archives && state.archives[state.lang]) || { lexicon: [], scenario: [] };
           const scenarios = deck.scenario || [];
           const lexicons = deck.lexicon || [];
           const medals = state.medals || [];
@@ -11597,6 +11598,7 @@
         let lastDragPos = { x: 0, y: 0 };
         let hoveredTrayIdx = -1;
         let rubbingDayIdx = -1;
+        let peelingPlaced = null;
 
         const wkPointer = { x: 0, y: 0, ndcX: 0, ndcY: 0, down: false };
         const wkRaycaster = new THREE.Raycaster();
@@ -12356,6 +12358,24 @@
                 const localPt = hit.object.worldToLocal(hit.point.clone());
                 rubPlacedStickerAt(rubbingDayIdx, localPt);
                 wkCanvas.setPointerCapture?.(e.pointerId);
+                return;
+              }
+            }
+
+            // 3. Check already-sealed stickers so user can peel them off by dragging
+            const sealedMeshes = placedStickerMeshes.filter((m, idx) => m && state.weeklyCheckin.days[idx].sealed);
+            if (sealedMeshes.length) {
+              const sHits = wkRaycaster.intersectObjects(sealedMeshes);
+              if (sHits.length) {
+                const hit = sHits[0];
+                const dIdx = hit.object.userData.dayIdx;
+                peelingPlaced = {
+                  dayIdx: dIdx,
+                  themeIdx: state.weeklyCheckin.days[dIdx].themeIdx || 0,
+                  startX: e.clientX,
+                  startY: e.clientY
+                };
+                wkCanvas.setPointerCapture?.(e.pointerId);
               }
             }
           });
@@ -12363,6 +12383,38 @@
           wkCanvas.addEventListener('pointermove', (e) => {
             updateNdc(e);
             wkRaycaster.setFromCamera(new THREE.Vector2(wkPointer.ndcX, wkPointer.ndcY), wkCamera);
+
+            // Peel off an already-sealed sticker once dragged > 8px
+            if (peelingPlaced && wkPointer.down) {
+              if (Math.hypot(e.clientX - peelingPlaced.startX, e.clientY - peelingPlaced.startY) > 8) {
+                const dIdx = peelingPlaced.dayIdx;
+                dragThemeIdx = peelingPlaced.themeIdx;
+                peelingPlaced = null;
+
+                if (placedStickerMeshes[dIdx]) {
+                  bottomPageMesh.remove(placedStickerMeshes[dIdx]);
+                  placedStickerMeshes[dIdx] = null;
+                }
+                state.weeklyCheckin.days[dIdx] = {
+                  sealed: false, placed: false, themeIdx: 0, offsetX: 0, offsetY: 0, rot: 0, flatness: 0
+                };
+                saveState();
+                if (countSealed() === 0) targetMagicReveal = 0;
+                syncUnlockButton();
+                redrawBottomInnerTexture(0);
+                redrawTopInnerTexture(0);
+
+                dragStickerMesh = createStickerMesh(dragThemeIdx);
+                wkScene.add(dragStickerMesh);
+                const pt = new THREE.Vector3();
+                wkRaycaster.ray.intersectPlane(wkDragPlane, pt);
+                dragStickerMesh.position.copy(pt);
+                lastDragPos = { x: pt.x, y: pt.y };
+                dragVel = { x: 0, y: 0 };
+                wkSfx.peel();
+              }
+              return;
+            }
 
             if (dragStickerMesh) {
               const pt = new THREE.Vector3();
@@ -12409,6 +12461,7 @@
           const endPointer = () => {
             wkPointer.down = false;
             rubbingDayIdx = -1;
+            peelingPlaced = null;
             if (dragStickerMesh) {
               // Raycast onto bottom inner page to see if dropped in an empty day slot
               wkRaycaster.setFromCamera(new THREE.Vector2(wkPointer.ndcX, wkPointer.ndcY), wkCamera);
@@ -12593,19 +12646,20 @@
         if (btnHomeOpen) btnHomeOpen.addEventListener('click', () => { playSfx('clack'); openWeeklyView(); });
         btnWkHome.addEventListener('click', () => { playSfx('clack'); closeWeeklyView(); });
 
-        // Home right-swipe gesture -> opens Weekly 3D Cotton Folio
+        // Home right-swipe gesture -> opens Weekly 3D Cotton Folio (capture phase so 3D canvas never swallows it)
         let homeSwipeStart = null;
         viewHome.addEventListener('pointerdown', (e) => {
+          if (!viewHome.classList.contains('is-active') || wkActive) return;
           if (e.target.closest('button')) return;
           homeSwipeStart = { x: e.clientX, y: e.clientY, t: Date.now() };
-        }, { passive: true });
-        viewHome.addEventListener('pointerup', (e) => {
+        }, { capture: true, passive: true });
+        window.addEventListener('pointerup', (e) => {
           if (!homeSwipeStart) return;
           const dx = e.clientX - homeSwipeStart.x;
           const dy = e.clientY - homeSwipeStart.y;
           const dt = Date.now() - homeSwipeStart.t;
           homeSwipeStart = null;
-          if (dx > 64 && Math.abs(dx) > Math.abs(dy) * 1.35 && dt < 650 && appState === 'IDLE') {
+          if (viewHome.classList.contains('is-active') && !wkActive && dx > 56 && Math.abs(dx) > Math.abs(dy) * 1.25 && dt < 750 && appState === 'IDLE') {
             playSfx('clack');
             openWeeklyView();
           }
@@ -12998,6 +13052,7 @@
         btnRepClose.addEventListener('click', () => { playSfx('clack'); reportOverlay.classList.remove('is-open'); });
       })();
 
+      })();
   </script>
 </body>
 </html>
