@@ -1,17 +1,11 @@
 {
   "name": "Nene · 3D Acoustic Deck",
   "short_name": "Nene",
-  "description": "Tactile 3D cassette language archive with voice recording, typing drills, and neural pronunciation.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#EAE8E3",
+  "background_color": "#18191C",
   "theme_color": "#18191C",
   "icons": [
-    {
-      "src": "./icon.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "./icon.png", "sizes": "192x192", "type": "image/png" }
   ]
 }
