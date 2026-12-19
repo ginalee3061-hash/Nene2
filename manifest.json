@@ -2,6 +2,7 @@
   "name": "Nene · 3D Acoustic Deck",
   "short_name": "Nene",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#18191C",
   "theme_color": "#18191C",
