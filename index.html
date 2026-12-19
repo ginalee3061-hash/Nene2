@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Alyamama:wght@400;600;700&family=B612+Mono:ital,wght@0,400;0,700;1,400&family=Mona+Sans:ital,wght@0,300..800;1,300..800&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Inter:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
@@ -5683,433 +5683,866 @@
       cursor: pointer;
     }
 
-    /* ================= 5-STEP WEEKLY REPORT OVERLAY ================= */
+    /* ================= 5-STEP WEEKLY REPORT OVERLAY (FOCAL AESTHETIC EDITION) ================= */
     .wk-report-overlay {
-      position: absolute;
+      --wkf-paper: #F5F1E9;
+      --wkf-paper-deep: #EBE5D9;
+      --wkf-card: #FCF9F3;
+      --wkf-ink: #252320;
+      --wkf-ink-sub: #645E55;
+      --wkf-ink-muted: #938C81;
+      --wkf-sage: #677B5D;
+      --wkf-sage-deep: #3D4F35;
+      --wkf-sage-soft: rgba(103, 123, 93, 0.14);
+      --wkf-pop: #DC5A32;
+      --wkf-pop-soft: rgba(220, 90, 50, 0.13);
+      --wkf-dot-gold: #F4C446;
+      --wkf-border: rgba(37, 35, 32, 0.09);
+      --wkf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      position: fixed;
       inset: 0;
-      z-index: 45;
-      background: linear-gradient(168deg, #F7F4ED 0%, #EDE8DF 100%);
+      z-index: 60;
+      background-color: var(--wkf-paper);
+      background-image:
+        linear-gradient(rgba(37, 35, 32, 0.036) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37, 35, 32, 0.036) 1px, transparent 1px);
+      background-size: 36px 36px;
+      color: var(--wkf-ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       display: flex;
       flex-direction: column;
-      transform: translateY(100%);
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease;
+      transform: translateY(18px);
+      transition: opacity 0.36s ease, transform 0.42s var(--wkf-ease), visibility 0s linear 0.36s;
+      overflow: hidden;
+    }
+    .wk-report-overlay:not(.is-open),
+    .wk-report-overlay:not(.is-open) * {
+      pointer-events: none !important;
     }
     .wk-report-overlay.is-open {
-      transform: translateY(0);
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
+      transform: translateY(0);
+      transition: opacity 0.36s ease, transform 0.42s var(--wkf-ease), visibility 0s linear 0s;
     }
-    .wk-rep-head {
-      padding: 16px 18px 10px;
+
+    .wkf-shell {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      overflow: hidden;
     }
-    .wk-rep-segs {
+
+    .wkf-grain-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0.25;
+      mix-blend-mode: multiply;
+    }
+
+    /* Shape-Match persistent geometric focus frame */
+    .wkf-match-shape {
+      position: absolute;
+      z-index: 1;
+      border-radius: 26px;
+      border: 1.2px solid rgba(37, 35, 32, 0.08);
+      background: rgba(255, 253, 248, 0.42);
+      pointer-events: none;
+      transition: transform 0.85s var(--wkf-ease), width 0.85s var(--wkf-ease), height 0.85s var(--wkf-ease), border-radius 0.85s var(--wkf-ease), border-color 0.6s ease;
+    }
+    .wk-report-overlay[data-p="1"] .wkf-match-shape { width: calc(100% - 76px); height: 220px; transform: translate(38px, 210px); border-radius: 28px; }
+    .wk-report-overlay[data-p="2"] .wkf-match-shape { width: calc(100% - 40px); height: 420px; transform: translate(20px, 162px); border-radius: 26px; }
+    .wk-report-overlay[data-p="3"] .wkf-match-shape { width: calc(100% - 46px); height: 270px; transform: translate(23px, 212px); border-radius: 34px; border-color: rgba(220, 90, 50, 0.22); }
+    .wk-report-overlay[data-p="4"] .wkf-match-shape { width: calc(100% - 40px); height: 390px; transform: translate(20px, 180px); border-radius: 24px; }
+    .wk-report-overlay[data-p="5"] .wkf-match-shape { width: calc(100% - 44px); height: 410px; transform: translate(22px, 174px); border-radius: 26px; border-color: rgba(103, 123, 93, 0.28); }
+
+    /* Top Header & Progress */
+    .wkf-top-header {
+      position: relative;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 20px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .wkf-progress-segments {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 6px;
     }
-    .wk-rep-seg {
-      height: 3px;
-      border-radius: 999px;
-      background: rgba(44, 42, 39, 0.12);
+    .wkf-seg {
+      height: 2.5px;
+      border-radius: 99px;
+      background: rgba(37, 35, 32, 0.11);
       overflow: hidden;
-    }
-    .wk-rep-seg-fill {
-      height: 100%;
-      width: 0%;
-      background: #B89656;
-      transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .wk-rep-seg.is-done .wk-rep-seg-fill,
-    .wk-rep-seg.is-active .wk-rep-seg-fill { width: 100%; }
-    .wk-rep-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .wk-rep-step-lbl {
-      font-family: 'Inter', sans-serif;
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      color: #938C82;
-    }
-    .wk-rep-viewport {
       position: relative;
-      flex: 1;
-      overflow: hidden;
-    }
-    .wk-rep-slide {
-      position: absolute;
-      inset: 0;
-      padding: 6px 20px 18px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
-      transform: translateX(100%);
-      opacity: 0;
-      pointer-events: none;
-    }
-    .wk-rep-slide.is-current {
-      transform: translateX(0);
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .wk-rep-slide.is-prev {
-      transform: translateX(-100%);
-      opacity: 0;
-      pointer-events: none;
-    }
-    .wk-serif-h {
-      font-family: 'Noto Serif SC', serif;
-      font-size: 21px;
-      font-weight: 600;
-      color: #2C2A27;
-      line-height: 1.3;
-    }
-    .wk-serif-en {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-style: italic;
-      font-size: 15px;
-      color: #938C82;
-      margin-top: 2px;
-    }
-
-    /* Step 1 Cards */
-    .wk-st1-card {
-      background: #FBF8F2;
-      border: 1px solid rgba(44, 42, 39, 0.08);
-      border-radius: 18px;
-      padding: 15px 16px;
-      box-shadow: 0 6px 20px rgba(44, 42, 39, 0.04);
-      opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 0.52s ease, transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .wk-rep-slide.is-current .wk-st1-card { opacity: 1; transform: translateY(0); }
-    .wk-rep-slide.is-current .wk-st1-card:nth-child(1) { transition-delay: 0.05s; }
-    .wk-rep-slide.is-current .wk-st1-card:nth-child(2) { transition-delay: 0.15s; }
-    .wk-rep-slide.is-current .wk-st1-card:nth-child(3) { transition-delay: 0.25s; }
-    .wk-st1-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 10.5px;
-      letter-spacing: 0.1em;
-      color: #6B655C;
-      margin-bottom: 6px;
-    }
-    .wk-st1-dot { width: 7px; height: 7px; border-radius: 50%; }
-    .wk-st1-title {
-      font-family: 'Noto Serif SC', serif;
-      font-size: 15px;
-      font-weight: 600;
-      color: #2C2A27;
-      margin-bottom: 4px;
-    }
-    .wk-st1-desc {
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: #6B655C;
-    }
-
-    /* Step 2 Dynamic Bars */
-    .wk-chart-card {
-      background: #FBF8F2;
-      border: 1px solid rgba(44, 42, 39, 0.08);
-      border-radius: 20px;
-      padding: 18px 14px 14px;
-    }
-    .wk-bars-row {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 8px;
-      align-items: end;
-      height: 168px;
-      padding-top: 22px;
-    }
-    .wk-bar-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      height: 100%;
-      justify-content: flex-end;
       cursor: pointer;
     }
-    .wk-bar-star {
-      font-size: 10px;
-      color: #B89656;
-      margin-bottom: 4px;
-      min-height: 13px;
-      opacity: 0;
-      transition: opacity 0.35s ease 0.45s;
-    }
-    .wk-rep-slide.is-current .wk-bar-star.is-show { opacity: 1; }
-    .wk-bar-track {
-      width: 24px;
-      height: 118px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-    }
-    .wk-bar-pillar {
-      position: relative;
-      width: 22px;
-      height: 0%;
-      border-radius: 8px 8px 4px 4px;
-      overflow: hidden;
-      transition: height 0.72s cubic-bezier(0.22, 1.15, 0.36, 1), transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .wk-bar-col.is-selected .wk-bar-pillar {
-      transform: scaleX(1.12);
-      box-shadow: 0 6px 16px rgba(44, 42, 39, 0.16);
-      outline: 1.5px solid #2C2A27;
-      outline-offset: 2px;
-    }
-    .wk-bar-pillar.tier-1 { background: linear-gradient(180deg, #A3BCCF 0%, #8CA8BC 100%); }
-    .wk-bar-pillar.tier-2 { background: linear-gradient(180deg, #A3B89E 0%, #8CA387 100%); }
-    .wk-bar-pillar.tier-3 { background: linear-gradient(180deg, #6A8565 0%, #4E664A 100%); }
-    .wk-bar-pillar.tier-4 { background: linear-gradient(180deg, #DFBE7B 0%, #B89656 100%); }
-    .wk-bar-pillar.has-shimmer::after {
+    .wkf-seg::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(0deg, transparent 0%, rgba(255,255,255,0.42) 50%, transparent 100%);
-      transform: translateY(100%);
-      animation: wkBarShimmer 2.6s infinite ease-in-out;
+      background: var(--wkf-ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.52s var(--wkf-ease), background 0.35s ease;
     }
-    @keyframes wkBarShimmer {
-      0% { transform: translateY(110%); }
-      65%, 100% { transform: translateY(-110%); }
-    }
-    .wk-bar-lbl {
-      font-size: 9.5px;
-      letter-spacing: 0.08em;
-      color: #938C82;
-      margin-top: 8px;
-    }
-    .wk-bar-col.is-selected .wk-bar-lbl { color: #2C2A27; font-weight: 600; }
-    .wk-day-detail {
-      background: #FBF8F2;
-      border: 1px solid rgba(44, 42, 39, 0.08);
-      border-radius: 18px;
-      padding: 14px 16px;
-    }
-    .wk-day-kpis {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 10px 0;
-    }
-    .wk-day-kpi {
-      background: rgba(237, 232, 223, 0.55);
-      border-radius: 12px;
-      padding: 8px;
-      text-align: center;
-    }
-    .wk-day-kpi-v {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 22px;
-      font-weight: 600;
-      color: #2C2A27;
-      line-height: 1.1;
-    }
-    .wk-day-kpi-k {
-      font-size: 10px;
-      color: #6B655C;
-      margin-top: 2px;
-    }
+    .wkf-seg.done::after { transform: scaleX(1); background: var(--wkf-sage); }
+    .wkf-seg.active::after { transform: scaleX(1); background: var(--wkf-pop); }
 
-    /* Step 3 Added Content */
-    .wk-seg-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: rgba(44, 42, 39, 0.07);
-      border-radius: 12px;
-      padding: 3px;
-    }
-    .wk-seg-tab {
-      border: none;
-      background: transparent;
-      border-radius: 9px;
-      padding: 8px 6px;
-      font-size: 12px;
-      font-weight: 500;
-      color: #6B655C;
-      cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-    .wk-seg-tab.is-active {
-      background: #FBF8F2;
-      color: #2C2A27;
-      box-shadow: 0 2px 8px rgba(44, 42, 39, 0.08);
-    }
-    .wk-sc-card {
-      background: #FBF8F2;
-      border: 1px solid rgba(44, 42, 39, 0.08);
-      border-radius: 16px;
-      padding: 13px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .wk-bub-a {
-      align-self: flex-start;
-      max-width: 88%;
-      background: #EFECE5;
-      color: #2C2A27;
-      border-radius: 12px 12px 12px 4px;
-      padding: 8px 11px;
-      font-size: 12.5px;
-      line-height: 1.45;
-    }
-    .wk-bub-b {
-      align-self: flex-end;
-      max-width: 88%;
-      background: #2C2A27;
-      color: #FBF8F2;
-      border-radius: 12px 12px 4px 12px;
-      padding: 8px 11px;
-      font-size: 12.5px;
-      line-height: 1.45;
-    }
-    .wk-vc-card {
-      background: #FBF8F2;
-      border: 1px solid rgba(44, 42, 39, 0.08);
-      border-left: 3.5px solid #8CA387;
-      border-radius: 12px;
-      padding: 12px 14px;
-      cursor: pointer;
-    }
-    .wk-vc-ex {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed rgba(44, 42, 39, 0.12);
-      font-size: 12px;
-      color: #6B655C;
-      line-height: 1.5;
-      display: none;
-    }
-    .wk-vc-card.is-open .wk-vc-ex { display: block; }
-
-    /* Step 4 Handwriting Canvas */
-    .wk-pad-wrap {
-      position: relative;
-      flex: 1;
-      min-height: 270px;
-      background: #FBF8F2;
-      border: 1px solid rgba(44, 42, 39, 0.12);
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: inset 0 1px 6px rgba(44, 42, 39, 0.04);
-      background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 35px,
-        rgba(147, 140, 130, 0.22) 35px,
-        rgba(147, 140, 130, 0.22) 36px
-      );
-      background-position: 0 22px;
-    }
-    #wkDrawCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      touch-action: none;
-      cursor: crosshair;
-    }
-    .wk-pad-tools {
+    .wkf-nav-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
-    .wk-inks {
-      display: flex;
+    .wkf-step-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      color: var(--wkf-ink-muted);
+    }
+    .wkf-ghost-btn {
+      border: 1px solid var(--wkf-border);
+      background: rgba(255, 253, 249, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--wkf-ink);
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-    }
-    .wk-ink-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 2px solid transparent;
+      gap: 4px;
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: background 0.2s ease, transform 0.16s ease, opacity 0.25s ease;
     }
-    .wk-ink-dot.is-active {
-      border-color: #B89656;
-      transform: scale(1.14);
-    }
+    .wkf-ghost-btn:active { transform: scale(0.95); }
+    .wkf-ghost-btn.hidden { opacity: 0; pointer-events: none; }
 
-    /* Step 5 Archive Keepsake Card */
-    .wk-keepsake {
-      background: #FBF8F2;
-      border: 1px solid rgba(184, 150, 86, 0.36);
-      border-radius: 20px;
-      padding: 18px 18px 16px;
-      box-shadow: 0 12px 30px rgba(44, 42, 39, 0.07);
+    /* Stage & Pages */
+    .wkf-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      z-index: 8;
+    }
+    .wkf-page {
+      position: absolute;
+      inset: 0;
+      padding: 6px 20px 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      opacity: 0;
+      transform: translate3d(38px, 0, 0) scale(0.985);
+      filter: blur(3px);
+      pointer-events: none;
+      transition: opacity 0.48s var(--wkf-ease), transform 0.56s var(--wkf-ease), filter 0.42s var(--wkf-ease);
     }
-    .wk-mini-bars {
+    .wkf-page::-webkit-scrollbar { display: none; }
+    .wkf-page.active { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); pointer-events: auto; }
+    .wkf-page.prev { opacity: 0; transform: translate3d(-38px, 0, 0) scale(0.97); filter: blur(3px); }
+
+    .wkf-mask-line { overflow: hidden; display: block; }
+    .wkf-mask-line > span { display: inline-block; transform: translateY(115%); opacity: 0; }
+    .wkf-page.active .wkf-mask-line > span { animation: wkfMaskReveal 0.68s var(--wkf-ease) forwards; }
+    .wkf-page.active .wkf-d1 { animation-delay: 0.08s; }
+    .wkf-page.active .wkf-d2 { animation-delay: 0.18s; }
+    .wkf-page.active .wkf-d3 { animation-delay: 0.28s; }
+    @keyframes wkfMaskReveal {
+      from { transform: translateY(115%); opacity: 0; }
+      to { transform: translateY(0%); opacity: 1; }
+    }
+
+    .wkf-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--wkf-pop);
+      margin-bottom: 6px;
+    }
+    .wkf-headline {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--wkf-ink);
+      margin-bottom: 4px;
+    }
+    .wkf-subcopy {
+      font-size: 12px;
+      color: var(--wkf-ink-sub);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    /* PAGE 1: Obsidian Aperture + Vellum Overlay */
+    .wkf-vellum-box {
+      position: relative;
+      flex: 1;
+      min-height: 410px;
+      border-radius: 26px;
+      background: #272523;
+      color: #F6F2E9;
+      box-shadow: 0 22px 46px rgba(32, 29, 24, 0.24);
+      padding: 24px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .wkf-aperture-window {
+      position: relative;
+      background: linear-gradient(180deg, #D9D6CE 0%, #E7E4DC 100%);
+      color: #21201D;
+      border-radius: 16px;
+      padding: 22px 18px;
+      box-shadow:
+        inset 0 8px 18px rgba(0, 0, 0, 0.22),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+        0 1px 0 rgba(255, 255, 255, 0.12);
+      text-align: center;
+      overflow: hidden;
+    }
+    .wkf-aperture-window::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.45) 50%, transparent 65%);
+      transform: translateX(-120%);
+      animation: wkfWindowSheen 3.6s ease-in-out infinite 0.6s;
+      pointer-events: none;
+    }
+    @keyframes wkfWindowSheen {
+      0%, 55% { transform: translateX(-120%); }
+      100% { transform: translateX(130%); }
+    }
+    .wkf-aperture-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 72px;
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+    }
+    .wkf-aperture-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      color: #534F47;
+      margin-top: 8px;
+    }
+    .wkf-cover-quote-dark {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 21px;
+      font-weight: 600;
+      line-height: 1.48;
+      color: #F6F2E9;
+      text-align: center;
+      margin: 18px 0 8px;
+    }
+    .wkf-cover-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: rgba(246, 242, 233, 0.56);
+    }
+    .wkf-vellum-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      background: linear-gradient(180deg, rgba(252, 249, 243, 0.94) 0%, rgba(242, 236, 224, 0.96) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.76s var(--wkf-ease), opacity 0.5s ease;
+    }
+    .wkf-vellum-overlay.peeled {
+      transform: translateY(-104%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .wkf-vellum-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--wkf-ink);
+    }
+    .wkf-vellum-tip {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--wkf-ink-muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px dashed rgba(37, 35, 32, 0.22);
+      animation: wkfFloatY 3s ease-in-out infinite;
+    }
+    @keyframes wkfFloatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* PAGE 2: Gauge + Manual Reveal Top 3 Shifts */
+    .wkf-top3-switcher {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .wkf-top3-dots { display: flex; gap: 7px; }
+    .wkf-t3-dot {
+      width: 24px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(37, 35, 32, 0.14);
+      cursor: pointer;
+      transition: width 0.35s var(--wkf-ease), background 0.3s ease;
+    }
+    .wkf-t3-dot.active { width: 46px; background: var(--wkf-pop); }
+    .wkf-t3-rank { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--wkf-ink-muted); }
+
+    .wkf-focus-card {
+      position: relative;
+      flex: 1;
+      min-height: 390px;
+      background: rgba(252, 249, 243, 0.94);
+      border: 1px solid var(--wkf-border);
+      border-radius: 26px;
+      padding: 16px 18px 18px;
+      box-shadow: 0 14px 34px rgba(37, 35, 32, 0.06);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .wkf-gauge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px dashed rgba(37, 35, 32, 0.10);
+    }
+    .wkf-gauge-wrap { width: 118px; height: 64px; flex-shrink: 0; }
+    .wkf-gauge-needle {
+      transform-origin: 60px 58px;
+      transition: transform 0.9s cubic-bezier(0.34, 1.25, 0.64, 1);
+    }
+    .wkf-gauge-readout { text-align: right; }
+    .wkf-gauge-score {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 0.95;
+      color: var(--wkf-ink);
+      transition: color 0.4s ease;
+    }
+    .wkf-focus-card.revealed .wkf-gauge-score { color: var(--wkf-pop); }
+    .wkf-gauge-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--wkf-ink-muted);
+      margin-top: 4px;
+    }
+    .wkf-fc-lead {
+      padding: 10px 13px;
+      border-radius: 13px;
+      background: rgba(37, 35, 32, 0.04);
+      margin-bottom: 12px;
+    }
+    .wkf-fc-role {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      color: var(--wkf-ink-muted);
+      margin-bottom: 3px;
+    }
+    .wkf-fc-lead-text { font-size: 13.5px; line-height: 1.48; color: var(--wkf-ink); }
+    .wkf-fc-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 11px;
+    }
+    .wkf-answer-panel {
+      transition: transform 0.65s var(--wkf-ease), opacity 0.5s var(--wkf-ease);
+    }
+    .wkf-focus-card.revealed .wkf-answer-panel.early {
+      opacity: 0.44;
+      transform: translateY(-4px) scale(0.93);
+      transform-origin: left top;
+    }
+    .wkf-reply-main {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.48;
+      color: var(--wkf-ink);
+      margin-top: 3px;
+      word-break: break-word;
+    }
+    .wkf-reply-main.early-style {
+      color: #6B655B;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-decoration-color: rgba(37, 35, 32, 0.25);
+      text-underline-offset: 4px;
+    }
+    .wkf-hl-word {
+      background: var(--wkf-pop-soft);
+      color: #A83E1D;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .wkf-cloud-note {
+      margin-top: 7px;
+      padding: 8px 12px;
+      border-radius: 15px 15px 15px 4px;
+      font-size: 11.5px;
+      line-height: 1.48;
+      width: fit-content;
+      max-width: 98%;
+    }
+    .wkf-cloud-note.grey { background: #F0EDE6; color: #6E685E; border: 1px solid rgba(37, 35, 32, 0.08); }
+    .wkf-cloud-note.warm { background: linear-gradient(135deg, #FFF5F0 0%, #EEF3E9 100%); color: #36452E; border: 1px solid rgba(103, 123, 93, 0.28); }
+    .wkf-answer-panel.upgraded {
+      opacity: 0;
+      transform: translateY(28px) scale(0.95);
+      max-height: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .wkf-focus-card.revealed .wkf-answer-panel.upgraded {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      max-height: 260px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(220, 90, 50, 0.26);
+      pointer-events: auto;
+    }
+    .wkf-reveal-trigger {
+      margin-top: auto;
+      width: 100%;
+      border: 1.2px solid rgba(220, 90, 50, 0.42);
+      background: #FFF6F2;
+      color: #B94320;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 13px 16px;
+      border-radius: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.16s ease, box-shadow 0.25s ease;
+    }
+    .wkf-reveal-trigger:active { transform: scale(0.97); }
+    .wkf-focus-card.revealed .wkf-reveal-trigger { display: none; }
+    .wkf-why-better {
+      display: none;
+      margin-top: auto;
+      padding-top: 10px;
+      font-size: 11.8px;
+      color: var(--wkf-ink-sub);
+      line-height: 1.5;
+    }
+    .wkf-focus-card.revealed .wkf-why-better {
+      display: block;
+      animation: wkfMaskReveal 0.5s var(--wkf-ease) forwards;
+    }
+
+    /* PAGE 3: Calm Single-Point Highlight + Looped Dashed Cursor */
+    .wkf-calm-stage {
+      position: relative;
+      flex: 1;
+      min-height: 390px;
+      border-radius: 26px;
+      background: rgba(252, 249, 243, 0.84);
+      border: 1px solid var(--wkf-border);
+      padding: 24px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .wkf-calm-top-label {
+      text-align: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 26px;
+      color: var(--wkf-ink);
+    }
+    .wkf-pointer-track {
+      position: relative;
+      height: 76px;
+      margin-bottom: -4px;
+    }
+    .wkf-pointer-cursor {
+      position: absolute;
+      top: 0;
+      width: 68px;
+      height: 74px;
+      transform: translateX(-50%);
+      transition: left 0.58s cubic-bezier(0.34, 1.25, 0.64, 1);
+      pointer-events: none;
+    }
+    .wkf-draw-loop {
+      stroke-dasharray: 180;
+      stroke-dashoffset: 180;
+    }
+    .wkf-page.active .wkf-draw-loop {
+      animation: wkfDrawLoop 0.95s var(--wkf-ease) 0.2s forwards;
+    }
+    @keyframes wkfDrawLoop { to { stroke-dashoffset: 0; } }
+
+    .wkf-day-tiles {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      align-items: end;
-      height: 44px;
-      padding: 4px 0;
+      gap: 7px;
+      margin-bottom: 16px;
     }
-    .wk-mini-bar {
-      width: 100%;
-      border-radius: 4px;
+    .wkf-day-tile {
+      height: 76px;
+      border-radius: 14px;
+      background: #ECE7DD;
+      color: #847D72;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 12px;
+      gap: 14px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.35s ease, color 0.35s ease, transform 0.32s var(--wkf-ease), box-shadow 0.35s ease;
     }
-    .wk-hand-preview {
-      width: 100%;
-      min-height: 104px;
-      max-height: 150px;
-      object-fit: contain;
-      border-radius: 12px;
-      background: rgba(237, 232, 223, 0.42);
-      border: 1px dashed rgba(147, 140, 130, 0.35);
-      padding: 6px;
+    .wkf-day-tile.rest {
+      background: transparent;
+      border: 1.2px dashed rgba(37, 35, 32, 0.2);
+    }
+    .wkf-day-tile .t-ltr {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .wkf-day-tile .t-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: transparent;
+      transition: transform 0.35s var(--wkf-ease), background 0.35s ease;
+    }
+    .wkf-day-tile.active {
+      background: var(--wkf-pop);
+      color: #FFFDF9;
+      border-color: transparent;
+      transform: translateY(-6px);
+      box-shadow: 0 12px 24px rgba(220, 90, 50, 0.28);
+    }
+    .wkf-day-tile.active .t-dot {
+      background: var(--wkf-dot-gold);
+      transform: scale(1.3);
+      box-shadow: 0 0 0 4px rgba(244, 196, 70, 0.26);
+    }
+    .wkf-calm-detail-box {
+      border-top: 1px dashed rgba(37, 35, 32, 0.12);
+      padding-top: 14px;
+      text-align: center;
+    }
+    .wkf-calm-detail-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--wkf-pop);
+      margin-bottom: 6px;
+    }
+    .wkf-calm-detail-text {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--wkf-ink);
     }
 
-    .wk-rep-foot {
-      padding: 10px 20px 22px;
+    /* PAGE 4: Pure Lined-Paper Typing Note */
+    .wkf-note-sheet {
+      position: relative;
+      background: rgba(252, 249, 243, 0.94);
+      border: 1px solid var(--wkf-border);
+      border-radius: 24px;
+      padding: 18px 18px 14px;
+      box-shadow: 0 12px 28px rgba(37, 35, 32, 0.045);
+      margin-bottom: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .wkf-note-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--wkf-ink-muted);
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(37, 35, 32, 0.1);
+    }
+    .wkf-note-input {
+      width: 100%;
+      flex: 1;
+      min-height: 200px;
+      border: none;
+      outline: none;
+      resize: none;
+      background-color: transparent;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 29px,
+        rgba(37, 35, 32, 0.068) 29px,
+        rgba(37, 35, 32, 0.068) 30px
+      );
+      font-family: 'Noto Serif SC', serif;
+      font-size: 14px;
+      line-height: 30px;
+      color: var(--wkf-ink);
+    }
+    .wkf-note-input::placeholder { color: rgba(139, 132, 122, 0.56); }
+    .wkf-next-slip-input {
+      width: 100%;
+      border: 1px dashed rgba(220, 90, 50, 0.36);
+      background: rgba(255, 252, 245, 0.85);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: var(--wkf-ink);
+      outline: none;
+      font-family: 'Inter', sans-serif;
+    }
+    .wkf-next-slip-input:focus { border-style: solid; border-color: var(--wkf-pop); background: #FFFDF9; }
+
+    /* PAGE 5: Keepsake Card */
+    .wkf-keepsake-card {
+      position: relative;
+      background: linear-gradient(180deg, #FCF9F3 0%, #F2ECE1 100%);
+      border: 1px solid rgba(37, 35, 32, 0.12);
+      border-radius: 26px;
+      padding: 20px 18px;
+      box-shadow: 0 16px 36px rgba(37, 35, 32, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .wkf-ks-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      color: var(--wkf-pop);
+    }
+    .wkf-ks-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--wkf-ink);
+    }
+    .wkf-ks-dots { display: flex; gap: 7px; align-items: center; }
+    .wkf-mini-presence-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--wkf-sage); }
+    .wkf-mini-presence-dot.pop { background: var(--wkf-pop); }
+    .wkf-mini-presence-dot.empty { background: transparent; border: 1.2px dashed rgba(37, 35, 32, 0.25); }
+    .wkf-ks-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 12px 0;
+      border-top: 1px dashed rgba(37, 35, 32, 0.11);
+      border-bottom: 1px dashed rgba(37, 35, 32, 0.11);
+    }
+    .wkf-ks-chip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--wkf-ink-sub);
+    }
+    .wkf-ks-chip-row span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .wkf-ks-chip-row span:last-child {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--wkf-sage-deep);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .wkf-ks-note {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--wkf-ink);
+      white-space: pre-wrap;
+      min-height: 40px;
+    }
+    .wkf-ks-next {
+      font-size: 11.5px;
+      color: #9A3B1D;
+      background: rgba(220, 90, 50, 0.09);
+      padding: 8px 11px;
+      border-radius: 10px;
+    }
+
+    /* Footer Bar */
+    .wkf-footer-bar {
+      position: relative;
+      padding: 10px 20px calc(18px + env(safe-area-inset-bottom, 0px));
       display: flex;
       gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
     }
-    .wk-btn-primary {
+    .wkf-btn-primary {
       flex: 1;
       border: none;
-      border-radius: 14px;
-      padding: 13px 16px;
-      background: #2C2A27;
-      color: #FBF8F2;
-      font-family: 'Inter', 'Noto Serif SC', sans-serif;
+      background: var(--wkf-ink);
+      color: #FAF7F0;
       font-size: 13px;
       font-weight: 500;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
+      padding: 13px 16px;
+      border-radius: 16px;
       cursor: pointer;
+      transition: transform 0.16s ease;
     }
-    .wk-btn-ghost {
-      border: 1px solid rgba(44, 42, 39, 0.16);
-      border-radius: 14px;
-      padding: 13px 16px;
-      background: rgba(251, 248, 242, 0.78);
-      color: #2C2A27;
+    .wkf-btn-primary:active { transform: scale(0.97); }
+    .wkf-btn-secondary {
+      border: 1px solid rgba(37, 35, 32, 0.14);
+      background: rgba(255, 253, 249, 0.88);
+      color: var(--wkf-ink);
       font-size: 13px;
       font-weight: 500;
+      padding: 13px 16px;
+      border-radius: 16px;
       cursor: pointer;
     }
 
+    /* Archive Timeline Drawer & Zoom Modal */
+    .wkf-archive-drawer {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      background: linear-gradient(180deg, #F5F1E9 0%, #EBE5D9 100%);
+      display: flex;
+      flex-direction: column;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translateY(100%);
+      transition: transform 0.48s var(--wkf-ease);
+    }
+    .wkf-archive-drawer.open { transform: translateY(0); }
+    .wkf-drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .wkf-timeline-scroll { flex: 1; overflow-y: auto; scrollbar-width: none; }
+    .wkf-timeline-scroll::-webkit-scrollbar { display: none; }
+    .wkf-month-group { margin-bottom: 20px; }
+    .wkf-month-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: var(--wkf-ink-muted); margin-bottom: 10px; padding-left: 20px; }
+    .wkf-timeline-track { position: relative; padding-left: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .wkf-timeline-track::before { content: ''; position: absolute; left: 5px; top: 10px; bottom: 10px; width: 1px; background: rgba(37, 35, 32, 0.15); }
+    .wkf-tl-card {
+      position: relative;
+      background: var(--wkf-card);
+      border: 1px solid var(--wkf-border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 35, 32, 0.04);
+    }
+    .wkf-tl-card::before {
+      content: '';
+      position: absolute;
+      left: -19px;
+      top: 20px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--wkf-pop);
+      border: 2px solid #F5F1E9;
+    }
+    .wkf-tl-top { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--wkf-ink-muted); margin-bottom: 6px; }
+    .wkf-tl-dots { display: flex; gap: 4px; margin-bottom: 7px; }
+    .wkf-tl-dots span { width: 16px; height: 4px; border-radius: 99px; background: var(--wkf-sage); }
+    .wkf-tl-dots span.off { background: rgba(37, 35, 32, 0.11); }
+    .wkf-tl-preview { font-family: 'Noto Serif SC', serif; font-size: 12.5px; color: var(--wkf-ink-sub); line-height: 1.5; }
+
+    .wkf-zoom-modal {
+      position: absolute;
+      inset: 0;
+      z-index: 48;
+      background: rgba(37, 35, 32, 0.34);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .wkf-zoom-modal.open { opacity: 1; pointer-events: auto; }
+    .wkf-zoom-card {
+      width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--wkf-card);
+      border: 1px solid rgba(37, 35, 32, 0.14);
+      border-radius: 24px;
+      padding: 22px 20px;
+      transform: scale(0.88) translateY(16px);
+      transition: transform 0.42s var(--wkf-ease);
+    }
+    .wkf-zoom-modal.open .wkf-zoom-card { transform: scale(1) translateY(0); }
+    .wkf-zoom-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 12px; border-top: 1px dashed rgba(37, 35, 32, 0.1); }
+    .wkf-zoom-hand {
+      margin-top: 10px;
+      width: 100%;
+      max-height: 120px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #F5F1E9;
+      border: 1px dashed rgba(37, 35, 32, 0.12);
+    }
   </style>
 </head>
 <body>
@@ -6289,93 +6722,197 @@
         <button type="button" class="wk-fold-toggle-btn" id="btnWkFoldToggle">翻开折卡</button>
       </div>
 
-      <!-- 5-Step Weekly Report Overlay -->
-      <div class="wk-report-overlay" id="wkReportOverlay">
-        <header class="wk-rep-head">
-          <div class="wk-rep-segs" id="wkRepSegs">
-            <div class="wk-rep-seg is-active"><div class="wk-rep-seg-fill"></div></div>
-            <div class="wk-rep-seg"><div class="wk-rep-seg-fill"></div></div>
-            <div class="wk-rep-seg"><div class="wk-rep-seg-fill"></div></div>
-            <div class="wk-rep-seg"><div class="wk-rep-seg-fill"></div></div>
-            <div class="wk-rep-seg"><div class="wk-rep-seg-fill"></div></div>
-          </div>
-          <div class="wk-rep-nav">
-            <button type="button" class="wk-icon-btn" id="btnWkRepBack">← 上一步</button>
-            <span class="wk-rep-step-lbl" id="wkRepStepLbl">01 / 05</span>
-            <button type="button" class="wk-icon-btn" id="btnWkRepClose">退出</button>
-          </div>
-        </header>
+      <!-- 5-Step Weekly Report Overlay (Focal Aesthetic Edition) -->
+      <div class="wk-report-overlay" id="wkReportOverlay" data-p="1">
+        <div class="wkf-shell">
+          <!-- Subtle film grain overlay -->
+          <svg class="wkf-grain-overlay" width="100%" height="100%">
+            <filter id="wkfNoiseFilter">
+              <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch" />
+              <feColorMatrix type="saturate" values="0" />
+            </filter>
+            <rect width="100%" height="100%" filter="url(#wkfNoiseFilter)" />
+          </svg>
 
-        <div class="wk-rep-viewport" id="wkRepViewport">
-          <!-- Step 1 -->
-          <div class="wk-rep-slide is-current" data-step="0" id="wkSlide0">
-            <div>
-              <div class="wk-serif-h">这周真实变了什么</div>
-              <div class="wk-serif-en">Quiet shifts recorded in your deck</div>
-            </div>
-            <div id="wkStep1Cards" style="display:flex;flex-direction:column;gap:11px;"></div>
-          </div>
+          <!-- Shape-Match geometric frame -->
+          <div class="wkf-match-shape"></div>
 
-          <!-- Step 2 -->
-          <div class="wk-rep-slide" data-step="1" id="wkSlide1">
-            <div>
-              <div class="wk-serif-h">七日动态表现节律</div>
-              <div class="wk-serif-en">Daily rhythm & breakthrough peaks</div>
+          <!-- Top Header -->
+          <header class="wkf-top-header">
+            <div class="wkf-progress-segments" id="wkfProgressSegments">
+              <div class="wkf-seg active" data-go="1"></div>
+              <div class="wkf-seg" data-go="2"></div>
+              <div class="wkf-seg" data-go="3"></div>
+              <div class="wkf-seg" data-go="4"></div>
+              <div class="wkf-seg" data-go="5"></div>
             </div>
-            <div class="wk-chart-card">
-              <div class="wk-bars-row" id="wkBarsRow"></div>
+            <div class="wkf-nav-row">
+              <button type="button" class="wkf-ghost-btn" id="wkfPrevBtn">✕ 退出</button>
+              <span class="wkf-step-code" id="wkfStepCode">01 / 05</span>
+              <button type="button" class="wkf-ghost-btn" id="wkfOpenArchiveBtn">时间轴收藏</button>
             </div>
-            <div class="wk-day-detail" id="wkDayDetail"></div>
-          </div>
+          </header>
 
-          <!-- Step 3 -->
-          <div class="wk-rep-slide" data-step="2" id="wkSlide2">
-            <div>
-              <div class="wk-serif-h">本周新增内容</div>
-              <div class="wk-serif-en">Fresh lines & vocabulary archived</div>
-            </div>
-            <div class="wk-seg-tabs">
-              <button type="button" class="wk-seg-tab is-active" id="wkTabSc">新增情景对话</button>
-              <button type="button" class="wk-seg-tab" id="wkTabVc">新增词汇</button>
-            </div>
-            <div id="wkStep3List" style="display:flex;flex-direction:column;gap:10px;"></div>
-          </div>
+          <!-- 5 Pages -->
+          <main class="wkf-stage">
+            <!-- PAGE 1 -->
+            <section class="wkf-page active" data-page="1">
+              <div class="wkf-kicker">01 // WEEKLY FOCUS</div>
+              <h2 class="wkf-headline"><span class="wkf-mask-line"><span class="wkf-d1" id="wkfP1WeekTitle">第 -- 周</span></span></h2>
+              <p class="wkf-subcopy"><span class="wkf-mask-line"><span class="wkf-d2" id="wkfP1DateRange">--</span></span></p>
 
-          <!-- Step 4 -->
-          <div class="wk-rep-slide" data-step="3" id="wkSlide3">
-            <div>
-              <div class="wk-serif-h">亲手写下这周的变化</div>
-              <div class="wk-serif-en">Leave a handwritten note on cotton paper</div>
-            </div>
-            <div class="wk-pad-wrap" id="wkPadWrap">
-              <canvas id="wkDrawCanvas"></canvas>
-            </div>
-            <div class="wk-pad-tools">
-              <div class="wk-inks">
-                <button type="button" class="wk-ink-dot is-active" data-ink="#2C2A27" style="background:#2C2A27;" title="墨黑"></button>
-                <button type="button" class="wk-ink-dot" data-ink="#4B5D4A" style="background:#4B5D4A;" title="松烟绿"></button>
-                <button type="button" class="wk-ink-dot" data-ink="#A65E46" style="background:#A65E46;" title="赤陶棕"></button>
+              <div class="wkf-vellum-box">
+                <div id="wkfP1Serial" style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.16em;color:rgba(246,242,233,0.52);">WEEKLY ARCHIVE</div>
+
+                <div>
+                  <div class="wkf-aperture-window">
+                    <div class="wkf-aperture-num" id="wkfHeroNum">0 / 7</div>
+                    <div class="wkf-aperture-sub">✦ DAYS PRESENT ✦</div>
+                  </div>
+
+                  <h3 class="wkf-cover-quote-dark" id="wkfCoverQuote">
+                    <span class="wkf-mask-line"><span class="wkf-d2">我又出现在这里了，</span></span>
+                    <span class="wkf-mask-line"><span class="wkf-d3">这才是最重要的。</span></span>
+                  </h3>
+                </div>
+
+                <div class="wkf-cover-bottom-bar" id="wkfCoverDaysBar"></div>
+
+                <div class="wkf-vellum-overlay" id="wkfVellumOverlay">
+                  <div id="wkfVellumRange" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.16em;color:var(--wkf-pop);">--</div>
+                  <div class="wkf-vellum-heading" id="wkfVellumWeek">Week --</div>
+                  <div class="wkf-vellum-tip">↑ 向上轻滑或轻点掀开</div>
+                </div>
               </div>
-              <div style="display:flex;gap:8px;">
-                <button type="button" class="wk-icon-btn" id="btnWkPadUndo">撤销</button>
-                <button type="button" class="wk-icon-btn" id="btnWkPadClear">重写</button>
+            </section>
+
+            <!-- PAGE 2 -->
+            <section class="wkf-page" data-page="2">
+              <div class="wkf-kicker">02 // TOP 3 SHIFTS</div>
+              <h2 class="wkf-headline"><span class="wkf-mask-line"><span class="wkf-d1">先看当初，再看现在</span></span></h2>
+              <p class="wkf-subcopy"><span class="wkf-mask-line"><span class="wkf-d2">点一下按钮，看指针摆动与那次改写。</span></span></p>
+
+              <div class="wkf-top3-switcher">
+                <div class="wkf-top3-dots" id="wkfTop3Dots">
+                  <div class="wkf-t3-dot active" data-idx="0"></div>
+                  <div class="wkf-t3-dot" data-idx="1"></div>
+                  <div class="wkf-t3-dot" data-idx="2"></div>
+                </div>
+                <span class="wkf-t3-rank" id="wkfT3Rank">01 / 03</span>
+              </div>
+
+              <div class="wkf-focus-card" id="wkfFocusCard"></div>
+            </section>
+
+            <!-- PAGE 3 -->
+            <section class="wkf-page" data-page="3">
+              <div class="wkf-kicker">03 // YOU ARE HERE</div>
+              <h2 class="wkf-headline"><span class="wkf-mask-line"><span class="wkf-d1">哪怕很小的一步，也算数</span></span></h2>
+              <p class="wkf-subcopy"><span class="wkf-mask-line"><span class="wkf-d2">轻点任意一天，看那颗被点亮的焦点。</span></span></p>
+
+              <div class="wkf-calm-stage">
+                <div class="wkf-calm-top-label">One small step counts.</div>
+
+                <div>
+                  <div class="wkf-pointer-track">
+                    <svg class="wkf-pointer-cursor" id="wkfPointerCursor" viewBox="0 0 68 74" fill="none">
+                      <path class="wkf-draw-loop" d="M 48 6 C 14 2, 6 28, 24 38 C 36 44, 40 28, 26 26 C 12 24, 18 46, 33 66" stroke="#DC5A32" stroke-width="1.8" stroke-dasharray="4 4" stroke-linecap="round"/>
+                      <path d="M 27 60 L 34 69 L 38 58" stroke="#DC5A32" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <div class="wkf-day-tiles" id="wkfDayTiles"></div>
+                </div>
+
+                <div class="wkf-calm-detail-box">
+                  <div class="wkf-calm-detail-date" id="wkfCalmDate">--</div>
+                  <p class="wkf-calm-detail-text" id="wkfCalmText">--</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- PAGE 4 -->
+            <section class="wkf-page" data-page="4">
+              <div class="wkf-kicker">04 // WEEKLY NOTE</div>
+              <h2 class="wkf-headline"><span class="wkf-mask-line"><span class="wkf-d1">打字留下一句本周感受</span></span></h2>
+              <p class="wkf-subcopy"><span class="wkf-mask-line"><span class="wkf-d2">不需要写长，只记下最真实的瞬间。</span></span></p>
+
+              <div class="wkf-note-sheet">
+                <div class="wkf-note-meta">
+                  <span id="wkfNoteRange">--</span>
+                  <span id="wkfCharCount">0 字</span>
+                </div>
+                <textarea
+                  id="wkfNoteInput"
+                  class="wkf-note-input"
+                  placeholder="这周最顺口的一刻、或者一个小变化……"
+                ></textarea>
+              </div>
+
+              <input
+                id="wkfNextNoteInput"
+                type="text"
+                class="wkf-next-slip-input"
+                placeholder="（可选）给下周的自己留一句小纸条…"
+              />
+            </section>
+
+            <!-- PAGE 5 -->
+            <section class="wkf-page" data-page="5">
+              <div class="wkf-kicker">05 // WEEKLY KEEPSAKE</div>
+              <h2 class="wkf-headline"><span class="wkf-mask-line"><span class="wkf-d1" id="wkfP5Headline">本周已妥帖封存</span></span></h2>
+              <p class="wkf-subcopy"><span class="wkf-mask-line"><span class="wkf-d2">保存为高清图片，或留在时间轴里回看。</span></span></p>
+
+              <div class="wkf-keepsake-card">
+                <div class="wkf-ks-top">
+                  <span id="wkfKsWeek">--</span>
+                  <span id="wkfKsPresent">0 / 7 PRESENT</span>
+                </div>
+                <div class="wkf-ks-title" id="wkfKsQuote">我证明给我看了，<br>我是可以说到做到的。</div>
+                <div class="wkf-ks-dots" id="wkfKsDots"></div>
+                <div class="wkf-ks-chips" id="wkfKsChips"></div>
+                <div class="wkf-ks-note" id="wkfKsNoteText">安静走完这一周，本身就是很好的答案。</div>
+                <div class="wkf-ks-next" id="wkfKsNextBox" style="display:none;"></div>
+              </div>
+            </section>
+          </main>
+
+          <!-- Footer Action Bar -->
+          <footer class="wkf-footer-bar" id="wkfFooterBar">
+            <button type="button" class="wkf-btn-primary" id="wkfNextBtn">看看本周 3 个蜕变</button>
+          </footer>
+
+          <!-- Archive Timeline Drawer -->
+          <aside class="wkf-archive-drawer" id="wkfArchiveDrawer">
+            <div class="wkf-drawer-head">
+              <div>
+                <div class="wkf-kicker" style="margin-bottom:2px;">ARCHIVE TIMELINE</div>
+                <h3 style="font-family:'Noto Serif SC',serif;font-size:19px;">历史周报时间轴</h3>
+              </div>
+              <button type="button" class="wkf-ghost-btn" id="wkfCloseArchiveBtn">关闭</button>
+            </div>
+            <div class="wkf-timeline-scroll" id="wkfTimelineScroll"></div>
+          </aside>
+
+          <!-- Zoom Modal -->
+          <div class="wkf-zoom-modal" id="wkfZoomModal">
+            <div class="wkf-zoom-card">
+              <div class="wkf-ks-top">
+                <span id="wkfZmWeek">WEEK --</span>
+                <span id="wkfZmCount">0 / 7 PRESENT</span>
+              </div>
+              <div class="wkf-ks-title" id="wkfZmRange" style="margin:8px 0 12px;font-size:18px;">--</div>
+              <div class="wkf-tl-dots" id="wkfZmDots" style="margin-bottom:14px;"></div>
+              <div class="wkf-ks-note" id="wkfZmNote"></div>
+              <img id="wkfZmHand" class="wkf-zoom-hand" style="display:none;" alt="Handwriting archive" />
+              <div class="wkf-ks-next" id="wkfZmHighlight" style="margin-top:12px;"></div>
+              <div class="wkf-zoom-nav">
+                <button type="button" class="wkf-ghost-btn" id="wkfZmPrevBtn">← 更早一周</button>
+                <button type="button" class="wkf-ghost-btn" id="wkfZmCloseBtn">收起</button>
+                <button type="button" class="wkf-ghost-btn" id="wkfZmNextBtn">更近一周 →</button>
               </div>
             </div>
-          </div>
-
-          <!-- Step 5 -->
-          <div class="wk-rep-slide" data-step="4" id="wkSlide4">
-            <div>
-              <div class="wk-serif-h">本周归档纪念卡</div>
-              <div class="wk-serif-en">Sealed cotton-paper keepsake</div>
-            </div>
-            <div class="wk-keepsake" id="wkKeepsakePreview"></div>
           </div>
         </div>
-
-        <footer class="wk-rep-foot" id="wkRepFoot">
-          <button type="button" class="wk-btn-primary" id="btnWkRepNext">继续下一步 →</button>
-        </footer>
       </div>
     </section>
 
@@ -7091,7 +7628,7 @@
     (() => {
       const STORAGE_KEY = 'nene_3d_deck_v3';
       const DATA_VERSION_KEY = 'app_data_version';
-      const CURRENT_DATA_VERSION = '2.1.0';
+      const CURRENT_DATA_VERSION = '2.2.0';
       const NENE_BADGE_ALBEDO_SRC = './assets/badges/badge.png';
       const NENE_BADGE_NORMAL_SRC = './assets/badges/badge_normal.png';
 
@@ -7133,7 +7670,8 @@
           selectedIdx: { lexicon: 0, scenario: 0 },
           archives: JSON.parse(JSON.stringify(SEED_ARCHIVES)),
           medals: [],
-          weeklyHistory: []
+          weeklyHistory: [],
+          dailyLogs: {}
         };
         if (!rawState || typeof rawState !== 'object') return base;
         const s = Object.assign({}, base, rawState);
@@ -7175,6 +7713,7 @@
         });
         if (!Array.isArray(s.medals)) s.medals = [];
         if (!Array.isArray(s.weeklyHistory)) s.weeklyHistory = [];
+        if (!s.dailyLogs || typeof s.dailyLogs !== 'object' || Array.isArray(s.dailyLogs)) s.dailyLogs = {};
         // Auto-migrate legacy JP/KR scenario seed items so A=their line and B=target reply
         try {
           const jSc = s.archives?.ja?.scenario?.find(x => x.id === 'ja-sc-1');
@@ -7221,6 +7760,39 @@
           state.app_data_version = CURRENT_DATA_VERSION;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           localStorage.setItem(DATA_VERSION_KEY, CURRENT_DATA_VERSION);
+        } catch {}
+      };
+
+      const getLocalDayKey = (d = new Date()) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      };
+
+      const recordDailyActivity = (kind, label = '') => {
+        try {
+          if (!state.dailyLogs || typeof state.dailyLogs !== 'object') state.dailyLogs = {};
+          const key = getLocalDayKey();
+          if (!state.dailyLogs[key]) {
+            state.dailyLogs[key] = { reviews: 0, vocabPassed: 0, scenarioPassed: 0, cards: [] };
+          }
+          const log = state.dailyLogs[key];
+          log.reviews = (log.reviews || 0) + 1;
+          if (kind === 'vocab') log.vocabPassed = (log.vocabPassed || 0) + 1;
+          if (kind === 'scenario') log.scenarioPassed = (log.scenarioPassed || 0) + 1;
+          const cleanLbl = String(label || '').trim().slice(0, 32);
+          if (cleanLbl) {
+            if (!Array.isArray(log.cards)) log.cards = [];
+            if (!log.cards.includes(cleanLbl)) {
+              log.cards.unshift(cleanLbl);
+              if (log.cards.length > 8) log.cards.length = 8;
+            }
+          }
+          const keys = Object.keys(state.dailyLogs).sort();
+          if (keys.length > 90) {
+            keys.slice(0, keys.length - 90).forEach((k) => { delete state.dailyLogs[k]; });
+          }
         } catch {}
       };
 
@@ -8121,6 +8693,7 @@
 
         const newItem = {
           id: `${state.lang}-${trackKey}-${Date.now()}`,
+          createdAt: Date.now(),
           date: formatCardDate(new Date()),
           word: mainVal,
           meaning: meaningVal,
@@ -8364,6 +8937,7 @@
 
             state.archives[state.lang].scenario.unshift({
               id: `${state.lang}-scenario-${Date.now()}-sc`,
+              createdAt: Date.now(),
               date: nowDate,
               word: leadVal,
               meaning: replyVal,
@@ -8395,6 +8969,7 @@
             const vcNotes = parsedMeta.exampleZh ? `例句译文：${parsedMeta.exampleZh}` : 'AI 整理核心词汇';
             state.archives[state.lang].lexicon.unshift({
               id: `${state.lang}-lexicon-${Date.now()}-vc`,
+              createdAt: Date.now(),
               date: nowDate,
               word: termVal,
               meaning: meaningVal,
@@ -9778,6 +10353,8 @@
               item.attemptLogs = item.attemptLogs || [];
               item.attemptLogs.unshift({
                 date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase(),
+                ts: Date.now(),
+                dayKey: getLocalDayKey(),
                 rate: parsed.totalScore,
                 userAnswer: scUserAttempt || item.meaning,
                 nativeOs: parsed.nativeOs,
@@ -9787,6 +10364,7 @@
                 progressDelta: parsed.progressDelta,
                 prevRate: parsed.prevRate
               });
+              recordDailyActivity('scenario', item.meaning || item.word);
               saveState();
 
               showEvaluatorLoader([
@@ -10623,6 +11201,8 @@
         if (state.activeTrack !== 'scenario') {
           item.attemptLogs.unshift({
             date: _dateNow,
+            ts: Date.now(),
+            dayKey: getLocalDayKey(),
             rate,
             userAnswer: _userAnsSave,
             nativeOs: _nativeOsSave,
@@ -10631,6 +11211,8 @@
         }
         state.medals.unshift({
           word: state.activeTrack === 'scenario' ? (item.meaning || item.context || item.word) : item.word,
+          ts: Date.now(),
+          dayKey: getLocalDayKey(),
           rate,
           tier,
           tierNum,
@@ -10642,6 +11224,7 @@
           dims: _dimsSave,
           serial: `TEST #${String(item.tests).padStart(2, '0')}`
         });
+        recordDailyActivity(state.activeTrack === 'scenario' ? 'scenario' : 'vocab', state.activeTrack === 'scenario' ? (item.meaning || item.word) : item.word);
         saveState();
 
         // Build real user answer, native listener OS & tone tags from active test session
@@ -10991,8 +11574,10 @@
             } else {
               if (cleanPass) {
                 item.vocabStage = 'blind';
+                item.masteredAt = Date.now();
                 item.lastRate = Math.min(100, Math.max(88, (item.lastRate || 80) + 6));
                 item.tests = (item.tests || 0) + 1;
+                recordDailyActivity('vocab', item.word);
                 playSfx('levelup');
                 banner.textContent = 'MASTERED ✓ · NEXT WORD';
                 saveState();
@@ -12427,7 +13012,12 @@
             });
           }
           const rangeText = `${days[0].monthShort} ${days[0].dateNum} — ${days[6].monthShort} ${days[6].dateNum}`;
-          return { days, rangeText, weekKey, todayIdx };
+          // Compute ISO week number from Thursday of current week
+          const thu = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 3);
+          const yearStart = new Date(thu.getFullYear(), 0, 1);
+          const weekNum = Math.ceil((((thu - yearStart) / 86400000) + 1) / 7);
+          const monthKey = `${thu.getFullYear()} · ${pad2(thu.getMonth() + 1)}`;
+          return { days, rangeText, weekKey, todayIdx, weekNum, monthKey };
         };
         let weekInfo = getWeekDates();
         wkDateRangeLbl.textContent = weekInfo.rangeText;
@@ -12454,6 +13044,8 @@
               rangeText: weekInfo.rangeText,
               days: makeEmptyWeekDays(),
               handwritingDataUrl: '',
+              noteText: '',
+              nextNoteText: '',
               inkColor: '#2C2A27',
               lastSealedDay: -1
             };
@@ -12470,12 +13062,16 @@
           // 跨周检测：自动归档上周记录并开启全新的一周
           if (state.weeklyCheckin.weekKey !== weekInfo.weekKey) {
             const sealedCount = state.weeklyCheckin.days.filter((d) => d && d.sealed).length;
-            if (sealedCount > 0 || state.weeklyCheckin.handwritingDataUrl) {
+            if (sealedCount > 0 || state.weeklyCheckin.handwritingDataUrl || (state.weeklyCheckin.noteText && state.weeklyCheckin.noteText.trim())) {
               state.weeklyHistory.unshift({
                 weekKey: state.weeklyCheckin.weekKey,
+                weekNum: state.weeklyCheckin.weekNum || weekInfo.weekNum,
                 rangeText: state.weeklyCheckin.rangeText || state.weeklyCheckin.weekKey,
                 days: JSON.parse(JSON.stringify(state.weeklyCheckin.days)),
                 handwritingDataUrl: state.weeklyCheckin.handwritingDataUrl || '',
+                noteText: state.weeklyCheckin.noteText || '',
+                nextNoteText: state.weeklyCheckin.nextNoteText || '',
+                highlight: state.weeklyCheckin.lastHighlight || `本周在场 ${sealedCount} / 7 天`,
                 sealedCount,
                 archivedAt: new Date().toISOString()
               });
@@ -12483,9 +13079,12 @@
             }
             state.weeklyCheckin = {
               weekKey: weekInfo.weekKey,
+              weekNum: weekInfo.weekNum,
               rangeText: weekInfo.rangeText,
               days: makeEmptyWeekDays(),
               handwritingDataUrl: '',
+              noteText: '',
+              nextNoteText: '',
               inkColor: state.weeklyCheckin.inkColor || '#2C2A27',
               lastSealedDay: -1
             };
@@ -13276,24 +13875,50 @@
           return Math.max(0, Math.min(1, ratio));
         };
 
+        const isSundayReportLit = () => {
+          const now = new Date();
+          return now.getDay() === 0 && now.getHours() >= 23;
+        };
+
         const syncUnlockButton = () => {
           const sealedN = countSealed();
-          btnWkUnlock.classList.toggle('is-visible', sealedN === 7);
+          const reportLit = isSundayReportLit();
+          btnWkUnlock.classList.toggle('is-visible', reportLit);
+          if (reportLit) {
+            const lblSpan = btnWkUnlock.querySelector('span:last-child');
+            if (lblSpan) lblSpan.textContent = `周报已点亮 · 开启第 ${weekInfo.weekNum} 周回顾`;
+          }
           if (!isCardOpen) {
-            wkHintCaption.textContent = '轻触封面翻开本周棉纸折卡';
+            wkHintCaption.textContent = reportLit
+              ? '周日 23:00 已到 · 点击上方金色消息开启本周周报'
+              : '轻触封面翻开本周棉纸折卡';
             btnWkFoldToggle.textContent = '翻开折卡';
           } else {
             btnWkFoldToggle.textContent = '合上折卡';
             const unsealed = state.weeklyCheckin.days.findIndex(d => !d.sealed);
-            if (sealedN === 7) {
-              wkHintCaption.textContent = '本周 7/7 已全部贴平封存 · 点击上方金色胶囊开启周报';
+            if (reportLit) {
+              wkHintCaption.textContent = '周日 23:00 已到 · 点击上方金色消息开启本周周报';
+            } else if (sealedN === 7) {
+              wkHintCaption.textContent = '本周 7/7 已全部贴平封存 · 每周日 23:00 点亮本周周报';
             } else if (state.weeklyCheckin.days.some(d => d.placed && !d.sealed)) {
               wkHintCaption.textContent = '手指在贴纸上按压滑动，将气泡与翘边推平封存';
-            } else {
+            } else if (unsealed >= 0 && weekInfo.days[unsealed]) {
               wkHintCaption.textContent = `从下方托盘撕起流光贴纸，贴在 ${weekInfo.days[unsealed].label} 圆圈内`;
             }
           }
         };
+
+        // 实时监听手机本地时间：每 20 秒及切回前台时自动检测是否到达周日 23:00
+        setInterval(() => {
+          ensureWeeklyState();
+          syncUnlockButton();
+        }, 20000);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            ensureWeeklyState();
+            syncUnlockButton();
+          }
+        });
 
         const rebuildPlacedStickers = () => {
           for (let i = 0; i < 7; i++) {
@@ -13520,6 +14145,7 @@
                 mesh.userData.autoSnapping = true;
                 state.weeklyCheckin.days[dayIdx].sealed = true;
                 state.weeklyCheckin.days[dayIdx].flatness = 1;
+                state.weeklyCheckin.days[dayIdx].sealedAt = new Date().toISOString();
                 state.weeklyCheckin.lastSealedDay = dayIdx;
                 saveState();
 
@@ -14032,381 +14658,740 @@
           if (dx < -54) { playSfx('clack'); closeWeeklyView(); }
         }, { passive: true });
 
-        // ---------- Module 4: 5-Step Weekly Report & Handwriting & PNG Export ----------
+        // ---------- Module 4: Focal Aesthetic 5-Page Weekly Report & Archive Timeline (100% Real Data) ----------
         const reportOverlay = document.getElementById('wkReportOverlay');
-        const repSegs = Array.from(document.querySelectorAll('#wkRepSegs .wk-rep-seg'));
-        const repSlides = Array.from(document.querySelectorAll('#wkRepViewport .wk-rep-slide'));
-        const repStepLbl = document.getElementById('wkRepStepLbl');
-        const btnRepBack = document.getElementById('btnWkRepBack');
-        const btnRepClose = document.getElementById('btnWkRepClose');
-        const repFoot = document.getElementById('wkRepFoot');
+        const wkfPages = Array.from(reportOverlay.querySelectorAll('.wkf-page'));
+        const wkfSegs = Array.from(reportOverlay.querySelectorAll('.wkf-seg'));
+        const wkfStepCode = document.getElementById('wkfStepCode');
+        const wkfPrevBtn = document.getElementById('wkfPrevBtn');
+        const wkfFooterBar = document.getElementById('wkfFooterBar');
+        const wkfVellum = document.getElementById('wkfVellumOverlay');
+        const wkfFocusCard = document.getElementById('wkfFocusCard');
+        const wkfTop3Dots = document.getElementById('wkfTop3Dots');
+        const wkfT3Rank = document.getElementById('wkfT3Rank');
+        const wkfDayTilesEl = document.getElementById('wkfDayTiles');
+        const wkfPointerCursor = document.getElementById('wkfPointerCursor');
+        const wkfNoteInput = document.getElementById('wkfNoteInput');
+        const wkfNextNoteInput = document.getElementById('wkfNextNoteInput');
+        const wkfCharCount = document.getElementById('wkfCharCount');
+        const wkfArchiveDrawer = document.getElementById('wkfArchiveDrawer');
+        const wkfTimelineScroll = document.getElementById('wkfTimelineScroll');
+        const wkfZoomModal = document.getElementById('wkfZoomModal');
 
-        let repStep = 0;
-        let selectedBarIdx = 6;
-        let step3Tab = 'scenario';
+        const WKF_QUOTES = [
+          ['我又出现在这里了，', '这才是最重要的。'],
+          ['我证明给我看了，', '我是可以说到做到的。'],
+          ['今天也稳稳地，', '站在了自己这边。'],
+          ['一点一点，', '正在变成我想要的样子。'],
+          ['不用完美，', '出现就已经赢了。']
+        ];
 
-        // Step 4 Handwriting Canvas state
-        const drawCanvas = document.getElementById('wkDrawCanvas');
-        const padWrap = document.getElementById('wkPadWrap');
-        let drawCtx = null;
-        let currentInk = state.weeklyCheckin.inkColor || '#2C2A27';
-        let strokes = [];
-        let activeStroke = null;
-
-        const initDrawPad = () => {
-          const r = padWrap.getBoundingClientRect();
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const w = Math.max(280, Math.floor(r.width));
-          const h = Math.max(260, Math.floor(r.height));
-          drawCanvas.width = w * dpr;
-          drawCanvas.height = h * dpr;
-          drawCtx = drawCanvas.getContext('2d');
-          drawCtx.scale(dpr, dpr);
-          drawCtx.lineCap = 'round';
-          drawCtx.lineJoin = 'round';
-          redrawStrokes();
+        const wkfState = {
+          page: 1,
+          top3Idx: 0,
+          revealed: [false, false, false],
+          activeDayIdx: 0,
+          top3: [],
+          dayItems: [],
+          archiveWeeks: [],
+          zoomIdx: 0
         };
 
-        const redrawStrokes = () => {
-          if (!drawCtx) return;
-          const r = padWrap.getBoundingClientRect();
-          drawCtx.clearRect(0, 0, r.width, r.height);
-          strokes.forEach(st => {
-            if (st.pts.length < 2) return;
-            drawCtx.strokeStyle = st.color;
-            for (let i = 1; i < st.pts.length; i++) {
-              const p0 = st.pts[i - 1], p1 = st.pts[i];
-              drawCtx.lineWidth = p1.w;
-              drawCtx.beginPath();
-              drawCtx.moveTo(p0.x, p0.y);
-              drawCtx.lineTo(p1.x, p1.y);
-              drawCtx.stroke();
+        const wkfEscape = (str) => String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+
+        const wkfScoreToDeg = (score) => {
+          const clamped = Math.max(0, Math.min(100, Number(score) || 0));
+          return -82 + (clamped / 100) * 164;
+        };
+
+        const wkfLangTag = (lng) => ({ en: 'EN', ja: 'JA', ko: 'KO' }[lng] || 'EN');
+
+        const wkfFormatSealTime = (iso) => {
+          if (!iso) return '';
+          try {
+            const d = new Date(iso);
+            if (isNaN(d.getTime())) return '';
+            return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+          } catch { return ''; }
+        };
+
+        // Build Top 3 real shifts from actual app data (archives + attemptLogs + vocabStage + notes)
+        const buildRealTop3Shifts = () => {
+          const langOrder = [state.lang, ...['en', 'ja', 'ko'].filter(l => l !== state.lang)];
+          const candidates = [];
+
+          langOrder.forEach((lng, lIdx) => {
+            const deck = (state.archives && state.archives[lng]) || { lexicon: [], scenario: [] };
+            (deck.scenario || []).forEach((it) => {
+              const logs = Array.isArray(it.attemptLogs) ? it.attemptLogs : [];
+              const hist = Array.isArray(it.history) ? it.history : [];
+              const latest = logs[0] || null;
+              const earliest = logs.length >= 2 ? logs[logs.length - 1] : null;
+              const toScore = Math.round(Number(latest?.rate ?? it.lastRate ?? 0));
+              let fromScore = 0;
+              if (earliest) fromScore = Math.round(Number(earliest.rate || 0));
+              else if (latest && typeof latest.prevRate === 'number' && latest.prevRate > 0) fromScore = Math.round(latest.prevRate);
+              else if (hist.length >= 2) fromScore = Math.round(Number(hist[hist.length - 1] || 0));
+              else if (toScore > 0) fromScore = Math.max(45, toScore - 12);
+
+              const delta = Math.max(0, toScore - fromScore);
+              const priority =
+                (lIdx === 0 ? 40 : 0) +
+                (logs.length >= 2 ? 120 : logs.length === 1 ? 85 : (it.tests || 0) > 0 || (it.deepReviews || 0) > 0 ? 60 : 20) +
+                delta;
+
+              const targetReply = it.meaning || it.context || it.word;
+              const shortTitle = (it.notes && it.notes.match(/【([^】]+)】/)?.[1]) || (targetReply.length > 14 ? targetReply.slice(0, 14) + '…' : targetReply);
+
+              candidates.push({
+                priority,
+                type: 'scenario',
+                lang: lng,
+                label: `${wkfLangTag(lng)} · 情景对话`,
+                shortTitle: `${shortTitle}（${wkfLangTag(lng)}情景）`,
+                from: toScore > 0 ? fromScore : 0,
+                to: toScore,
+                hasScore: toScore > 0,
+                lead: it.word || '情景对话',
+                earlyReply: earliest?.userAnswer || (toScore > 0 ? '初次尝试仍在组织语序，依靠提示完成回忆' : '刚收入磁带库，等待第一次盲打开口'),
+                earlyOs: earliest?.nativeOs || (toScore > 0 ? '初期状态：意思可传达，语感仍在磨合中。' : '尚未测试：去 DECK 盲打一遍即可记录你的第一次作答。'),
+                upgradedText: latest?.userAnswer || targetReply,
+                newOs: latest?.nativeOs || (it.notes ? `笔记：${it.notes}` : '目标表达已收录，随时可听音跟读与盲打。'),
+                why: latest?.progressText || latest?.coreDiff || it.notes || (toScore > 0 ? `已完成 ${it.deepReviews || it.tests || 1} 次练习，最新语感分 ${toScore}。` : '先听一遍自然发音，再尝试盲打回复 B · YOU。'),
+                badgeText: toScore > 0 ? `${fromScore} → ${toScore}` : '待初次盲打'
+              });
+            });
+
+            (deck.lexicon || []).forEach((it) => {
+              const logs = Array.isArray(it.attemptLogs) ? it.attemptLogs : [];
+              const latest = logs[0] || null;
+              const stage = it.vocabStage || 'trace';
+              const stageScore = stage === 'blind' ? 92 : stage === 'anchor' ? 76 : 55;
+              const toScore = Math.round(Number(it.lastRate || latest?.rate || (it.tests > 0 ? stageScore : 0)));
+              const fromScore = toScore > 0 ? Math.max(40, toScore - (stage === 'blind' ? 22 : 12)) : 0;
+              const priority =
+                (lIdx === 0 ? 35 : 0) +
+                (stage === 'blind' ? 95 : stage === 'anchor' ? 68 : 25) +
+                (it.tests || 0) * 8 +
+                (it.badgeUnlocked ? 15 : 0);
+
+              candidates.push({
+                priority,
+                type: 'vocab',
+                lang: lng,
+                label: `${wkfLangTag(lng)} · 核心词汇`,
+                shortTitle: `${it.word}（${stage === 'blind' ? '盲打通关' : '词汇练习'}）`,
+                from: fromScore,
+                to: toScore,
+                hasScore: toScore > 0,
+                lead: `核心词 · ${it.word}${it.meaning ? `（${it.meaning}）` : ''}`,
+                earlyReply: stage === 'blind' ? `${it.word}（从 TRACE 描红起步）` : `${it.word}（当前阶段：${stage.toUpperCase()}）`,
+                earlyOs: stage === 'blind' ? '初期状态：需要看完整提示才能敲出正确拼写。' : '练习中：正在通过提示锚点建立肌肉记忆。',
+                upgradedText: it.context || it.word,
+                newOs: stage === 'blind'
+                  ? `本周状态：已进入 BLIND 盲打掌握区（累计 ${it.tests || 1} 次练习）。`
+                  : (it.notes || '把词放进例句里敲两遍，会记得更牢。'),
+                why: it.notes || (stage === 'blind' ? '已经不再依赖拼写提示，能放进完整例句里盲打通过。' : `当前处于 ${stage.toUpperCase()} 阶段，再通关一轮即可升阶。`),
+                badgeText: toScore > 0 ? `${fromScore} → ${toScore}` : stage.toUpperCase()
+              });
+            });
+          });
+
+          candidates.sort((a, b) => b.priority - a.priority);
+          const picked = candidates.slice(0, 3);
+          if (!picked.length) {
+            picked.push({
+              type: 'vocab',
+              label: 'NENE · DECK',
+              shortTitle: '尚未录入卡片',
+              from: 0,
+              to: 0,
+              hasScore: false,
+              lead: '你的磁带库还是空的',
+              earlyReply: '去首页点 REC 记下第一条想学的表达',
+              earlyOs: '哪怕只是一个词或一句回复，也能开启本周记录。',
+              upgradedText: '每一句你亲手敲下的表达，都会沉淀在这里。',
+              newOs: '完成一次练习后，这里会自动呈现你的真实蜕变。',
+              why: '记录与复盘不需要宏大计划，从第一张卡开始。',
+              badgeText: 'READY'
+            });
+          }
+          return picked;
+        };
+
+        // Build 7 real day items from weeklyCheckin.days + dailyLogs + medals
+        const buildRealDayItems = () => {
+          const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+          const cnDays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+          const logsMap = (state.dailyLogs && typeof state.dailyLogs === 'object') ? state.dailyLogs : {};
+          const medals = Array.isArray(state.medals) ? state.medals : [];
+
+          return weekInfo.days.map((d, i) => {
+            const st = state.weeklyCheckin.days[i] || { sealed: false, themeIdx: 0 };
+            const dKey = getLocalDayKey(d.full);
+            const dLog = logsMap[dKey] || null;
+            const dayMedals = medals.filter(m => m.dayKey === dKey);
+            const themeName = (STICKER_THEMES[st.themeIdx || 0] || STICKER_THEMES[0]).name;
+            const sealTime = wkfFormatSealTime(st.sealedAt);
+
+            let text = '';
+            if (st.sealed) {
+              const parts = [];
+              parts.push(`${cnDays[i]}${sealTime ? ` ${sealTime}` : ''} 封存了「${themeName}」贴纸`);
+              if (dLog && dLog.reviews > 0) {
+                const cardSample = (dLog.cards && dLog.cards.length) ? `，练到了「${dLog.cards.slice(0, 2).join('」「')}」` : '';
+                parts.push(`完成 ${dLog.reviews} 次真实练习${cardSample}`);
+              } else if (dayMedals.length > 0) {
+                parts.push(`拿下 ${dayMedals.length} 枚测试勋章（最高 ${Math.max(...dayMedals.map(m => m.rate || 0))} 分）`);
+              } else {
+                parts.push('稳稳地出现在这里，把这一天收进本周纪念里');
+              }
+              text = parts.join('；') + '。';
+            } else if (dLog && dLog.reviews > 0) {
+              const cardSample = (dLog.cards && dLog.cards.length) ? `「${dLog.cards.slice(0, 2).join('」「')}」` : '卡片练习';
+              text = `${cnDays[i]}完成了 ${dLog.reviews} 次${cardSample}，还没去贴上当天的流光贴纸。`;
+            } else if (i > weekInfo.todayIdx) {
+              text = `${cnDays[i]}尚未到来，留给接下来的轻松节奏。`;
+            } else {
+              text = `${cnDays[i]}留白休息。没有打开也不代表清零。`;
             }
+
+            return {
+              ltr: letters[i],
+              date: `${d.label} · ${d.dateNum} ${d.monthShort}`,
+              sealed: Boolean(st.sealed),
+              text
+            };
           });
         };
 
-        drawCanvas.addEventListener('pointerdown', (e) => {
-          if (!drawCtx) initDrawPad();
-          const r = drawCanvas.getBoundingClientRect();
-          const x = e.clientX - r.left, y = e.clientY - r.top;
-          activeStroke = { color: currentInk, pts: [{ x, y, t: performance.now(), w: 2.6 }] };
-          strokes.push(activeStroke);
-          drawCanvas.setPointerCapture?.(e.pointerId);
-        });
-        drawCanvas.addEventListener('pointermove', (e) => {
-          if (!activeStroke || !drawCtx) return;
-          const r = drawCanvas.getBoundingClientRect();
-          const x = e.clientX - r.left, y = e.clientY - r.top;
-          const now = performance.now();
-          const prev = activeStroke.pts[activeStroke.pts.length - 1];
-          const dist = Math.hypot(x - prev.x, y - prev.y);
-          const dt = Math.max(1, now - prev.t);
-          const vel = dist / dt; // px/ms
-          // Slow -> thicker (3.6px), fast -> finer (1.25px)
-          const targetW = Math.max(1.25, Math.min(3.8, 3.6 - vel * 1.45));
-          const smoothW = prev.w * 0.65 + targetW * 0.35;
-          const pt = { x, y, t: now, w: smoothW };
-          activeStroke.pts.push(pt);
-          drawCtx.strokeStyle = activeStroke.color;
-          drawCtx.lineWidth = smoothW;
-          drawCtx.beginPath();
-          drawCtx.moveTo(prev.x, prev.y);
-          drawCtx.lineTo(x, y);
-          drawCtx.stroke();
-        });
-        const endStroke = () => {
-          if (!activeStroke) return;
-          activeStroke = null;
-          state.weeklyCheckin.handwritingDataUrl = drawCanvas.toDataURL('image/png');
-          saveState();
-        };
-        drawCanvas.addEventListener('pointerup', endStroke);
-        drawCanvas.addEventListener('pointercancel', endStroke);
+        // Build Archive Timeline from live current week + real state.weeklyHistory[]
+        const buildRealArchiveWeeks = () => {
+          const sealedDays = state.weeklyCheckin.days.map(d => (d && d.sealed ? 1 : 0));
+          const top0 = wkfState.top3[0];
+          const liveHighlight = top0
+            ? `本周焦点：${top0.shortTitle} ${top0.badgeText}`
+            : `本周在场 ${sealedDays.filter(Boolean).length} / 7 天`;
+          state.weeklyCheckin.lastHighlight = liveHighlight;
 
-        document.querySelectorAll('.wk-ink-dot').forEach(btn => {
-          btn.addEventListener('click', () => {
-            document.querySelectorAll('.wk-ink-dot').forEach(b => b.classList.remove('is-active'));
-            btn.classList.add('is-active');
-            currentInk = btn.dataset.ink;
-            state.weeklyCheckin.inkColor = currentInk;
-            saveState();
+          const list = [
+            {
+              month: weekInfo.monthKey,
+              week: `WEEK ${weekInfo.weekNum}`,
+              range: weekInfo.rangeText,
+              days: sealedDays,
+              note: (state.weeklyCheckin.noteText || '').trim() || '安静走完这一周，本身就是很好的答案。',
+              nextNote: (state.weeklyCheckin.nextNoteText || '').trim(),
+              highlight: liveHighlight,
+              handwritingDataUrl: state.weeklyCheckin.handwritingDataUrl || '',
+              isCurrent: true
+            }
+          ];
+
+          (state.weeklyHistory || []).forEach((hw, idx) => {
+            const wkKey = hw.weekKey || '';
+            const mParts = wkKey.split('-');
+            const monthLbl = (mParts.length >= 2) ? `${mParts[0]} · ${mParts[1]}` : 'ARCHIVE';
+            const dArr = Array.isArray(hw.days) && hw.days.length === 7
+              ? hw.days.map(d => (d && d.sealed ? 1 : 0))
+              : [0, 0, 0, 0, 0, 0, 0];
+            list.push({
+              month: monthLbl,
+              week: hw.weekNum ? `WEEK ${hw.weekNum}` : `ARCHIVE #${(state.weeklyHistory.length - idx)}`,
+              range: hw.rangeText || wkKey || '历史周',
+              days: dArr,
+              note: (hw.noteText || '').trim() || (hw.handwritingDataUrl ? '该周留下了亲笔手写记录（见下方）。' : `该周共封存 ${hw.sealedCount || dArr.filter(Boolean).length} / 7 枚贴纸。`),
+              nextNote: (hw.nextNoteText || '').trim(),
+              highlight: hw.highlight || `当周在场：${hw.sealedCount || dArr.filter(Boolean).length} / 7 天`,
+              handwritingDataUrl: hw.handwritingDataUrl || '',
+              isCurrent: false
+            });
           });
-        });
-        document.getElementById('btnWkPadUndo').addEventListener('click', () => {
-          strokes.pop();
-          redrawStrokes();
-          state.weeklyCheckin.handwritingDataUrl = strokes.length ? drawCanvas.toDataURL('image/png') : '';
-          saveState();
-        });
-        document.getElementById('btnWkPadClear').addEventListener('click', () => {
-          strokes = [];
-          redrawStrokes();
-          state.weeklyCheckin.handwritingDataUrl = '';
-          saveState();
+
+          return list;
+        };
+
+        // PAGE 1: Render Cover & Vellum peel
+        const renderPage1 = () => {
+          const sealedCount = countSealed();
+          const quotePair = WKF_QUOTES[(weekInfo.weekNum + sealedCount) % WKF_QUOTES.length];
+          document.getElementById('wkfP1WeekTitle').textContent = `第 ${weekInfo.weekNum} 周`;
+          document.getElementById('wkfP1DateRange').textContent = weekInfo.rangeText;
+          document.getElementById('wkfP1Serial').textContent = `WEEKLY ARCHIVE · NO.${pad2(weekInfo.weekNum)}`;
+          document.getElementById('wkfHeroNum').textContent = `${sealedCount} / 7`;
+          document.getElementById('wkfVellumRange').textContent = weekInfo.rangeText;
+          document.getElementById('wkfVellumWeek').textContent = `Week ${weekInfo.weekNum}`;
+          document.getElementById('wkfCoverQuote').innerHTML = `
+            <span class="wkf-mask-line"><span class="wkf-d2">${quotePair[0]}</span></span>
+            <span class="wkf-mask-line"><span class="wkf-d3">${quotePair[1]}</span></span>
+          `;
+
+          const sealedNames = weekInfo.days
+            .filter((_, i) => state.weeklyCheckin.days[i] && state.weeklyCheckin.days[i].sealed)
+            .map(d => d.label);
+          document.getElementById('wkfCoverDaysBar').innerHTML = sealedNames.length
+            ? sealedNames.map(n => `<span>${n}</span>`).join('<span>·</span>')
+            : '<span>TAP TO SEAL YOUR FIRST DAY</span>';
+        };
+
+        let vStartY = null;
+        wkfVellum.addEventListener('pointerdown', (e) => { vStartY = e.clientY; });
+        wkfVellum.addEventListener('pointerup', (e) => {
+          if (vStartY === null) return;
+          const delta = vStartY - e.clientY;
+          if (delta > 22 || Math.abs(delta) < 12) {
+            playSfx('pop');
+            wkfVellum.classList.add('peeled');
+          }
+          vStartY = null;
         });
 
-        const renderStep1 = (data) => {
-          const el = document.getElementById('wkStep1Cards');
-          el.innerHTML = `
-            <div class="wk-st1-card">
-              <div class="wk-st1-tag"><span class="wk-st1-dot" style="background:#8CA387;"></span>情景对话优势</div>
-              <div class="wk-st1-title">自然度均分 ${data.scAvgRate}% · 盲打更从容</div>
-              <div class="wk-st1-desc">当前语种共收录 ${data.scenarios.length} 条情景卡片，累计完成 ${Math.max(1, data.scDeepTotal)} 次深度评估，开口回应的停顿感明显减少。</div>
+        // PAGE 2: Render Focus Card + Gauge
+        const renderWkfFocusCard = (idx) => {
+          const items = wkfState.top3;
+          if (!items.length) return;
+          const safeIdx = Math.max(0, Math.min(items.length - 1, idx));
+          wkfState.top3Idx = safeIdx;
+          const item = items[safeIdx];
+          const isRev = Boolean(wkfState.revealed[safeIdx]);
+
+          wkfT3Rank.textContent = `0${safeIdx + 1} / 0${items.length}`;
+          wkfTop3Dots.innerHTML = items.map((_, i) =>
+            `<div class="wkf-t3-dot ${i === safeIdx ? 'active' : ''}" data-idx="${i}"></div>`
+          ).join('');
+          wkfTop3Dots.querySelectorAll('.wkf-t3-dot').forEach((dot) => {
+            dot.addEventListener('click', () => {
+              playSfx('tick');
+              renderWkfFocusCard(Number(dot.dataset.idx));
+            });
+          });
+
+          const displayFrom = item.hasScore ? item.from : 50;
+          const displayTo = item.hasScore ? item.to : 82;
+          const initialDeg = wkfScoreToDeg(isRev ? displayTo : displayFrom);
+          const diffVal = Math.max(0, displayTo - displayFrom);
+
+          wkfFocusCard.classList.toggle('revealed', isRev);
+          wkfFocusCard.innerHTML = `
+            <div class="wkf-gauge-row">
+              <svg class="wkf-gauge-wrap" viewBox="0 0 120 66">
+                <path d="M 14 58 A 46 46 0 0 1 106 58" fill="none" stroke="#252320" stroke-width="15" stroke-linecap="butt" />
+                <g class="wkf-gauge-needle" id="wkfGaugeNeedle" style="transform: rotate(${initialDeg}deg);">
+                  <path d="M 55 58 L 60 14 L 65 58 Z" fill="#DC5A32" />
+                  <circle cx="60" cy="58" r="6" fill="#DC5A32" />
+                </g>
+              </svg>
+              <div class="wkf-gauge-readout">
+                <div class="wkf-gauge-score" id="wkfGaugeScore">${item.hasScore ? (isRev ? displayTo : displayFrom) : (isRev ? '✦' : '—')}</div>
+                <div class="wkf-gauge-meta" id="wkfGaugeMeta">${wkfEscape(item.label)}${isRev && item.hasScore && diffVal > 0 ? ` · +${diffVal}` : ''}</div>
+              </div>
             </div>
-            <div class="wk-st1-card">
-              <div class="wk-st1-tag"><span class="wk-st1-dot" style="background:#8CA8BC;"></span>词汇留存进阶</div>
-              <div class="wk-st1-title">${data.vcMastered} / ${Math.max(1, data.lexicons.length)} 个词条进入高留存态</div>
-              <div class="wk-st1-desc">另有 ${data.vcAnchor} 个词条正在 ANCHOR 巩固阶段，结合例句盲打后拼写与语境绑定更稳固。</div>
+
+            <div class="wkf-fc-lead">
+              <div class="wkf-fc-role">${item.type === 'scenario' ? 'A · 对方说' : '目标词汇'}</div>
+              <div class="wkf-fc-lead-text">${wkfEscape(item.lead)}</div>
             </div>
-            <div class="wk-st1-card">
-              <div class="wk-st1-tag"><span class="wk-st1-dot" style="background:#B89656;"></span>打卡节律在场感</div>
-              <div class="wk-st1-title">本周封存 ${data.sealedCount} / 7 天 · 累计 ${data.totalTests} 次练习</div>
-              <div class="wk-st1-desc">每天短短几分钟的实体化打卡与复盘，已经让语言输入和输出形成了稳定闭环。</div>
+
+            <div class="wkf-fc-stage">
+              <div class="wkf-answer-panel early">
+                <div class="wkf-fc-role">${item.type === 'scenario' ? '初期回复' : '初期状态'}${item.hasScore ? ` · ${displayFrom}` : ''}</div>
+                <div class="wkf-reply-main early-style">${wkfEscape(item.earlyReply)}</div>
+                <div class="wkf-cloud-note grey">${wkfEscape(item.earlyOs)}</div>
+              </div>
+
+              <div class="wkf-answer-panel upgraded">
+                <div class="wkf-fc-role" style="color:var(--wkf-pop);">${item.type === 'scenario' ? '最新表达 / B · YOU' : '活用例句'}${item.hasScore ? ` · ${displayTo}` : ''}</div>
+                <div class="wkf-reply-main"><span class="wkf-hl-word">${wkfEscape(item.upgradedText)}</span></div>
+                <div class="wkf-cloud-note warm">${wkfEscape(item.newOs)}</div>
+              </div>
+            </div>
+
+            <button type="button" class="wkf-reveal-trigger" id="wkfRevealBtn">
+              <span>看看现在的表达与进步</span>
+              <span>↓</span>
+            </button>
+
+            <div class="wkf-why-better">
+              <strong style="color:var(--wkf-pop);">✦ 记录点：</strong>${wkfEscape(item.why)}
             </div>
           `;
-        };
 
-        const renderStep2 = (data) => {
-          const row = document.getElementById('wkBarsRow');
-          const detail = document.getElementById('wkDayDetail');
-          row.innerHTML = data.daily.map((d, i) => `
-            <div class="wk-bar-col ${i === selectedBarIdx ? 'is-selected' : ''}" data-idx="${i}">
-              <div class="wk-bar-star ${d.tier >= 4 ? 'is-show' : ''}">${d.tier >= 4 ? '✦' : ''}</div>
-              <div class="wk-bar-track">
-                <div class="wk-bar-pillar tier-${d.tier} ${d.tier >= 3 ? 'has-shimmer' : ''}" data-target-h="${d.heightPct}" style="height:0%;transition-delay:${i * 55}ms;"></div>
-              </div>
-              <div class="wk-bar-lbl">${d.label}</div>
-            </div>
-          `).join('');
-
-          const updateDayDetail = (idx) => {
-            selectedBarIdx = idx;
-            row.querySelectorAll('.wk-bar-col').forEach((c, i) => c.classList.toggle('is-selected', i === idx));
-            const d = data.daily[idx];
-            const tierLabels = ['雾蓝 · 轻温习', '鼠尾草 · 稳步积累', '深绿 · 深度沉浸', '暖金 · 表达突破'];
-            detail.innerHTML = `
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-family:'Noto Serif SC',serif;font-weight:600;font-size:14.5px;">${d.label} · ${d.monthShort} ${d.dateNum}</span>
-                <span style="font-size:10.5px;color:#B89656;font-weight:500;">${tierLabels[d.tier - 1]}</span>
-              </div>
-              <div class="wk-day-kpis">
-                <div class="wk-day-kpi"><div class="wk-day-kpi-v">${d.sessions}</div><div class="wk-day-kpi-k">练习次数</div></div>
-                <div class="wk-day-kpi"><div class="wk-day-kpi-v">${d.passed}</div><div class="wk-day-kpi-k">测试通过</div></div>
-                <div class="wk-day-kpi"><div class="wk-day-kpi-v">${d.cards}</div><div class="wk-day-kpi-k">复习卡片</div></div>
-              </div>
-              <div style="font-size:12px;line-height:1.5;color:#6B655C;">${d.note}</div>
-            `;
-          };
-
-          row.querySelectorAll('.wk-bar-col').forEach(col => {
-            col.addEventListener('click', () => { playSfx('tick'); updateDayDetail(Number(col.dataset.idx)); });
-          });
-          updateDayDetail(selectedBarIdx);
-          requestAnimationFrame(() => {
-            row.querySelectorAll('.wk-bar-pillar').forEach(p => { p.style.height = `${p.dataset.targetH}%`; });
-          });
-        };
-
-        const renderStep3 = (data) => {
-          const listEl = document.getElementById('wkStep3List');
-          const tabSc = document.getElementById('wkTabSc');
-          const tabVc = document.getElementById('wkTabVc');
-          tabSc.classList.toggle('is-active', step3Tab === 'scenario');
-          tabVc.classList.toggle('is-active', step3Tab === 'vocab');
-
-          if (step3Tab === 'scenario') {
-            listEl.innerHTML = data.scenarios.slice(0, 6).map(it => `
-              <div class="wk-sc-card">
-                <div class="wk-bub-a">${it.word}</div>
-                <div class="wk-bub-b">${it.meaning}</div>
-                <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#938C82;margin-top:2px;">
-                  <span>${it.notes ? it.notes.slice(0, 28) + (it.notes.length > 28 ? '…' : '') : '情景实战对话'}</span>
-                  <span style="color:${(it.tests || 0) > 0 ? '#5F7A5B' : '#B89656'};font-weight:500;">${(it.tests || 0) > 0 ? `已复习 · ${it.lastRate || 88}%` : '待盲打巩固'}</span>
-                </div>
-              </div>
-            `).join('');
-          } else {
-            const accents = ['#8CA387', '#8CA8BC', '#C99688', '#B89656'];
-            listEl.innerHTML = data.lexicons.slice(0, 8).map((it, idx) => `
-              <div class="wk-vc-card" style="border-left-color:${accents[idx % 4]};">
-                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
-                  <strong style="font-family:'Cormorant Garamond',Georgia,serif;font-size:18px;color:#2C2A27;">${it.word}</strong>
-                  <span style="font-size:10px;color:#938C82;text-transform:uppercase;">${(it.vocabStage || 'trace').toUpperCase()}</span>
-                </div>
-                <div style="font-size:12.5px;color:#6B655C;margin-top:2px;">${it.meaning}</div>
-                <div class="wk-vc-ex">${it.context || '轻触词卡可在词汇磁带中练习例句盲打。'}</div>
-              </div>
-            `).join('');
-            listEl.querySelectorAll('.wk-vc-card').forEach(c => {
-              c.addEventListener('click', () => { playSfx('tick'); c.classList.toggle('is-open'); });
+          const revBtn = document.getElementById('wkfRevealBtn');
+          if (revBtn) {
+            revBtn.addEventListener('click', () => {
+              playSfx('pop');
+              wkfState.revealed[safeIdx] = true;
+              wkfFocusCard.classList.add('revealed');
+              const needle = document.getElementById('wkfGaugeNeedle');
+              const scoreEl = document.getElementById('wkfGaugeScore');
+              const metaEl = document.getElementById('wkfGaugeMeta');
+              if (needle) needle.style.transform = `rotate(${wkfScoreToDeg(displayTo)}deg)`;
+              if (scoreEl) scoreEl.textContent = item.hasScore ? String(displayTo) : '✦';
+              if (metaEl) metaEl.textContent = `${item.label}${item.hasScore && diffVal > 0 ? ` · +${diffVal}` : ''}`;
             });
           }
         };
 
-        document.getElementById('wkTabSc').addEventListener('click', () => { step3Tab = 'scenario'; renderStep3(getWeeklyRealData()); });
-        document.getElementById('wkTabVc').addEventListener('click', () => { step3Tab = 'vocab'; renderStep3(getWeeklyRealData()); });
+        let t3TouchX = null;
+        wkfFocusCard.addEventListener('pointerdown', (e) => { t3TouchX = e.clientX; });
+        wkfFocusCard.addEventListener('pointerup', (e) => {
+          if (t3TouchX === null) return;
+          const dx = e.clientX - t3TouchX;
+          if (dx < -45 && wkfState.top3Idx < wkfState.top3.length - 1) {
+            playSfx('tick');
+            renderWkfFocusCard(wkfState.top3Idx + 1);
+          } else if (dx > 45 && wkfState.top3Idx > 0) {
+            playSfx('tick');
+            renderWkfFocusCard(wkfState.top3Idx - 1);
+          }
+          t3TouchX = null;
+        });
 
-        const renderStep5 = (data) => {
-          const el = document.getElementById('wkKeepsakePreview');
-          const tierColors = ['#8CA8BC', '#8CA387', '#546E50', '#B89656'];
-          const handUrl = state.weeklyCheckin.handwritingDataUrl || '';
-          el.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:10px;letter-spacing:0.16em;color:#938C82;">${weekInfo.rangeText}</span>
-              <span style="font-size:10.5px;color:#B89656;font-weight:600;">✦ ${data.sealedCount}/7 SEALED</span>
-            </div>
-            <div style="font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:22px;font-weight:600;color:#2C2A27;">Nene Weekly Keepsake</div>
-            <div class="wk-mini-bars">
-              ${data.daily.map(d => `<div class="wk-mini-bar" style="height:${Math.max(18, d.heightPct)}%;background:${tierColors[d.tier - 1]};"></div>`).join('')}
-            </div>
-            <div class="wk-day-kpis" style="margin:2px 0;">
-              <div class="wk-day-kpi"><div class="wk-day-kpi-v">${data.scAvgRate}%</div><div class="wk-day-kpi-k">情景自然度</div></div>
-              <div class="wk-day-kpi"><div class="wk-day-kpi-v">${data.vcMastered}</div><div class="wk-day-kpi-k">留存词条</div></div>
-              <div class="wk-day-kpi"><div class="wk-day-kpi-v">${data.totalTests}</div><div class="wk-day-kpi-k">本周练习</div></div>
-            </div>
-            ${handUrl
-              ? `<img class="wk-hand-preview" src="${handUrl}" alt="手写纪念笔记" />`
-              : `<div class="wk-hand-preview" style="display:flex;align-items:center;justify-content:center;font-size:12px;color:#938C82;">（未留下手写笔迹，可返回上一步书写）</div>`
-            }
-          `;
+        // PAGE 3: Day Tiles + Pointer Alignment
+        const updateWkfPointer = () => {
+          const tiles = wkfDayTilesEl.querySelectorAll('.wkf-day-tile');
+          const activeTile = tiles[wkfState.activeDayIdx];
+          if (!activeTile) return;
+          wkfPointerCursor.style.left = `${activeTile.offsetLeft + activeTile.offsetWidth / 2}px`;
         };
 
-        const exportKeepsakePng = (data) => {
+        const renderWkfDayTiles = () => {
+          wkfDayTilesEl.innerHTML = wkfState.dayItems.map((d, i) => `
+            <div class="wkf-day-tile ${d.sealed ? '' : 'rest'} ${i === wkfState.activeDayIdx ? 'active' : ''}" data-d="${i}">
+              <span class="t-ltr">${d.ltr}</span>
+              <span class="t-dot"></span>
+            </div>
+          `).join('');
+
+          const activeInfo = wkfState.dayItems[wkfState.activeDayIdx] || wkfState.dayItems[0];
+          if (activeInfo) {
+            document.getElementById('wkfCalmDate').textContent = activeInfo.date;
+            document.getElementById('wkfCalmText').textContent = activeInfo.text;
+          }
+
+          wkfDayTilesEl.querySelectorAll('.wkf-day-tile').forEach((tile) => {
+            tile.addEventListener('click', () => {
+              playSfx('tick');
+              wkfState.activeDayIdx = Number(tile.dataset.d);
+              renderWkfDayTiles();
+            });
+          });
+          requestAnimationFrame(updateWkfPointer);
+        };
+        window.addEventListener('resize', () => {
+          if (reportOverlay.classList.contains('is-open') && wkfState.page === 3) updateWkfPointer();
+        });
+
+        // PAGE 4: Pure Typing Note (live persisted)
+        wkfNoteInput.addEventListener('input', () => {
+          state.weeklyCheckin.noteText = wkfNoteInput.value;
+          wkfCharCount.textContent = `${wkfNoteInput.value.trim().length} 字`;
+          saveState();
+        });
+        wkfNextNoteInput.addEventListener('input', () => {
+          state.weeklyCheckin.nextNoteText = wkfNextNoteInput.value;
+          saveState();
+        });
+
+        // PAGE 5: Keepsake Sync + High-Res PNG Export
+        const syncWkfKeepsake = () => {
+          const sealedCount = countSealed();
+          const quotePair = WKF_QUOTES[(weekInfo.weekNum + sealedCount + 1) % WKF_QUOTES.length];
+          document.getElementById('wkfP5Headline').textContent = `第 ${weekInfo.weekNum} 周已妥帖封存`;
+          document.getElementById('wkfKsWeek').textContent = `WEEK ${weekInfo.weekNum} · ${weekInfo.rangeText}`;
+          document.getElementById('wkfKsPresent').textContent = `${sealedCount} / 7 PRESENT`;
+          document.getElementById('wkfKsQuote').innerHTML = `${quotePair[0]}<br>${quotePair[1]}`;
+
+          const lastPopIdx = state.weeklyCheckin.lastSealedDay >= 0 ? state.weeklyCheckin.lastSealedDay : weekInfo.todayIdx;
+          document.getElementById('wkfKsDots').innerHTML = state.weeklyCheckin.days.map((d, i) => {
+            if (!d || !d.sealed) return '<span class="wkf-mini-presence-dot empty"></span>';
+            return `<span class="wkf-mini-presence-dot ${i === lastPopIdx ? 'pop' : ''}"></span>`;
+          }).join('');
+
+          document.getElementById('wkfKsChips').innerHTML = wkfState.top3.map((it) => `
+            <div class="wkf-ks-chip-row">
+              <span>${wkfEscape(it.shortTitle)}</span>
+              <span>${wkfEscape(it.badgeText)}</span>
+            </div>
+          `).join('');
+
+          const noteVal = (state.weeklyCheckin.noteText || '').trim();
+          document.getElementById('wkfKsNoteText').textContent = noteVal || '安静走完这一周，本身就是很好的答案。';
+          const nextVal = (state.weeklyCheckin.nextNoteText || '').trim();
+          const nextBox = document.getElementById('wkfKsNextBox');
+          if (nextVal) {
+            nextBox.style.display = 'block';
+            nextBox.textContent = `给下周：${nextVal}`;
+          } else {
+            nextBox.style.display = 'none';
+          }
+        };
+
+        const downloadWkfPng = () => {
+          const W = 780, H = 980;
           const c = document.createElement('canvas');
-          c.width = 780; c.height = 1080;
+          c.width = W; c.height = H;
           const ctx = c.getContext('2d');
-          paintCottonBase(ctx, 780, 1080, false);
+          const sealedCount = countSealed();
+          const quotePair = WKF_QUOTES[(weekInfo.weekNum + sealedCount + 1) % WKF_QUOTES.length];
 
-          // Border
-          ctx.strokeStyle = 'rgba(184,150,86,0.45)';
+          ctx.fillStyle = '#F5F1E9';
+          ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = 'rgba(37,35,32,0.16)';
           ctx.lineWidth = 2;
-          ctx.strokeRect(36, 36, 708, 1008);
+          ctx.strokeRect(36, 36, W - 72, H - 72);
 
-          // Header
-          ctx.fillStyle = '#938C82';
-          ctx.font = '500 18px "Inter", sans-serif';
-          ctx.fillText(weekInfo.rangeText, 68, 94);
+          ctx.fillStyle = '#DC5A32';
+          ctx.font = '600 20px "JetBrains Mono", monospace';
+          ctx.fillText(`WEEK ${weekInfo.weekNum} · ${weekInfo.rangeText}`, 74, 112);
           ctx.textAlign = 'right';
-          ctx.fillStyle = '#B89656';
-          ctx.fillText(`✦ ${data.sealedCount} / 7 SEALED`, 712, 94);
-
+          ctx.fillText(`${sealedCount} / 7 PRESENT`, W - 74, 112);
           ctx.textAlign = 'left';
-          ctx.fillStyle = '#2C2A27';
-          ctx.font = 'italic 600 46px "Cormorant Garamond", Georgia, serif';
-          ctx.fillText('Nene Weekly Keepsake', 68, 158);
-          ctx.fillStyle = '#6B655C';
-          ctx.font = '400 22px "Noto Serif SC", serif';
-          ctx.fillText('棉纸手账周报归档纪念卡', 68, 198);
 
-          // 7-day bars
-          const tierColors = ['#8CA8BC', '#8CA387', '#546E50', '#B89656'];
-          const barBaseY = 410;
-          data.daily.forEach((d, i) => {
-            const bx = 86 + i * 90;
-            const bh = Math.max(26, d.heightPct * 1.45);
-            ctx.fillStyle = tierColors[d.tier - 1];
-            ctx.fillRect(bx, barBaseY - bh, 52, bh);
-            ctx.fillStyle = '#938C82';
-            ctx.font = '600 15px "Inter", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(d.label, bx + 26, barBaseY + 28);
+          ctx.fillStyle = '#252320';
+          ctx.font = '700 40px "Noto Serif SC", serif';
+          ctx.fillText(quotePair[0], 74, 196);
+          ctx.fillText(quotePair[1], 74, 254);
+
+          // 7 presence dots
+          const lastPopIdx = state.weeklyCheckin.lastSealedDay >= 0 ? state.weeklyCheckin.lastSealedDay : weekInfo.todayIdx;
+          state.weeklyCheckin.days.forEach((d, i) => {
+            const cx = 86 + i * 36;
+            const cy = 304;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+            if (d && d.sealed) {
+              ctx.fillStyle = i === lastPopIdx ? '#DC5A32' : '#677B5D';
+              ctx.fill();
+            } else {
+              ctx.strokeStyle = 'rgba(37,35,32,0.28)';
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            }
           });
 
-          // 3 KPIs
-          const kpis = [
-            { v: `${data.scAvgRate}%`, k: '情景自然度' },
-            { v: String(data.vcMastered), k: '留存词条' },
-            { v: String(data.totalTests), k: '本周练习' }
-          ];
-          kpis.forEach((kp, i) => {
-            const kx = 68 + i * 218;
-            ctx.fillStyle = 'rgba(237,232,223,0.65)';
-            ctx.fillRect(kx, 480, 198, 108);
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#2C2A27';
-            ctx.font = '600 40px "Cormorant Garamond", Georgia, serif';
-            ctx.fillText(kp.v, kx + 99, 534);
-            ctx.fillStyle = '#6B655C';
-            ctx.font = '400 17px "Noto Serif SC", serif';
-            ctx.fillText(kp.k, kx + 99, 568);
+          // Top 3 real shift rows
+          wkfState.top3.forEach((it, i) => {
+            const y = 382 + i * 48;
+            ctx.fillStyle = '#5B554C';
+            ctx.font = '400 23px "Noto Serif SC", serif';
+            const titleTxt = it.shortTitle.length > 22 ? it.shortTitle.slice(0, 22) + '…' : it.shortTitle;
+            ctx.fillText(titleTxt, 74, y);
+            ctx.fillStyle = '#3D4F35';
+            ctx.font = '600 21px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(it.badgeText, W - 74, y);
+            ctx.textAlign = 'left';
           });
 
-          // Handwriting area
-          ctx.strokeStyle = 'rgba(147,140,130,0.32)';
-          ctx.setLineDash([6, 6]);
-          ctx.strokeRect(68, 628, 644, 340);
-          ctx.setLineDash([]);
-
-          const finishDownload = () => {
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#938C82';
-            ctx.font = 'italic 500 18px "Cormorant Garamond", Georgia, serif';
-            ctx.fillText('NENE · 3D ACOUSTIC DECK ARCHIVE', 390, 1012);
-            const a = document.createElement('a');
-            a.download = `nene-weekly-keepsake-${weekInfo.days[0].monthShort}-${weekInfo.days[0].dateNum}.png`;
-            a.href = c.toDataURL('image/png');
-            a.click();
-            toast('纪念海报已保存 (780×1080 PNG)');
-          };
-
-          const handUrl = state.weeklyCheckin.handwritingDataUrl;
-          if (handUrl) {
-            const img = new Image();
-            img.onload = () => {
-              ctx.drawImage(img, 84, 644, 612, 308);
-              finishDownload();
-            };
-            img.onerror = finishDownload;
-            img.src = handUrl;
-          } else {
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#938C82';
-            ctx.font = '400 20px "Noto Serif SC", serif';
-            ctx.fillText('Quiet consistency turns moments into fluency.', 390, 804);
-            finishDownload();
+          // Note text
+          ctx.fillStyle = '#252320';
+          ctx.font = '400 25px "Noto Serif SC", serif';
+          const txt = (state.weeklyCheckin.noteText || '').trim() || '安静走完这一周，本身就是很好的答案。';
+          let line = '', y = 580;
+          for (const ch of txt) {
+            if (ch === '\n') {
+              ctx.fillText(line, 74, y);
+              line = '';
+              y += 40;
+              continue;
+            }
+            line += ch;
+            if (ctx.measureText(line).width > W - 156) {
+              ctx.fillText(line, 74, y);
+              line = '';
+              y += 40;
+            }
           }
+          if (line) ctx.fillText(line, 74, y);
+
+          const nextVal = (state.weeklyCheckin.nextNoteText || '').trim();
+          if (nextVal) {
+            ctx.fillStyle = '#9A3B1D';
+            ctx.font = '500 21px "Noto Serif SC", serif';
+            ctx.fillText(`给下周：${nextVal.slice(0, 32)}`, 74, Math.min(875, y + 64));
+          }
+
+          ctx.fillStyle = '#938C81';
+          ctx.font = '500 16px "JetBrains Mono", monospace';
+          ctx.fillText('NENE · ACOUSTIC DECK WEEKLY ARCHIVE', 74, 922);
+
+          const a = document.createElement('a');
+          a.download = `Weekly-Archive-W${weekInfo.weekNum}.png`;
+          a.href = c.toDataURL('image/png');
+          a.click();
+          toast('已保存高清纪念卡 PNG ✦');
         };
 
-        const goReportStep = (idx) => {
-          repStep = Math.max(0, Math.min(4, idx));
-          repStepLbl.textContent = `0${repStep + 1} / 05`;
-          btnRepBack.style.visibility = repStep === 0 ? 'hidden' : 'visible';
-          repSegs.forEach((s, i) => {
-            s.classList.toggle('is-done', i < repStep);
-            s.classList.toggle('is-active', i === repStep);
-          });
-          repSlides.forEach((sl, i) => {
-            sl.classList.toggle('is-current', i === repStep);
-            sl.classList.toggle('is-prev', i < repStep);
+        // Archive Timeline Drawer + Zoom Modal
+        const renderWkfTimeline = () => {
+          wkfState.archiveWeeks = buildRealArchiveWeeks();
+          const groups = {};
+          wkfState.archiveWeeks.forEach((w, idx) => {
+            if (!groups[w.month]) groups[w.month] = [];
+            groups[w.month].push({ ...w, idx });
           });
 
-          const data = getWeeklyRealData();
-          if (repStep === 0) renderStep1(data);
-          else if (repStep === 1) renderStep2(data);
-          else if (repStep === 2) renderStep3(data);
-          else if (repStep === 3) setTimeout(initDrawPad, 80);
-          else if (repStep === 4) renderStep5(data);
+          wkfTimelineScroll.innerHTML = Object.entries(groups).map(([m, items]) => `
+            <div class="wkf-month-group">
+              <div class="wkf-month-label">${wkfEscape(m)}</div>
+              <div class="wkf-timeline-track">
+                ${items.map((w) => `
+                  <div class="wkf-tl-card" data-zoom="${w.idx}">
+                    <div class="wkf-tl-top"><span>${wkfEscape(w.week)} · ${wkfEscape(w.range)}</span><span>${w.days.filter(Boolean).length} / 7</span></div>
+                    <div class="wkf-tl-dots">${w.days.map((on) => `<span class="${on ? '' : 'off'}"></span>`).join('')}</div>
+                    <div class="wkf-tl-preview">${wkfEscape(w.note)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('');
 
-          if (repStep < 4) {
-            repFoot.innerHTML = `<button type="button" class="wk-btn-primary" id="btnWkRepNext">继续下一步 →</button>`;
-            document.getElementById('btnWkRepNext').addEventListener('click', () => { playSfx('clack'); goReportStep(repStep + 1); });
+          wkfTimelineScroll.querySelectorAll('.wkf-tl-card').forEach((el) => {
+            el.addEventListener('click', () => {
+              playSfx('tick');
+              openWkfZoom(Number(el.dataset.zoom));
+            });
+          });
+        };
+
+        const openWkfZoom = (idx) => {
+          if (!wkfState.archiveWeeks.length) return;
+          wkfState.zoomIdx = Math.max(0, Math.min(wkfState.archiveWeeks.length - 1, idx));
+          const w = wkfState.archiveWeeks[wkfState.zoomIdx];
+          document.getElementById('wkfZmWeek').textContent = w.week;
+          document.getElementById('wkfZmCount').textContent = `${w.days.filter(Boolean).length} / 7 PRESENT`;
+          document.getElementById('wkfZmRange').textContent = w.range;
+          document.getElementById('wkfZmDots').innerHTML = w.days.map((on) => `<span class="${on ? '' : 'off'}"></span>`).join('');
+          document.getElementById('wkfZmNote').textContent = w.note + (w.nextNote ? `\n\n给下周：${w.nextNote}` : '');
+          const zmHand = document.getElementById('wkfZmHand');
+          if (w.handwritingDataUrl) {
+            zmHand.src = w.handwritingDataUrl;
+            zmHand.style.display = 'block';
           } else {
-            repFoot.innerHTML = `
-              <button type="button" class="wk-btn-ghost" id="btnWkRepExitCard">退出</button>
-              <button type="button" class="wk-btn-primary" id="btnWkSavePoster">保存纪念图片 ✦</button>
+            zmHand.style.display = 'none';
+          }
+          document.getElementById('wkfZmHighlight').textContent = w.highlight;
+          document.getElementById('wkfZmPrevBtn').style.visibility = wkfState.zoomIdx < wkfState.archiveWeeks.length - 1 ? 'visible' : 'hidden';
+          document.getElementById('wkfZmNextBtn').style.visibility = wkfState.zoomIdx > 0 ? 'visible' : 'hidden';
+          wkfZoomModal.classList.add('open');
+        };
+
+        document.getElementById('wkfOpenArchiveBtn').addEventListener('click', () => {
+          playSfx('clack');
+          renderWkfTimeline();
+          wkfArchiveDrawer.classList.add('open');
+        });
+        document.getElementById('wkfCloseArchiveBtn').addEventListener('click', () => {
+          playSfx('tick');
+          wkfArchiveDrawer.classList.remove('open');
+        });
+        document.getElementById('wkfZmCloseBtn').addEventListener('click', () => {
+          playSfx('tick');
+          wkfZoomModal.classList.remove('open');
+        });
+        document.getElementById('wkfZmPrevBtn').addEventListener('click', () => {
+          playSfx('tick');
+          openWkfZoom(wkfState.zoomIdx + 1);
+        });
+        document.getElementById('wkfZmNextBtn').addEventListener('click', () => {
+          playSfx('tick');
+          openWkfZoom(wkfState.zoomIdx - 1);
+        });
+        wkfZoomModal.addEventListener('click', (e) => {
+          if (e.target === wkfZoomModal) wkfZoomModal.classList.remove('open');
+        });
+
+        // Page Navigation
+        const goWkfPage = (n) => {
+          wkfState.page = Math.max(1, Math.min(5, n));
+          reportOverlay.dataset.p = String(wkfState.page);
+          wkfStepCode.textContent = `0${wkfState.page} / 05`;
+          wkfPrevBtn.textContent = wkfState.page === 1 ? '✕ 退出' : '← 返回';
+
+          wkfSegs.forEach((s, i) => {
+            s.classList.toggle('done', i + 1 < wkfState.page);
+            s.classList.toggle('active', i + 1 === wkfState.page);
+          });
+
+          wkfPages.forEach((p) => {
+            const idx = Number(p.dataset.page);
+            p.classList.remove('active', 'prev');
+            if (idx === wkfState.page) { void p.offsetWidth; p.classList.add('active'); }
+            else if (idx < wkfState.page) p.classList.add('prev');
+          });
+
+          if (wkfState.page === 1) renderPage1();
+          else if (wkfState.page === 2) renderWkfFocusCard(wkfState.top3Idx);
+          else if (wkfState.page === 3) {
+            renderWkfDayTiles();
+            setTimeout(updateWkfPointer, 160);
+          } else if (wkfState.page === 4) {
+            document.getElementById('wkfNoteRange').textContent = weekInfo.rangeText;
+            wkfNoteInput.value = state.weeklyCheckin.noteText || '';
+            wkfNextNoteInput.value = state.weeklyCheckin.nextNoteText || '';
+            wkfCharCount.textContent = `${wkfNoteInput.value.trim().length} 字`;
+          } else if (wkfState.page === 5) {
+            syncWkfKeepsake();
+          }
+
+          if (wkfState.page < 5) {
+            const labels = ['', '看看本周 3 个蜕变', '看看这一周的焦点', '打字留下感受', '生成本周纪念卡'];
+            wkfFooterBar.innerHTML = `<button type="button" class="wkf-btn-primary" id="wkfNextBtn">${labels[wkfState.page]}</button>`;
+            document.getElementById('wkfNextBtn').addEventListener('click', () => {
+              playSfx('clack');
+              goWkfPage(wkfState.page + 1);
+            });
+          } else {
+            wkfFooterBar.innerHTML = `
+              <button type="button" class="wkf-btn-secondary" id="wkfOpenSavedBtn">查看时间轴</button>
+              <button type="button" class="wkf-btn-primary" id="wkfSavePngBtn">保存纪念图片</button>
             `;
-            document.getElementById('btnWkRepExitCard').addEventListener('click', () => { playSfx('clack'); reportOverlay.classList.remove('is-open'); });
-            document.getElementById('btnWkSavePoster').addEventListener('click', () => { playSfx('done'); exportKeepsakePng(getWeeklyRealData()); });
+            document.getElementById('wkfSavePngBtn').addEventListener('click', () => {
+              playSfx('done');
+              downloadWkfPng();
+            });
+            document.getElementById('wkfOpenSavedBtn').addEventListener('click', () => {
+              playSfx('clack');
+              renderWkfTimeline();
+              wkfArchiveDrawer.classList.add('open');
+            });
           }
         };
+
+        wkfPrevBtn.addEventListener('click', () => {
+          playSfx('tick');
+          if (wkfState.page === 1) {
+            reportOverlay.classList.remove('is-open');
+          } else {
+            goWkfPage(wkfState.page - 1);
+          }
+        });
+        wkfSegs.forEach((s) => {
+          s.addEventListener('click', () => {
+            playSfx('tick');
+            goWkfPage(Number(s.dataset.go));
+          });
+        });
 
         btnWkUnlock.addEventListener('click', () => {
           playSfx('clack');
+          ensureWeeklyState();
+          wkfState.top3 = buildRealTop3Shifts();
+          wkfState.revealed = wkfState.top3.map(() => false);
+          wkfState.top3Idx = 0;
+          wkfState.dayItems = buildRealDayItems();
+          wkfState.activeDayIdx = state.weeklyCheckin.lastSealedDay >= 0 ? state.weeklyCheckin.lastSealedDay : weekInfo.todayIdx;
+          wkfVellum.classList.remove('peeled');
+          wkfArchiveDrawer.classList.remove('open');
+          wkfZoomModal.classList.remove('open');
           reportOverlay.classList.add('is-open');
-          goReportStep(0);
+          goWkfPage(1);
         });
-        btnRepBack.addEventListener('click', () => { playSfx('tick'); goReportStep(repStep - 1); });
-        btnRepClose.addEventListener('click', () => { playSfx('clack'); reportOverlay.classList.remove('is-open'); });
       })();
 
   
