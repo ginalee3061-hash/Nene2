@@ -6694,7 +6694,10 @@
           <div class="wk-top-kicker" id="wkDateRangeLbl">DEC 14 — DEC 20</div>
           <div class="wk-top-sub">Weekly Cotton Folio</div>
         </div>
-        <button type="button" class="wk-icon-btn" id="btnWkReset" title="清空重置本周贴纸">↺ 重置</button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="wk-icon-btn" id="btnWkArchive" title="查看历史周报收藏馆">✦ ARCHIVE</button>
+          <button type="button" class="wk-icon-btn" id="btnWkReset" title="清空重置本周贴纸" style="padding:7px 9px;">↺</button>
+        </div>
       </header>
 
       <div class="wk-unlock-wrap">
@@ -7606,6 +7609,13 @@
             </div>
             <input type="checkbox" id="chk-sfx" checked />
           </div>
+          <div class="set-row">
+            <div>
+              <div class="set-title">App Version</div>
+              <div class="mono">CURRENT BUILD · LOCAL DATA SAFE</div>
+            </div>
+            <span class="mono" id="settingVersionBadge" style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#2E2B27;background:rgba(46,43,39,0.08);padding:5px 10px;border-radius:8px;">v2.2.2</span>
+          </div>
 
         </div>
       </div>
@@ -7628,7 +7638,8 @@
     (() => {
       const STORAGE_KEY = 'nene_3d_deck_v3';
       const DATA_VERSION_KEY = 'app_data_version';
-      const CURRENT_DATA_VERSION = '2.2.0';
+      const APP_VERSION = 'v2.2.2';
+      const CURRENT_DATA_VERSION = '2.2.2';
       const NENE_BADGE_ALBEDO_SRC = './assets/badges/badge.png';
       const NENE_BADGE_NORMAL_SRC = './assets/badges/badge_normal.png';
 
@@ -7671,7 +7682,8 @@
           archives: JSON.parse(JSON.stringify(SEED_ARCHIVES)),
           medals: [],
           weeklyHistory: [],
-          dailyLogs: {}
+          dailyLogs: {},
+          readReportWeeks: []
         };
         if (!rawState || typeof rawState !== 'object') return base;
         const s = Object.assign({}, base, rawState);
@@ -7714,6 +7726,7 @@
         if (!Array.isArray(s.medals)) s.medals = [];
         if (!Array.isArray(s.weeklyHistory)) s.weeklyHistory = [];
         if (!s.dailyLogs || typeof s.dailyLogs !== 'object' || Array.isArray(s.dailyLogs)) s.dailyLogs = {};
+        if (!Array.isArray(s.readReportWeeks)) s.readReportWeeks = [];
         // Auto-migrate legacy JP/KR scenario seed items so A=their line and B=target reply
         try {
           const jSc = s.archives?.ja?.scenario?.find(x => x.id === 'ja-sc-1');
@@ -9042,7 +9055,9 @@
       document.getElementById('btn-setting').addEventListener('click', () => {
         playSfx('clack');
         renderMedalTray();
-        modalSetting.classList.add('active');
+        const verBadge = document.getElementById('settingVersionBadge');
+          if (verBadge) verBadge.textContent = APP_VERSION;
+          modalSetting.classList.add('active');
       });
 
       document.querySelectorAll('[data-close]').forEach((b) => {
@@ -13017,7 +13032,9 @@
           const yearStart = new Date(thu.getFullYear(), 0, 1);
           const weekNum = Math.ceil((((thu - yearStart) / 86400000) + 1) / 7);
           const monthKey = `${thu.getFullYear()} · ${pad2(thu.getMonth() + 1)}`;
-          return { days, rangeText, weekKey, todayIdx, weekNum, monthKey };
+          const prevMon = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() - 7);
+          const prevWeekKey = `${prevMon.getFullYear()}-${pad2(prevMon.getMonth() + 1)}-${pad2(prevMon.getDate())}`;
+          return { days, rangeText, weekKey, prevWeekKey, todayIdx, weekNum, monthKey };
         };
         let weekInfo = getWeekDates();
         wkDateRangeLbl.textContent = weekInfo.rangeText;
@@ -13062,7 +13079,8 @@
           // 跨周检测：自动归档上周记录并开启全新的一周
           if (state.weeklyCheckin.weekKey !== weekInfo.weekKey) {
             const sealedCount = state.weeklyCheckin.days.filter((d) => d && d.sealed).length;
-            if (sealedCount > 0 || state.weeklyCheckin.handwritingDataUrl || (state.weeklyCheckin.noteText && state.weeklyCheckin.noteText.trim())) {
+            const alreadyArchived = state.weeklyHistory.some(h => h && h.weekKey === state.weeklyCheckin.weekKey);
+            if (!alreadyArchived) {
               state.weeklyHistory.unshift({
                 weekKey: state.weeklyCheckin.weekKey,
                 weekNum: state.weeklyCheckin.weekNum || weekInfo.weekNum,
@@ -13875,29 +13893,66 @@
           return Math.max(0, Math.min(1, ratio));
         };
 
-        const isSundayReportLit = () => {
+        const getPendingUnreadReport = () => {
+          const readSet = new Set(Array.isArray(state.readReportWeeks) ? state.readReportWeeks : []);
           const now = new Date();
-          return now.getDay() === 0 && now.getHours() >= 23;
+          // 1) 周日 23:00 起点亮本周周报（直到用户点开查看）
+          if (now.getDay() === 0 && now.getHours() >= 23 && !readSet.has(weekInfo.weekKey)) {
+            return {
+              mode: 'current',
+              weekKey: weekInfo.weekKey,
+              weekNum: weekInfo.weekNum,
+              rangeText: weekInfo.rangeText,
+              label: `周报已点亮 · 开启第 ${weekInfo.weekNum} 周回顾`,
+              hint: '周日 23:00 已到 · 点击上方金色消息开启本周周报'
+            };
+          }
+          // 2) 若跨入新的一周且上周周报尚未点开过，则新的一整周持续保持点亮
+          const prevHist = (state.weeklyHistory || []).find(h => h && h.weekKey === weekInfo.prevWeekKey);
+          if (prevHist && !readSet.has(prevHist.weekKey)) {
+            const wkLabel = prevHist.weekNum ? `第 ${prevHist.weekNum} 周` : '上周';
+            return {
+              mode: 'previous',
+              historyItem: prevHist,
+              weekKey: prevHist.weekKey,
+              weekNum: prevHist.weekNum || Math.max(1, weekInfo.weekNum - 1),
+              rangeText: prevHist.rangeText || prevHist.weekKey,
+              label: `${wkLabel}周报待查阅 · 点击开启`,
+              hint: `你有尚未开启的${wkLabel}周报 · 点击上方金色消息查看`
+            };
+          }
+          return null;
+        };
+
+        const markReportWeekRead = (weekKey) => {
+          if (!weekKey) return;
+          if (!Array.isArray(state.readReportWeeks)) state.readReportWeeks = [];
+          if (!state.readReportWeeks.includes(weekKey)) {
+            state.readReportWeeks.unshift(weekKey);
+            if (state.readReportWeeks.length > 60) state.readReportWeeks.length = 60;
+            saveState();
+          }
         };
 
         const syncUnlockButton = () => {
           const sealedN = countSealed();
-          const reportLit = isSundayReportLit();
+          const pending = getPendingUnreadReport();
+          const reportLit = Boolean(pending);
           btnWkUnlock.classList.toggle('is-visible', reportLit);
-          if (reportLit) {
+          if (pending) {
             const lblSpan = btnWkUnlock.querySelector('span:last-child');
-            if (lblSpan) lblSpan.textContent = `周报已点亮 · 开启第 ${weekInfo.weekNum} 周回顾`;
+            if (lblSpan) lblSpan.textContent = pending.label;
           }
           if (!isCardOpen) {
-            wkHintCaption.textContent = reportLit
-              ? '周日 23:00 已到 · 点击上方金色消息开启本周周报'
+            wkHintCaption.textContent = pending
+              ? pending.hint
               : '轻触封面翻开本周棉纸折卡';
             btnWkFoldToggle.textContent = '翻开折卡';
           } else {
             btnWkFoldToggle.textContent = '合上折卡';
             const unsealed = state.weeklyCheckin.days.findIndex(d => !d.sealed);
-            if (reportLit) {
-              wkHintCaption.textContent = '周日 23:00 已到 · 点击上方金色消息开启本周周报';
+            if (pending) {
+              wkHintCaption.textContent = pending.hint;
             } else if (sealedN === 7) {
               wkHintCaption.textContent = '本周 7/7 已全部贴平封存 · 每周日 23:00 点亮本周周报';
             } else if (state.weeklyCheckin.days.some(d => d.placed && !d.sealed)) {
@@ -14694,7 +14749,36 @@
           top3: [],
           dayItems: [],
           archiveWeeks: [],
-          zoomIdx: 0
+          zoomIdx: 0,
+          activeSource: null, // null = current week; or historyItem for previous unread week
+          openedFromArchiveBtn: false
+        };
+
+        const getActiveReportCtx = () => {
+          const src = wkfState.activeSource;
+          if (src) {
+            const dArr = Array.isArray(src.days) && src.days.length === 7 ? src.days : makeEmptyWeekDays();
+            const sealedCount = dArr.filter(d => d && d.sealed).length;
+            const wkNum = src.weekNum || Math.max(1, weekInfo.weekNum - 1);
+            return {
+              isPrev: true,
+              targetObj: src,
+              weekKey: src.weekKey || '',
+              weekNum: wkNum,
+              rangeText: src.rangeText || src.weekKey || '历史周',
+              days: dArr,
+              sealedCount
+            };
+          }
+          return {
+            isPrev: false,
+            targetObj: state.weeklyCheckin,
+            weekKey: weekInfo.weekKey,
+            weekNum: weekInfo.weekNum,
+            rangeText: weekInfo.rangeText,
+            days: state.weeklyCheckin.days,
+            sealedCount: countSealed()
+          };
         };
 
         const wkfEscape = (str) => String(str || '')
@@ -14825,13 +14909,28 @@
 
         // Build 7 real day items from weeklyCheckin.days + dailyLogs + medals
         const buildRealDayItems = () => {
+          const ctx = getActiveReportCtx();
           const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
           const cnDays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
           const logsMap = (state.dailyLogs && typeof state.dailyLogs === 'object') ? state.dailyLogs : {};
           const medals = Array.isArray(state.medals) ? state.medals : [];
 
-          return weekInfo.days.map((d, i) => {
-            const st = state.weeklyCheckin.days[i] || { sealed: false, themeIdx: 0 };
+          // Derive Monday date from ctx.weekKey so previous week dates render accurately
+          let baseMon = weekInfo.days[0].full;
+          if (ctx.isPrev && ctx.weekKey && /^\d{4}-\d{2}-\d{2}$/.test(ctx.weekKey)) {
+            const [yy, mm, dd] = ctx.weekKey.split('-').map(Number);
+            baseMon = new Date(yy, mm - 1, dd);
+          }
+
+          return DAY_NAMES.map((lbl, i) => {
+            const dFull = new Date(baseMon.getFullYear(), baseMon.getMonth(), baseMon.getDate() + i);
+            const d = {
+              label: lbl,
+              dateNum: dFull.getDate(),
+              monthShort: dFull.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(),
+              full: dFull
+            };
+            const st = ctx.days[i] || { sealed: false, themeIdx: 0 };
             const dKey = getLocalDayKey(d.full);
             const dLog = logsMap[dKey] || null;
             const dayMedals = medals.filter(m => m.dayKey === dKey);
@@ -14917,22 +15016,20 @@
 
         // PAGE 1: Render Cover & Vellum peel
         const renderPage1 = () => {
-          const sealedCount = countSealed();
-          const quotePair = WKF_QUOTES[(weekInfo.weekNum + sealedCount) % WKF_QUOTES.length];
-          document.getElementById('wkfP1WeekTitle').textContent = `第 ${weekInfo.weekNum} 周`;
-          document.getElementById('wkfP1DateRange').textContent = weekInfo.rangeText;
-          document.getElementById('wkfP1Serial').textContent = `WEEKLY ARCHIVE · NO.${pad2(weekInfo.weekNum)}`;
-          document.getElementById('wkfHeroNum').textContent = `${sealedCount} / 7`;
-          document.getElementById('wkfVellumRange').textContent = weekInfo.rangeText;
-          document.getElementById('wkfVellumWeek').textContent = `Week ${weekInfo.weekNum}`;
+          const ctx = getActiveReportCtx();
+          const quotePair = WKF_QUOTES[(ctx.weekNum + ctx.sealedCount) % WKF_QUOTES.length];
+          document.getElementById('wkfP1WeekTitle').textContent = `第 ${ctx.weekNum} 周`;
+          document.getElementById('wkfP1DateRange').textContent = ctx.rangeText;
+          document.getElementById('wkfP1Serial').textContent = `WEEKLY ARCHIVE · NO.${pad2(ctx.weekNum)}`;
+          document.getElementById('wkfHeroNum').textContent = `${ctx.sealedCount} / 7`;
+          document.getElementById('wkfVellumRange').textContent = ctx.rangeText;
+          document.getElementById('wkfVellumWeek').textContent = `Week ${ctx.weekNum}`;
           document.getElementById('wkfCoverQuote').innerHTML = `
             <span class="wkf-mask-line"><span class="wkf-d2">${quotePair[0]}</span></span>
             <span class="wkf-mask-line"><span class="wkf-d3">${quotePair[1]}</span></span>
           `;
 
-          const sealedNames = weekInfo.days
-            .filter((_, i) => state.weeklyCheckin.days[i] && state.weeklyCheckin.days[i].sealed)
-            .map(d => d.label);
+          const sealedNames = DAY_NAMES.filter((_, i) => ctx.days[i] && ctx.days[i].sealed);
           document.getElementById('wkfCoverDaysBar').innerHTML = sealedNames.length
             ? sealedNames.map(n => `<span>${n}</span>`).join('<span>·</span>')
             : '<span>TAP TO SEAL YOUR FIRST DAY</span>';
@@ -15088,26 +15185,29 @@
 
         // PAGE 4: Pure Typing Note (live persisted)
         wkfNoteInput.addEventListener('input', () => {
-          state.weeklyCheckin.noteText = wkfNoteInput.value;
+          const ctx = getActiveReportCtx();
+          ctx.targetObj.noteText = wkfNoteInput.value;
           wkfCharCount.textContent = `${wkfNoteInput.value.trim().length} 字`;
           saveState();
         });
         wkfNextNoteInput.addEventListener('input', () => {
-          state.weeklyCheckin.nextNoteText = wkfNextNoteInput.value;
+          const ctx = getActiveReportCtx();
+          ctx.targetObj.nextNoteText = wkfNextNoteInput.value;
           saveState();
         });
 
         // PAGE 5: Keepsake Sync + High-Res PNG Export
         const syncWkfKeepsake = () => {
-          const sealedCount = countSealed();
-          const quotePair = WKF_QUOTES[(weekInfo.weekNum + sealedCount + 1) % WKF_QUOTES.length];
-          document.getElementById('wkfP5Headline').textContent = `第 ${weekInfo.weekNum} 周已妥帖封存`;
-          document.getElementById('wkfKsWeek').textContent = `WEEK ${weekInfo.weekNum} · ${weekInfo.rangeText}`;
-          document.getElementById('wkfKsPresent').textContent = `${sealedCount} / 7 PRESENT`;
+          const ctx = getActiveReportCtx();
+          const quotePair = WKF_QUOTES[(ctx.weekNum + ctx.sealedCount + 1) % WKF_QUOTES.length];
+          document.getElementById('wkfP5Headline').textContent = `第 ${ctx.weekNum} 周已妥帖封存`;
+          document.getElementById('wkfKsWeek').textContent = `WEEK ${ctx.weekNum} · ${ctx.rangeText}`;
+          document.getElementById('wkfKsPresent').textContent = `${ctx.sealedCount} / 7 PRESENT`;
           document.getElementById('wkfKsQuote').innerHTML = `${quotePair[0]}<br>${quotePair[1]}`;
 
-          const lastPopIdx = state.weeklyCheckin.lastSealedDay >= 0 ? state.weeklyCheckin.lastSealedDay : weekInfo.todayIdx;
-          document.getElementById('wkfKsDots').innerHTML = state.weeklyCheckin.days.map((d, i) => {
+          let lastPopIdx = -1;
+          ctx.days.forEach((d, i) => { if (d && d.sealed) lastPopIdx = i; });
+          document.getElementById('wkfKsDots').innerHTML = ctx.days.map((d, i) => {
             if (!d || !d.sealed) return '<span class="wkf-mini-presence-dot empty"></span>';
             return `<span class="wkf-mini-presence-dot ${i === lastPopIdx ? 'pop' : ''}"></span>`;
           }).join('');
@@ -15119,9 +15219,9 @@
             </div>
           `).join('');
 
-          const noteVal = (state.weeklyCheckin.noteText || '').trim();
+          const noteVal = (ctx.targetObj.noteText || '').trim();
           document.getElementById('wkfKsNoteText').textContent = noteVal || '安静走完这一周，本身就是很好的答案。';
-          const nextVal = (state.weeklyCheckin.nextNoteText || '').trim();
+          const nextVal = (ctx.targetObj.nextNoteText || '').trim();
           const nextBox = document.getElementById('wkfKsNextBox');
           if (nextVal) {
             nextBox.style.display = 'block';
@@ -15289,6 +15389,10 @@
         document.getElementById('wkfCloseArchiveBtn').addEventListener('click', () => {
           playSfx('tick');
           wkfArchiveDrawer.classList.remove('open');
+          if (wkfState.openedFromArchiveBtn) {
+            wkfState.openedFromArchiveBtn = false;
+            reportOverlay.classList.remove('is-open');
+          }
         });
         document.getElementById('wkfZmCloseBtn').addEventListener('click', () => {
           playSfx('tick');
@@ -15331,9 +15435,10 @@
             renderWkfDayTiles();
             setTimeout(updateWkfPointer, 160);
           } else if (wkfState.page === 4) {
-            document.getElementById('wkfNoteRange').textContent = weekInfo.rangeText;
-            wkfNoteInput.value = state.weeklyCheckin.noteText || '';
-            wkfNextNoteInput.value = state.weeklyCheckin.nextNoteText || '';
+            const ctx = getActiveReportCtx();
+            document.getElementById('wkfNoteRange').textContent = ctx.rangeText;
+            wkfNoteInput.value = ctx.targetObj.noteText || '';
+            wkfNextNoteInput.value = ctx.targetObj.nextNoteText || '';
             wkfCharCount.textContent = `${wkfNoteInput.value.trim().length} 字`;
           } else if (wkfState.page === 5) {
             syncWkfKeepsake();
@@ -15381,17 +15486,42 @@
         btnWkUnlock.addEventListener('click', () => {
           playSfx('clack');
           ensureWeeklyState();
+          const pending = getPendingUnreadReport();
+          wkfState.openedFromArchiveBtn = false;
+          wkfState.activeSource = (pending && pending.mode === 'previous') ? pending.historyItem : null;
+          if (pending && pending.weekKey) {
+            markReportWeekRead(pending.weekKey);
+            syncUnlockButton();
+          }
           wkfState.top3 = buildRealTop3Shifts();
           wkfState.revealed = wkfState.top3.map(() => false);
           wkfState.top3Idx = 0;
           wkfState.dayItems = buildRealDayItems();
-          wkfState.activeDayIdx = state.weeklyCheckin.lastSealedDay >= 0 ? state.weeklyCheckin.lastSealedDay : weekInfo.todayIdx;
+          const ctx = getActiveReportCtx();
+          let lastIdx = ctx.isPrev ? 6 : weekInfo.todayIdx;
+          ctx.days.forEach((d, i) => { if (d && d.sealed) lastIdx = i; });
+          wkfState.activeDayIdx = lastIdx;
           wkfVellum.classList.remove('peeled');
           wkfArchiveDrawer.classList.remove('open');
           wkfZoomModal.classList.remove('open');
           reportOverlay.classList.add('is-open');
           goWkfPage(1);
         });
+
+        const btnWkArchive = document.getElementById('btnWkArchive');
+        if (btnWkArchive) {
+          btnWkArchive.addEventListener('click', () => {
+            playSfx('clack');
+            ensureWeeklyState();
+            wkfState.activeSource = null;
+            wkfState.openedFromArchiveBtn = true;
+            wkfState.top3 = buildRealTop3Shifts();
+            renderWkfTimeline();
+            wkfZoomModal.classList.remove('open');
+            reportOverlay.classList.add('is-open');
+            wkfArchiveDrawer.classList.add('open');
+          });
+        }
       })();
 
   
