@@ -2749,76 +2749,88 @@
     #modal-rec .tape-switch.is-ai .switch-slider { transform: translateX(200%); }
     #modal-rec .switch-opt { font-size: 9.5px; letter-spacing: 0.05em; }
     #modal-rec #panel-ai { display: flex; flex-direction: column; gap: 10px; }
-    #modal-rec .ai-step-card {
+    #modal-rec .ai-compact-box {
       background: #FAF9F6;
       border: 1px solid rgba(24, 25, 28, 0.12);
       border-radius: 14px;
       padding: 11px 13px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 9px;
     }
-    #modal-rec .ai-btn-row { display: flex; gap: 8px; align-items: center; }
+    #modal-rec .ai-divider {
+      height: 1px;
+      background: rgba(24, 25, 28, 0.09);
+      margin: 2px 0;
+    }
     #modal-rec .ai-pill-btn {
       border: 1px solid rgba(24, 25, 28, 0.16);
-      background: #FFFFFF;
-      color: #18191C;
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
-    }
-    #modal-rec .ai-pill-btn:active { transform: scale(0.96); }
-    #modal-rec .ai-pill-btn.is-dark {
       background: #18191C;
       color: #F7F5EE;
-      border-color: #18191C;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.14s ease, opacity 0.18s ease;
     }
-    #modal-rec .ai-preview-card {
+    #modal-rec .ai-pill-btn:active { transform: scale(0.98); }
+    #modal-rec .ai-select-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #6B6961;
+    }
+    #modal-rec .ai-back-link {
+      border: none;
+      background: transparent;
+      color: #475232;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    #modal-rec .ai-dual-card {
       background: #FFFFFF;
-      border: 1.5px solid rgba(71, 82, 50, 0.34);
+      border: 1.5px solid rgba(24, 25, 28, 0.13);
       border-radius: 14px;
-      padding: 12px 13px;
-      display: none;
+      padding: 10px 12px;
+      display: flex;
       flex-direction: column;
-      gap: 9px;
-      box-shadow: 0 8px 22px rgba(24, 25, 28, 0.07);
+      gap: 6px;
+      transition: border-color 0.18s ease, opacity 0.18s ease;
     }
-    #modal-rec .ai-preview-card.is-visible { display: flex; }
-    #modal-rec .ai-preview-head {
+    #modal-rec .ai-dual-card.is-checked {
+      border-color: rgba(71, 82, 50, 0.55);
+      box-shadow: 0 6px 18px rgba(71, 82, 50, 0.08);
+    }
+    #modal-rec .ai-dual-card:not(.is-checked) {
+      opacity: 0.56;
+    }
+    #modal-rec .ai-dual-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
-    #modal-rec .ai-cat-toggle {
-      display: inline-flex;
-      background: rgba(24, 25, 28, 0.07);
-      border-radius: 999px;
-      padding: 2px;
-      gap: 2px;
+    #modal-rec .ai-dual-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #18191C;
+      letter-spacing: 0.04em;
     }
-    #modal-rec .ai-cat-btn {
-      border: none;
-      background: transparent;
-      color: #6B6961;
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
+    #modal-rec .ai-dual-check {
+      width: 18px;
+      height: 18px;
+      accent-color: #475232;
       cursor: pointer;
     }
-    #modal-rec .ai-cat-btn.is-active {
-      background: #18191C;
-      color: #F7F5EE;
+    #modal-rec .ai-mini-field {
+      border-top: 1px solid rgba(24, 25, 28, 0.07);
+      padding-top: 5px;
     }
-    #modal-rec .ai-preview-field {
-      border-bottom: 1px solid rgba(24, 25, 28, 0.08);
-      padding-bottom: 6px;
-    }
-    #modal-rec .ai-preview-field:last-of-type { border-bottom: none; padding-bottom: 0; }
     #modal-rec .ai-confirm-btn {
       width: 100%;
       border: none;
@@ -2827,9 +2839,9 @@
       background: #475232;
       color: #F8F7F3;
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       cursor: pointer;
       transition: transform 0.14s ease, opacity 0.18s ease;
     }
@@ -6799,66 +6811,56 @@
             </div>
           </section>
           <section class="mode-panel" id="panel-ai">
-            <div class="ai-step-card">
-              <span class="field-tag mono">STEP 1 // 输入想学的句子或短语</span>
-              <textarea id="ai-raw-input" class="clean-input auto-grow" rows="2" placeholder="例如：雨が降りそうだから早めに帰ろうかな / take a rain check"></textarea>
-              <input id="ai-raw-ctx" type="text" class="clean-input" placeholder="可选背景（如：下班前和同事聊天、看剧听到的）" autocomplete="off" />
-              <div class="ai-btn-row">
-                <button type="button" class="ai-pill-btn is-dark" id="btn-ai-copy-prompt">复制专属指令</button>
-                <span class="helper-muted mono" style="flex:1;">粘贴给任意 AI 后再回到下方解析</span>
-              </div>
+            <!-- 状态 1：极简输入态 -->
+            <div class="ai-compact-box" id="aiStateInput">
+              <textarea id="ai-raw-input" class="clean-input auto-grow" rows="2" placeholder="输入想学的词、短语或句子…"></textarea>
+              <button type="button" class="ai-pill-btn" id="btn-ai-copy-prompt">复制 AI 指令</button>
+              <div class="ai-divider"></div>
+              <textarea id="ai-paste-result" class="clean-input" rows="3" placeholder="粘贴 AI 返回的 JSON，自动解析…"></textarea>
             </div>
 
-            <div class="ai-step-card">
-              <span class="field-tag mono">STEP 2 // 粘贴 AI 生成结果</span>
-              <textarea id="ai-paste-result" class="clean-input" rows="3" placeholder="粘贴 AI 返回的 JSON 或模板内容…"></textarea>
-              <div class="ai-btn-row">
-                <button type="button" class="ai-pill-btn is-dark" id="btn-ai-parse">解析生成卡片</button>
-                <button type="button" class="ai-pill-btn" id="btn-ai-clear">清空</button>
-              </div>
-            </div>
-
-            <div class="ai-preview-card" id="ai-preview-card">
-              <div class="ai-preview-head">
-                <span class="field-tag mono" style="color:#475232;">PREVIEW // 可直接编辑与切换分类</span>
-                <div class="ai-cat-toggle">
-                  <button type="button" class="ai-cat-btn is-active" id="aiCatScenario" data-aitype="scenario">情景对话</button>
-                  <button type="button" class="ai-cat-btn" id="aiCatVocab" data-aitype="lexicon">词汇短语</button>
-                </div>
+            <!-- 状态 2：双卡勾选态 -->
+            <div id="aiStateSelect" style="display:none;flex-direction:column;gap:9px;">
+              <div class="ai-select-bar">
+                <button type="button" class="ai-back-link" id="btn-ai-back">← 重新输入</button>
+                <span class="mono" style="font-size:9.5px;">点击字段可微调</span>
               </div>
 
-              <div id="aiPreviewScenarioFields">
-                <div class="ai-preview-field">
-                  <span class="field-tag mono">A · LEAD（对方提问 / 情景语境）</span>
-                  <textarea id="ai-prev-lead" class="clean-input" rows="1" placeholder="对方的提问或触发语境"></textarea>
+              <div class="ai-dual-card is-checked" id="aiCardScenarioWrap">
+                <div class="ai-dual-head">
+                  <span class="ai-dual-title">情景对话卡 · <span id="aiPrevScTitle" style="font-weight:500;color:#6B6961;">SCENARIO</span></span>
+                  <input type="checkbox" class="ai-dual-check" id="aiChkScenario" checked aria-label="勾选情景对话卡" />
                 </div>
-                <div class="ai-preview-field" style="margin-top:6px;">
-                  <span class="field-tag mono">B · YOU（我的目标回复）</span>
-                  <textarea id="ai-prev-reply" class="clean-input" rows="2" placeholder="你希望学会并脱口而出的回复"></textarea>
+                <div class="ai-mini-field">
+                  <span class="field-tag mono">A · LEAD</span>
+                  <textarea id="ai-prev-lead" class="clean-input" rows="1" placeholder="对方引子/提问"></textarea>
+                </div>
+                <div class="ai-mini-field">
+                  <span class="field-tag mono">B · YOU</span>
+                  <textarea id="ai-prev-reply" class="clean-input" rows="2" placeholder="我的目标回复"></textarea>
                 </div>
               </div>
 
-              <div id="aiPreviewVocabFields" style="display:none;">
-                <div class="ai-preview-field">
-                  <span class="field-tag mono">WORD / PHRASE</span>
-                  <input id="ai-prev-word" type="text" class="clean-input word-input" placeholder="目标词或短语" />
+              <div class="ai-dual-card is-checked" id="aiCardVocabWrap">
+                <div class="ai-dual-head">
+                  <span class="ai-dual-title">核心词汇卡 · VOCAB</span>
+                  <input type="checkbox" class="ai-dual-check" id="aiChkVocab" checked aria-label="勾选核心词汇卡" />
                 </div>
-                <div class="ai-preview-field" style="margin-top:6px;">
+                <div class="ai-mini-field">
+                  <span class="field-tag mono">TERM</span>
+                  <input id="ai-prev-word" type="text" class="clean-input word-input" placeholder="核心词/短语" />
+                </div>
+                <div class="ai-mini-field">
                   <span class="field-tag mono">MEANING</span>
-                  <input id="ai-prev-meaning" type="text" class="clean-input" placeholder="核心含义" />
+                  <input id="ai-prev-meaning" type="text" class="clean-input" placeholder="中文释义（必填）" />
                 </div>
-                <div class="ai-preview-field" style="margin-top:6px;">
+                <div class="ai-mini-field">
                   <span class="field-tag mono">EXAMPLE</span>
-                  <textarea id="ai-prev-example" class="clean-input" rows="1" placeholder="自然例句（可选）"></textarea>
+                  <textarea id="ai-prev-example" class="clean-input" rows="1" placeholder="自然例句（必填）"></textarea>
                 </div>
               </div>
 
-              <div class="ai-preview-field">
-                <span class="field-tag mono">NOTES / 语感提示</span>
-                <textarea id="ai-prev-notes" class="clean-input" rows="1" placeholder="归类理由或使用小贴士"></textarea>
-              </div>
-
-              <button type="button" class="ai-confirm-btn" id="btn-ai-confirm">确认归类并写入磁带 ✓</button>
+              <button type="button" class="ai-confirm-btn" id="btn-ai-confirm">存入选中卡片 ✓</button>
             </div>
           </section>
 
@@ -8167,66 +8169,75 @@
       });
 
 
-      /* === V2.1.0: AI SMART CLASSIFIER PANEL === */
+      /* === V2.1.1: SIMPLIFIED 2-STATE AI CLASSIFIER (DUAL SCENARIO + VOCAB) === */
       (() => {
+        const stateInput = document.getElementById('aiStateInput');
+        const stateSelect = document.getElementById('aiStateSelect');
         const rawInput = document.getElementById('ai-raw-input');
-        const rawCtx = document.getElementById('ai-raw-ctx');
         const btnCopy = document.getElementById('btn-ai-copy-prompt');
         const pasteBox = document.getElementById('ai-paste-result');
-        const btnParse = document.getElementById('btn-ai-parse');
-        const btnClear = document.getElementById('btn-ai-clear');
-        const previewCard = document.getElementById('ai-preview-card');
-        const catScBtn = document.getElementById('aiCatScenario');
-        const catVcBtn = document.getElementById('aiCatVocab');
-        const scFields = document.getElementById('aiPreviewScenarioFields');
-        const vcFields = document.getElementById('aiPreviewVocabFields');
+        const btnBack = document.getElementById('btn-ai-back');
+        const chkSc = document.getElementById('aiChkScenario');
+        const chkVc = document.getElementById('aiChkVocab');
+        const scWrap = document.getElementById('aiCardScenarioWrap');
+        const vcWrap = document.getElementById('aiCardVocabWrap');
+        const scTitleEl = document.getElementById('aiPrevScTitle');
         const prevLead = document.getElementById('ai-prev-lead');
         const prevReply = document.getElementById('ai-prev-reply');
         const prevWord = document.getElementById('ai-prev-word');
         const prevMeaning = document.getElementById('ai-prev-meaning');
         const prevExample = document.getElementById('ai-prev-example');
-        const prevNotes = document.getElementById('ai-prev-notes');
         const btnConfirm = document.getElementById('btn-ai-confirm');
-        if (!rawInput || !btnCopy || !btnParse) return;
+        if (!rawInput || !btnCopy || !pasteBox || !btnConfirm) return;
 
-        let aiPreviewType = 'scenario'; // 'scenario' | 'lexicon'
+        let parsedMeta = { scTitle: '', leadZh: '', replyZh: '', exampleZh: '' };
 
-        const setAiPreviewType = (t) => {
-          aiPreviewType = t === 'lexicon' ? 'lexicon' : 'scenario';
-          catScBtn.classList.toggle('is-active', aiPreviewType === 'scenario');
-          catVcBtn.classList.toggle('is-active', aiPreviewType === 'lexicon');
-          scFields.style.display = aiPreviewType === 'scenario' ? '' : 'none';
-          vcFields.style.display = aiPreviewType === 'lexicon' ? '' : 'none';
+        const setAiViewState = (mode) => {
+          const isSel = mode === 'select';
+          stateInput.style.display = isSel ? 'none' : 'flex';
+          stateSelect.style.display = isSel ? 'flex' : 'none';
         };
 
-        catScBtn.addEventListener('click', () => { playSfx('tick'); setAiPreviewType('scenario'); });
-        catVcBtn.addEventListener('click', () => { playSfx('tick'); setAiPreviewType('lexicon'); });
+        const syncCardChecks = () => {
+          scWrap.classList.toggle('is-checked', chkSc.checked);
+          vcWrap.classList.toggle('is-checked', chkVc.checked);
+        };
+        chkSc.addEventListener('change', () => { playSfx('tick'); syncCardChecks(); });
+        chkVc.addEventListener('change', () => { playSfx('tick'); syncCardChecks(); });
+
+        btnBack.addEventListener('click', () => {
+          playSfx('tick');
+          setAiViewState('input');
+        });
 
         btnCopy.addEventListener('click', async () => {
           const expr = rawInput.value.trim();
-          const ctx = rawCtx.value.trim();
           if (!expr) {
             playSfx('wrong');
-            showOdToast('请先输入想学习的句子或短语');
+            showOdToast('请先输入想学的词或句子');
             rawInput.focus();
             return;
           }
           const langLabel = state.lang === 'ja' ? '日语' : state.lang === 'ko' ? '韩语' : '英语';
           const prompt = [
-            `你是我的${langLabel}语言学习卡片整理助手。请判断下面这条表达更适合做成「情景对话（scenario，整句回应或高频口语交际）」还是「词汇短语（vocab，单词/固定搭配/习语）」，并严格仅输出一段合法 JSON（不要附加多余解释）：`,
+            `请根据以下内容（目标语言：${langLabel}），同时整理出一张「情景对话卡」和一张「核心词汇卡」，严格仅输出如下单一 JSON 结构（不要任何多余解释或前后缀）：`,
             ``,
-            `原始表达：${expr}`,
-            ctx ? `使用背景：${ctx}` : `使用背景：（未补充，请按最常见日常语境补全）`,
+            `用户输入：${expr}`,
             ``,
-            `请严格按以下 JSON 格式输出：`,
             `{`,
-            `  "type": "scenario 或 vocab",`,
-            `  "their_line": "若为 scenario：对方说的话/触发语境（目标语种）；若为 vocab 可留空",`,
-            `  "my_reply": "若为 scenario：我应该学会说出的自然回复（目标语种）；若为 vocab 可留空",`,
-            `  "word": "若为 vocab：核心词或短语（目标语种）",`,
-            `  "meaning": "若为 vocab：简明中文释义或核心用法",`,
-            `  "example": "若为 vocab：一条包含该词的自然例句（目标语种）",`,
-            `  "notes": "一句话说明归类理由与母语者语气贴士（中文）"`,
+            `  "scenario": {`,
+            `    "title": "简短场景名",`,
+            `    "lead": "对方说的自然引子/提问（目标语言）",`,
+            `    "lead_zh": "对方发言的中文意思",`,
+            `    "reply": "用户要学习并盲打的回复（目标语言）",`,
+            `    "reply_zh": "用户回复的中文意思"`,
+            `  },`,
+            `  "vocab": {`,
+            `    "term": "从内容中提炼出最值得学的核心词或短语（严禁把整句塞进这里）",`,
+            `    "meaning": "简洁准确的中文释义（必填，不能为空）",`,
+            `    "example": "包含该词/短语的自然例句（目标语言，必填）",`,
+            `    "example_zh": "例句中文翻译"`,
+            `  }`,
             `}`
           ].join('\n');
           try {
@@ -8240,149 +8251,186 @@
             document.body.removeChild(ta);
           }
           playSfx('tick');
-          showOdToast('专属指令已复制 ✓');
+          showOdToast('AI 指令已复制 ✓');
         });
 
-        const parseAiOutput = (rawText) => {
-          const txt = (rawText || '').trim();
-          if (!txt) return null;
-          // 1. Try JSON extraction (including ```json ... ``` fenced blocks)
-          const jsonMatch = txt.match(/\{[\s\S]*\}/);
-          if (jsonMatch) {
-            try {
-              const obj = JSON.parse(jsonMatch[0]);
-              const tRaw = String(obj.type || obj.category || '').toLowerCase();
-              const isVocab = /vocab|lexicon|word|phrase|词|短语/.test(tRaw) && !/scenario|对话|情景/.test(tRaw);
-              return {
-                type: isVocab ? 'lexicon' : 'scenario',
-                lead: String(obj.their_line || obj.lead || obj.a_lead || obj.prompt || '').trim(),
-                reply: String(obj.my_reply || obj.reply || obj.b_you || obj.target || '').trim(),
-                word: String(obj.word || obj.phrase || '').trim(),
-                meaning: String(obj.meaning || obj.definition || '').trim(),
-                example: String(obj.example || obj.context || '').trim(),
-                notes: String(obj.notes || obj.reason || obj.tip || '').trim()
-              };
-            } catch {}
+        const tryParseAndShow = (rawText, silent = false) => {
+          const cleaned = String(rawText || '')
+            .replace(/^\s*```(?:json)?\s*/i, '')
+            .replace(/\s*```\s*$/i, '')
+            .trim();
+          if (!cleaned) return false;
+          const m = cleaned.match(/\{[\s\S]*\}/);
+          if (!m) {
+            if (!silent) { playSfx('wrong'); showOdToast('未识别到合法 JSON'); }
+            return false;
           }
-          // 2. Fallback: key-value line parsing
-          const pick = (rx) => {
-            const m = txt.match(rx);
-            return m ? m[1].trim() : '';
+          let obj = null;
+          try {
+            obj = JSON.parse(m[0]);
+          } catch {
+            if (!silent) { playSfx('wrong'); showOdToast('JSON 格式有误，请检查后重试'); }
+            return false;
+          }
+          if (!obj || typeof obj !== 'object') return false;
+
+          const sc = (obj.scenario && typeof obj.scenario === 'object') ? obj.scenario : {};
+          const vc = (obj.vocab && typeof obj.vocab === 'object') ? obj.vocab : {};
+
+          const scLead = String(sc.lead || '').trim();
+          const scReply = String(sc.reply || '').trim();
+          const scTitle = String(sc.title || 'SCENARIO').trim();
+          const vcTerm = String(vc.term || '').trim();
+          const vcMeaning = String(vc.meaning || '').trim();
+          const vcExample = String(vc.example || '').trim();
+
+          if (!scLead && !scReply && !vcTerm) {
+            if (!silent) { playSfx('wrong'); showOdToast('JSON 缺少 scenario 或 vocab 字段'); }
+            return false;
+          }
+
+          parsedMeta = {
+            scTitle,
+            leadZh: String(sc.lead_zh || '').trim(),
+            replyZh: String(sc.reply_zh || '').trim(),
+            exampleZh: String(vc.example_zh || '').trim()
           };
-          const lead = pick(/(?:their_line|A\s*[·\.]?\s*LEAD|对方说|对方提问)[:：\s]+(.+)/i);
-          const reply = pick(/(?:my_reply|B\s*[·\.]?\s*YOU|我的回复|目标回复)[:：\s]+(.+)/i);
-          const word = pick(/(?:word|phrase|词汇|短语)[:：\s]+(.+)/i);
-          const meaning = pick(/(?:meaning|释义|含义)[:：\s]+(.+)/i);
-          const example = pick(/(?:example|例句)[:：\s]+(.+)/i);
-          const notes = pick(/(?:notes|笔记|贴士|理由)[:：\s]+(.+)/i);
-          const isVocab = Boolean(word && !reply) || /vocab|词汇|短语/.test(txt.slice(0, 80).toLowerCase());
-          return {
-            type: isVocab ? 'lexicon' : 'scenario',
-            lead: lead || (rawCtx.value.trim() || '日常对话场景'),
-            reply: reply || (!isVocab ? (rawInput.value.trim() || txt.slice(0, 120)) : ''),
-            word: word || (isVocab ? (rawInput.value.trim() || txt.slice(0, 60)) : ''),
-            meaning: meaning || '',
-            example: example || '',
-            notes
-          };
+
+          scTitleEl.textContent = scTitle;
+          prevLead.value = scLead;
+          prevReply.value = scReply;
+          prevWord.value = vcTerm;
+          prevMeaning.value = vcMeaning;
+          prevExample.value = vcExample;
+
+          chkSc.checked = Boolean(scLead && scReply);
+          chkVc.checked = Boolean(vcTerm && vcMeaning && vcExample);
+          if (!chkSc.checked && !chkVc.checked) {
+            chkSc.checked = Boolean(scLead || scReply);
+            chkVc.checked = Boolean(vcTerm);
+          }
+          syncCardChecks();
+          setAiViewState('select');
+          playSfx('pop');
+          showOdToast('解析完成，勾选要存入的卡片 ✓');
+          return true;
         };
 
-        btnParse.addEventListener('click', () => {
-          const parsed = parseAiOutput(pasteBox.value);
-          if (!parsed) {
-            playSfx('wrong');
-            showOdToast('请先粘贴 AI 生成的结果');
-            return;
-          }
-          setAiPreviewType(parsed.type);
-          prevLead.value = parsed.lead || rawCtx.value.trim() || '';
-          prevReply.value = parsed.reply || rawInput.value.trim() || '';
-          prevWord.value = parsed.word || rawInput.value.trim() || '';
-          prevMeaning.value = parsed.meaning || '';
-          prevExample.value = parsed.example || '';
-          prevNotes.value = parsed.notes || '';
-          previewCard.classList.add('is-visible');
-          playSfx('pop');
-          showOdToast(parsed.type === 'scenario' ? '已解析为「情景对话」预览' : '已解析为「词汇短语」预览');
+        pasteBox.addEventListener('paste', () => {
+          setTimeout(() => tryParseAndShow(pasteBox.value, false), 20);
         });
-
-        btnClear.addEventListener('click', () => {
-          playSfx('tick');
-          pasteBox.value = '';
-          previewCard.classList.remove('is-visible');
+        pasteBox.addEventListener('input', () => {
+          const v = pasteBox.value.trim();
+          if (v.includes('{') && v.includes('}')) {
+            tryParseAndShow(v, true);
+          }
         });
 
         btnConfirm.addEventListener('click', () => {
-          const trackKey = aiPreviewType === 'scenario' ? 'scenario' : 'lexicon';
-          const recTargetIdx = trackKey === 'scenario' ? 0 : 1;
-          let mainVal = '', meaningVal = '', contextVal = '';
-          const notesVal = prevNotes.value.trim() || 'AI 辅助归类整理';
-          if (trackKey === 'scenario') {
-            mainVal = prevLead.value.trim();
-            meaningVal = prevReply.value.trim();
-            contextVal = meaningVal;
-            if (!mainVal || !meaningVal) {
-              playSfx('wrong');
-              showOdToast('请补全 A · LEAD 与 B · YOU');
-              return;
-            }
-          } else {
-            mainVal = prevWord.value.trim();
-            meaningVal = prevMeaning.value.trim() || 'Recorded via AI Classifier';
-            contextVal = prevExample.value.trim();
-            if (!mainVal) {
-              playSfx('wrong');
-              showOdToast('请填写 WORD / PHRASE');
-              return;
-            }
+          const saveSc = chkSc.checked;
+          const saveVc = chkVc.checked;
+          if (!saveSc && !saveVc) {
+            playSfx('wrong');
+            showOdToast('请至少勾选一张卡片');
+            return;
           }
-          const newItem = {
-            id: `${state.lang}-${trackKey}-${Date.now()}`,
-            date: formatCardDate(new Date()),
-            word: mainVal,
-            meaning: meaningVal,
-            context: contextVal,
-            notes: notesVal,
-            photo: '',
-            vocabStage: 'trace',
-            tests: 0,
-            deepReviews: 0,
-            lastRate: 0,
-            clue: meaningVal,
-            r1Prompt: trackKey === 'scenario' ? mainVal : meaningVal,
-            r1Before: 'In this moment: ',
-            r1After: '.',
-            r1Answer: trackKey === 'scenario' ? meaningVal : mainVal,
-            r2Prompt: 'Follow-up response:',
-            r2Before: 'I would say ',
-            r2After: '.',
-            r2Answer: trackKey === 'scenario' ? meaningVal : mainVal,
-            r3Before: 'Key expression: ',
-            r3After: '.',
-            r3Answer: trackKey === 'scenario' ? meaningVal : mainVal
-          };
-          state.archives[state.lang][trackKey].unshift(newItem);
-          state.selectedIdx[trackKey] = 0;
+
+          const leadVal = prevLead.value.trim();
+          const replyVal = prevReply.value.trim();
+          const termVal = prevWord.value.trim();
+          const meaningVal = prevMeaning.value.trim();
+          const exampleVal = prevExample.value.trim();
+
+          if (saveSc && (!leadVal || !replyVal)) {
+            playSfx('wrong');
+            showOdToast('情景卡需填写 A · LEAD 与 B · YOU');
+            return;
+          }
+          if (saveVc && (!termVal || !meaningVal || !exampleVal)) {
+            playSfx('wrong');
+            showOdToast('词汇卡的词条、释义与例句均为必填');
+            return;
+          }
+
+          const nowDate = formatCardDate(new Date());
+          const savedLabels = [];
+
+          if (saveSc) {
+            const scNotes = [
+              parsedMeta.scTitle ? `【${parsedMeta.scTitle}】` : '',
+              parsedMeta.leadZh ? `A: ${parsedMeta.leadZh}` : '',
+              parsedMeta.replyZh ? `B: ${parsedMeta.replyZh}` : ''
+            ].filter(Boolean).join(' · ') || 'AI 整理情景卡';
+
+            state.archives[state.lang].scenario.unshift({
+              id: `${state.lang}-scenario-${Date.now()}-sc`,
+              date: nowDate,
+              word: leadVal,
+              meaning: replyVal,
+              context: replyVal,
+              notes: scNotes,
+              photo: '',
+              vocabStage: 'trace',
+              tests: 0,
+              deepReviews: 0,
+              lastRate: 0,
+              clue: replyVal,
+              r1Prompt: leadVal,
+              r1Before: '',
+              r1After: '',
+              r1Answer: replyVal,
+              r2Prompt: leadVal,
+              r2Before: '',
+              r2After: '',
+              r2Answer: replyVal,
+              r3Before: '',
+              r3After: '',
+              r3Answer: replyVal
+            });
+            state.selectedIdx.scenario = 0;
+            savedLabels.push('情景对话');
+          }
+
+          if (saveVc) {
+            const vcNotes = parsedMeta.exampleZh ? `例句译文：${parsedMeta.exampleZh}` : 'AI 整理核心词汇';
+            state.archives[state.lang].lexicon.unshift({
+              id: `${state.lang}-lexicon-${Date.now()}-vc`,
+              date: nowDate,
+              word: termVal,
+              meaning: meaningVal,
+              context: exampleVal,
+              notes: vcNotes,
+              photo: '',
+              vocabStage: 'trace',
+              tests: 0,
+              deepReviews: 0,
+              lastRate: 0,
+              clue: meaningVal
+            });
+            state.selectedIdx.lexicon = 0;
+            savedLabels.push('核心词汇');
+          }
+
           saveState();
-          if (threeReady && cassetteObjects[recTargetIdx]) {
+          if (threeReady) {
             refreshAllTapeTextures();
-            cassetteObjects[recTargetIdx].writeSpinTimer = 1.2;
+            if (saveSc && cassetteObjects[0]) cassetteObjects[0].writeSpinTimer = 1.2;
+            if (saveVc && cassetteObjects[1]) cassetteObjects[1].writeSpinTimer = 1.2;
           }
           renderTrackBrowser();
           playSfx('done');
-          showOdToast(trackKey === 'scenario' ? '已归类写入「情景对话」 ✓' : '已归类写入「词汇短语」 ✓');
+          showOdToast(`已存入：${savedLabels.join(' + ')} ✓`);
+
           setTimeout(() => {
             rawInput.value = '';
-            rawCtx.value = '';
             pasteBox.value = '';
-            previewCard.classList.remove('is-visible');
+            setAiViewState('input');
             resetRecModalFields();
             modalRec.classList.remove('active');
             if (keys.REC) keys.REC.userData.targetY = 0.72;
           }, 720);
         });
       })();
-
       /* Setting Modal */
       const modalSetting = document.getElementById('modal-setting');
       const renderMedalTray = () => {
@@ -8510,30 +8558,50 @@
         audio.src = url;
       });
 
-      const pickBestNeuralVoice = (voices, langCode) => {
-        const prefix = langCode.slice(0, 2).toLowerCase();
-        const candidates = voices.filter((v) => (v.lang || '').toLowerCase().startsWith(prefix));
-        if (!candidates.length) return null;
-        const scoreVoice = (v) => {
-          const name = (v.name || '').toLowerCase();
-          let s = 0;
-          if ((v.lang || '').toLowerCase() === langCode.toLowerCase()) s += 15;
-          if (/natural|neural|online/.test(name)) s += 80;
-          if (/enhanced|premium|siri/.test(name)) s += 65;
-          if (/google/.test(name)) s += 45;
-          if (/kyoko|o-ren|nanami|keita|yuna|sora|sunhi|injoon|xiaoxiao|yunxi|tingting|samantha|ava|allison|aria|jenny/.test(name)) s += 35;
-          if (/compact|espeak|festival/.test(name)) s -= 40;
-          return s;
-        };
-        return candidates.sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+      let cachedSpeechVoices = [];
+      const refreshSpeechVoices = () => {
+        if (!window.speechSynthesis) return [];
+        const list = window.speechSynthesis.getVoices();
+        if (list && list.length) cachedSpeechVoices = list;
+        return cachedSpeechVoices;
       };
 
       if (window.speechSynthesis) {
-        window.speechSynthesis.getVoices();
-        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        refreshSpeechVoices();
+        window.speechSynthesis.onvoiceschanged = () => {
+          refreshSpeechVoices();
+        };
       }
 
-      const speakNatural = async (rawText, triggerEl) => {
+      const VOICE_PRIORITY = {
+        'ko-KR': ['yuna', 'sora', 'google', 'natural', 'enhanced', 'premium', 'neural', 'siri'],
+        'ja-JP': ['kyoko', 'o-ren', 'nanami', 'google', 'natural', 'enhanced', 'premium', 'neural', 'siri'],
+        'en-US': ['samantha', 'karen', 'daniel', 'google', 'natural', 'enhanced', 'premium', 'neural', 'siri'],
+        'zh-CN': ['tingting', 'xiaoxiao', 'google', 'natural', 'enhanced', 'premium']
+      };
+
+      const pickBestNeuralVoice = (voices, langCode) => {
+        if (!voices || !voices.length) return null;
+        const prefix = langCode.slice(0, 2).toLowerCase();
+        const candidates = voices.filter((v) => (v.lang || '').toLowerCase().startsWith(prefix));
+        if (!candidates.length) return null;
+        const prefs = VOICE_PRIORITY[langCode] || ['google', 'natural', 'enhanced', 'premium'];
+        const scoreVoice = (v) => {
+          const name = (v.name || '').toLowerCase();
+          let s = 0;
+          if ((v.lang || '').toLowerCase() === langCode.toLowerCase()) s += 20;
+          prefs.forEach((kw, idx) => {
+            if (name.includes(kw)) s += (100 - idx * 8);
+          });
+          if (/enhanced|premium|natural|neural/.test(name)) s += 35;
+          if (/compact|espeak|festival/.test(name)) s -= 50;
+          return s;
+        };
+        return [...candidates].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+      };
+
+      // 严格在用户 click / touchend 同步回调中触发 speechSynthesis.speak()，完整兼容 iOS Safari
+      const speakNatural = (rawText, triggerEl) => {
         const text = (rawText || '').trim();
         if (!text) return;
 
@@ -8541,8 +8609,15 @@
           activeTtsAudio.pause();
           activeTtsAudio = null;
         }
-        if (window.speechSynthesis) window.speechSynthesis.cancel();
         clearSpeakingVisual();
+
+        if (!window.speechSynthesis) {
+          return;
+        }
+
+        try {
+          window.speechSynthesis.cancel();
+        } catch {}
 
         if (triggerEl) {
           triggerEl.classList.add('is-speaking');
@@ -8550,31 +8625,21 @@
         }
 
         const langCode = detectSpeechLang(text);
-        const cacheKey = `${langCode}::${text}`;
-        const cachedUrl = ttsAudioCache.get(cacheKey);
-        const urls = cachedUrl ? [cachedUrl] : buildCloudTtsUrls(text, langCode);
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = langCode;
+        utter.rate = 0.92;
+        utter.pitch = 1.0;
 
-        for (const url of urls) {
-          try {
-            await playAudioUrlWithTimeout(url, 3800);
-            ttsAudioCache.set(cacheKey, url);
-            return;
-          } catch {}
-        }
+        const voices = cachedSpeechVoices.length ? cachedSpeechVoices : refreshSpeechVoices();
+        const best = pickBestNeuralVoice(voices, langCode);
+        if (best) utter.voice = best;
 
-        if (window.speechSynthesis) {
-          const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = langCode;
-          utter.rate = langCode === 'en-US' ? 0.95 : 0.94;
-          utter.pitch = 1.0;
-          const voices = window.speechSynthesis.getVoices();
-          const best = pickBestNeuralVoice(voices, langCode);
-          if (best) utter.voice = best;
-          utter.onend = clearSpeakingVisual;
-          utter.onerror = clearSpeakingVisual;
+        utter.onend = clearSpeakingVisual;
+        utter.onerror = clearSpeakingVisual;
+        try {
           window.speechSynthesis.speak(utter);
-        } else {
-          setTimeout(clearSpeakingVisual, 500);
+        } catch {
+          clearSpeakingVisual();
         }
       };
 
@@ -10659,6 +10724,8 @@
           });
         };
 
+        const normalizeForCompare = (text) => String(text || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+        const stripPunctAndSpace = (text) => normalizeForCompare(text).toLowerCase().replace(/[\s\u3000.,?!'"\-—:;。、！？「」（）()…’‘`“”]/g, '');
         const normChar = (ch) => (ch || '').normalize('NFC').toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"');
         const isSpaceChar = (ch) => ch === ' ' || ch === '\u3000';
         const isSkippablePunct = (ch) => /[.,?!'"\-—:;。、！？「」（）()…]/.test(ch);
@@ -10674,7 +10741,7 @@
 
         let imeHandledEnd = false;
         let imeConsumedLen = 0;
-        let imeClearTimer = null;
+        let activeSubmitHandler = null;
         const isBareHangulJamo = (ch) => /^[\u1100-\u11FF\u3131-\u318E\uA960-\uA97F\uD7B0-\uD7FF]$/.test(ch);
 
         const setImePreview = (txt) => {
@@ -10689,36 +10756,52 @@
           }
         };
 
-        const resetImeBufferSafely = () => {
+        // 仅在切换轮次或非组合态重置时清空原生输入框，绝不在 isComposing === true 期间修改 input.value
+        const resetImeBufferForNewRound = () => {
           if (isComposing) return;
           hiddenInput.value = '';
           imeConsumedLen = 0;
+          setImePreview('');
         };
 
-        const focusHiddenInput = () => {
-          if (!isComposing) resetImeBufferSafely();
+        const focusHiddenInput = (clearBuffer = false) => {
+          if (clearBuffer && !isComposing) resetImeBufferForNewRound();
           try { hiddenInput.focus({ preventScroll: true }); } catch { hiddenInput.focus(); }
         };
 
-        const scheduleSafeBufferClear = (expectedVal) => {
-          clearTimeout(imeClearTimer);
-          imeClearTimer = setTimeout(() => {
-            // 仅在非组合态且输入框未被新组合改写时清空，避免打断韩语连续音节拼合（如 한 -> 글）
-            if (!isComposing && (hiddenInput.value || '').normalize('NFC') === expectedVal) {
-              hiddenInput.value = '';
-              imeConsumedLen = 0;
+        const feedNewCommittedChars = (fullNormVal, allowTrailingComposing = false) => {
+          const charsArr = Array.from(fullNormVal);
+          if (charsArr.length <= imeConsumedLen) return;
+          const deltaChars = charsArr.slice(imeConsumedLen);
+          imeConsumedLen = charsArr.length;
+          if (activeCharHandler) {
+            for (const ch of deltaChars) {
+              if (!allowTrailingComposing && state.lang === 'ko' && isBareHangulJamo(ch)) continue;
+              activeCharHandler(ch);
             }
-          }, 80);
+          }
+        };
+
+        // 兜底提交校验：点击「SENT / 提交」时强制读取当前 input.value 并执行 NFC 标准化比对
+        const triggerFallbackSubmit = () => {
+          const rawVal = normalizeForCompare(hiddenInput.value);
+          isComposing = false;
+          setImePreview('');
+          if (rawVal) {
+            feedNewCommittedChars(rawVal, true);
+          }
+          if (activeSubmitHandler) {
+            activeSubmitHandler(rawVal);
+          }
         };
 
         hiddenInput.addEventListener('compositionstart', () => {
           isComposing = true;
           imeHandledEnd = false;
-          clearTimeout(imeClearTimer);
         });
 
         hiddenInput.addEventListener('compositionupdate', (e) => {
-          // 组合态期间严禁拦截、严禁抖动或清空字符，仅展示实时组字预览
+          // 组合态期间严禁修改 input.value、严禁清空、严禁触发错误抖动
           isComposing = true;
           setImePreview((e.data || '').normalize('NFC'));
         });
@@ -10728,25 +10811,18 @@
           imeHandledEnd = true;
           setImePreview('');
           const fullVal = (hiddenInput.value || '').normalize('NFC');
-          let committed = '';
-          if (fullVal.length > imeConsumedLen) {
-            committed = fullVal.slice(imeConsumedLen);
-            imeConsumedLen = fullVal.length;
-          } else if (e.data) {
-            committed = String(e.data).normalize('NFC');
-          }
-          scheduleSafeBufferClear(fullVal);
-          setTimeout(() => { imeHandledEnd = false; }, 0);
-          if (committed && activeCharHandler) {
-            for (const ch of Array.from(committed)) {
-              if (isBareHangulJamo(ch)) continue;
+          if (fullVal) {
+            feedNewCommittedChars(fullVal, false);
+          } else if (e.data && activeCharHandler) {
+            for (const ch of Array.from(String(e.data).normalize('NFC'))) {
+              if (state.lang === 'ko' && isBareHangulJamo(ch)) continue;
               activeCharHandler(ch);
             }
           }
+          setTimeout(() => { imeHandledEnd = false; }, 0);
         });
 
         hiddenInput.addEventListener('input', (e) => {
-          // 组合态或 iOS/Android 组字过程中严格放行，绝不触发错误校验或清空
           if (isComposing || e.isComposing || e.inputType === 'insertCompositionText') {
             setImePreview((e.data || '').normalize('NFC'));
             return;
@@ -10756,20 +10832,13 @@
             return;
           }
           const fullVal = (hiddenInput.value || '').normalize('NFC');
-          if (!fullVal) {
-            imeConsumedLen = 0;
+          const charsArr = Array.from(fullVal);
+          if (charsArr.length < imeConsumedLen) {
+            imeConsumedLen = charsArr.length;
             return;
           }
-          const delta = fullVal.length > imeConsumedLen ? fullVal.slice(imeConsumedLen) : fullVal;
-          imeConsumedLen = fullVal.length;
-          scheduleSafeBufferClear(fullVal);
-          if (delta && activeCharHandler) {
-            for (const ch of Array.from(delta)) {
-              // 移动端部分韩语软键盘在未触发 compositionstart 时可能先发出单韵母/单辅音，忽略孤立字母
-              if (state.lang === 'ko' && isBareHangulJamo(ch)) continue;
-              activeCharHandler(ch);
-            }
-          }
+          if (!fullVal) return;
+          feedNewCommittedChars(fullVal, false);
         });
 
         /* ---------------- MODULE A: VOCAB 3-STAGE CLOZE ---------------- */
@@ -10798,7 +10867,8 @@
           vCursor = 0;
 
           const effectiveTarget = (state.lang === 'ja' && kanaFlex && JP_KANA_MAP[item.word]) ? JP_KANA_MAP[item.word] : item.word;
-          vTargetChars = Array.from((effectiveTarget || '').normalize('NFC'));
+          vTargetChars = Array.from(normalizeForCompare(effectiveTarget));
+          resetImeBufferForNewRound();
 
           const stages = ['trace', 'anchor', 'blind'];
           const curStageIdx = stages.indexOf(vStage);
@@ -10880,7 +10950,8 @@
               <div class="type-status-banner" id="vocabStatusBanner"></div>
             <div class="type-controls-row">
               <button type="button" class="type-pill-btn" id="btnVocabHint">HINT</button>
-              <button type="button" class="type-pill-btn is-primary" id="btnVocabNext">NEXT WORD →</button>
+              ${!vTapMode ? `<button type="button" class="type-pill-btn is-primary" id="btnVocabSubmit">SENT / 提交</button>` : ''}
+              <button type="button" class="type-pill-btn" id="btnVocabNext">NEXT →</button>
             </div>
           `;
 
@@ -10991,7 +11062,19 @@
           };
 
           activeCharHandler = handleVocabChar;
-          document.getElementById('vocabClozeRecess').addEventListener('click', focusHiddenInput);
+          activeSubmitHandler = (rawNorm) => {
+            if (vCursor >= vTargetChars.length) return;
+            const targetClean = stripPunctAndSpace(vTargetChars.join(''));
+            const inputClean = stripPunctAndSpace(rawNorm);
+            if (inputClean && targetClean && (inputClean === targetClean || inputClean.endsWith(targetClean))) {
+              vCursor = vTargetChars.length;
+              updateSlotsDom();
+              finishVocabRound();
+            }
+          };
+          const btnVocabSubmit = document.getElementById('btnVocabSubmit');
+          if (btnVocabSubmit) btnVocabSubmit.addEventListener('click', () => triggerFallbackSubmit());
+          document.getElementById('vocabClozeRecess').addEventListener('click', () => focusHiddenInput(false));
           if (vTapMode) {
             document.querySelectorAll('#vocabTapTray .tap-chip-3d').forEach(b => {
               b.addEventListener('click', () => handleVocabChar(b.dataset.ch));
@@ -11612,7 +11695,9 @@
             const item = scQueue[scCardPos];
             const core = (item.customFocus || '').trim();
             const fullText = item.meaning;
-            const chars = Array.from(fullText);
+            const normFullText = normalizeForCompare(fullText);
+            const chars = Array.from(normFullText);
+            resetImeBufferForNewRound();
             const coreStart = core ? fullText.toLowerCase().indexOf(core.toLowerCase()) : -1;
             const coreEnd = coreStart >= 0 ? coreStart + core.length : -1;
             let cursor = 0;
@@ -11646,6 +11731,9 @@
               </div>
               <div class="type-status-banner">TAP CARD TO TYPE · PUNCTUATION AUTO-SKIPPED</div>
               <div class="ime-composing-pill" id="imeComposingPill"></div>
+              <div class="type-controls-row">
+                <button type="button" class="type-pill-btn is-primary" id="btnTraceSubmit">SENT / 提交</button>
+              </div>
             `;
 
             const advancePastPunct = () => {
@@ -11705,12 +11793,38 @@
               }
             };
 
-            document.getElementById('scTraceCard').addEventListener('click', focusHiddenInput);
-            focusHiddenInput();
+            activeSubmitHandler = (rawNorm) => {
+              if (cursor >= chars.length) return;
+              const targetClean = stripPunctAndSpace(normFullText);
+              const inputClean = stripPunctAndSpace(rawNorm);
+              if (inputClean && targetClean && (inputClean === targetClean || inputClean.endsWith(targetClean))) {
+                cursor = chars.length;
+                updateTraceDom();
+                playSfx('done');
+                spinMiniCassette(180, 'done');
+                document.getElementById('scTraceCard')?.classList.add('is-complete');
+                setTimeout(() => {
+                  if (scCardPos + 1 < scQueue.length) {
+                    scCardPos++;
+                    scStep = 'diary';
+                  } else {
+                    scBlindOrder = [...scQueue].sort(() => Math.random() - 0.5);
+                    scBlindIdx = 0;
+                    scStep = 'blind';
+                  }
+                  renderScenarioTyping();
+                }, 850);
+              }
+            };
+            const btnTraceSubmit = document.getElementById('btnTraceSubmit');
+            if (btnTraceSubmit) btnTraceSubmit.addEventListener('click', () => triggerFallbackSubmit());
+            document.getElementById('scTraceCard').addEventListener('click', () => focusHiddenInput(false));
+            focusHiddenInput(true);
           } else if (scStep === 'blind') {
             const item = scBlindOrder[scBlindIdx];
-            const fullSentence = (item.meaning || '').trim();
+            const fullSentence = normalizeForCompare(item.meaning || '');
             const fullChars = Array.from(fullSentence);
+            resetImeBufferForNewRound();
             const core = extractCorePhrase(item);
             const hasDiaryNote = Boolean(item.notes && item.notes.trim());
 
@@ -11838,6 +11952,7 @@
               <div class="type-controls-row">
                 ${hasDiaryNote ? `<button type="button" class="type-pill-btn" id="btnBlindClue">💭 日记线索</button>` : ''}
                 <button type="button" class="type-pill-btn" id="btnBlindHint">HINT</button>
+                ${!scBlindTapMode ? `<button type="button" class="type-pill-btn is-primary" id="btnBlindSubmit">SENT / 提交</button>` : ''}
                 <button type="button" class="type-pill-btn is-primary" id="btnBlindNext" style="display:none;">下一条消息 →</button>
               </div>
             `;
@@ -11956,7 +12071,7 @@
                   if (hdr) hdr.textContent = `★ BLIND CHALLENGE · 进阶整句 · ${scBlindIdx + 1} / ${scBlindOrder.length}`;
                   refreshBlindDom();
                   renderTapArea();
-                  if (!scBlindTapMode) focusHiddenInput();
+                  if (!scBlindTapMode) focusHiddenInput(true);
                 }, 900);
                 return;
               }
@@ -11997,6 +12112,8 @@
               const tapArea = document.getElementById('blindTapArea');
               if (tapArea) tapArea.innerHTML = '';
 
+              const submitBtnHide = document.getElementById('btnBlindSubmit');
+              if (submitBtnHide) submitBtnHide.style.display = 'none';
               const bubB = document.getElementById('blindBubB');
               if (bubB) {
                 bubB.innerHTML = `${fullSentence}<span class="sent-stamp">SENT ✓</span>`;
@@ -12046,6 +12163,21 @@
                 refreshBlindDom(true);
               }
             };
+
+            activeSubmitHandler = (rawNorm) => {
+              if (isSent || cursor >= fullChars.length) return;
+              const expectedSeg = fullChars.filter((c, idx) => activeMask[idx]).join('');
+              const targetClean = stripPunctAndSpace(expectedSeg);
+              const fullClean = stripPunctAndSpace(fullSentence);
+              const inputClean = stripPunctAndSpace(rawNorm);
+              if (inputClean && ((targetClean && (inputClean === targetClean || inputClean.endsWith(targetClean))) || (fullClean && inputClean === fullClean))) {
+                cursor = fullChars.length;
+                refreshBlindDom();
+                handlePhaseComplete();
+              }
+            };
+            const btnBlindSubmit = document.getElementById('btnBlindSubmit');
+            if (btnBlindSubmit) btnBlindSubmit.addEventListener('click', () => triggerFallbackSubmit());
 
             const clueBtn = document.getElementById('btnBlindClue');
             if (clueBtn) {
