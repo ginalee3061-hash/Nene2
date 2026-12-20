@@ -7425,6 +7425,174 @@
       display: none;
     }
 
+
+    /* =========================================================================
+       v2.4.0 — SETTINGS AI API PANEL & ARCHIVAL PNG EXPORT PREVIEW MODAL
+       ========================================================================= */
+    .set-api-card {
+      background: rgba(46, 43, 39, 0.045);
+      border: 1px solid rgba(46, 43, 39, 0.11);
+      border-radius: 14px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin: 6px 0 10px;
+    }
+    .set-api-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .set-api-status {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: rgba(46, 43, 39, 0.08);
+      color: #6B655B;
+    }
+    .set-api-status.is-ready {
+      background: rgba(71, 82, 50, 0.16);
+      color: #3A4A26;
+    }
+    .set-api-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .set-api-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .set-api-input, .set-api-select {
+      width: 100%;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid rgba(46, 43, 39, 0.14);
+      background: #FCF9F3;
+      color: #252320;
+      padding: 0 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .set-api-select {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      width: 48%;
+      flex-shrink: 0;
+    }
+    .set-api-eye {
+      appearance: none;
+      border: 1px solid rgba(46, 43, 39, 0.14);
+      background: #FCF9F3;
+      color: #4D473F;
+      border-radius: 9px;
+      width: 36px;
+      height: 34px;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 13px;
+    }
+    .set-api-actions {
+      display: flex;
+      gap: 7px;
+      margin-top: 2px;
+    }
+    .set-api-btn {
+      flex: 1;
+      height: 33px;
+      border-radius: 9px;
+      border: 1px solid rgba(46, 43, 39, 0.15);
+      background: #FCF9F3;
+      color: #252320;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .set-api-btn.is-primary {
+      background: #3F4A2C;
+      color: #FBF0BA;
+      border-color: rgba(251, 240, 186, 0.3);
+    }
+    .ai-btn-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .ai-btn-row .ai-pill-btn { flex: 1; }
+    .ai-pill-btn.is-api {
+      background: linear-gradient(145deg, #475232 0%, #343E23 100%);
+      color: #FBF0BA;
+      border: 1px solid rgba(251, 240, 186, 0.34);
+    }
+
+    /* Desk Archival PNG Export Preview Modal (Mobile Photos-friendly) */
+    #deskExportModal {
+      position: absolute;
+      inset: 0;
+      z-index: 48;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(20, 18, 15, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 16px;
+    }
+    #deskExportModal.is-open { display: flex; }
+    .desk-export-card {
+      width: 100%;
+      max-width: 390px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #FAF6EC;
+      color: #252320;
+      border-radius: 20px;
+      padding: 14px;
+      border: 1px solid rgba(38, 35, 31, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.44);
+    }
+    .desk-export-preview-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      border-radius: 12px;
+      background: #E8E1D3;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #deskExportPreviewImg {
+      width: 100%;
+      height: auto;
+      max-height: 56vh;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 10px 26px rgba(24, 20, 14, 0.18);
+      -webkit-touch-callout: default;
+      user-select: auto;
+    }
+    .desk-export-tip {
+      font-size: 11.5px;
+      color: #6B6359;
+      text-align: center;
+      line-height: 1.45;
+    }
+    .desk-export-actions {
+      display: flex;
+      gap: 8px;
+    }
+
   </style>
 </head>
 <body>
@@ -8237,7 +8405,10 @@
             <!-- 状态 1：极简输入态 -->
             <div class="ai-compact-box" id="aiStateInput">
               <textarea id="ai-raw-input" class="clean-input auto-grow" rows="2" placeholder="输入想学的词、短语或句子…"></textarea>
-              <button type="button" class="ai-pill-btn" id="btn-ai-copy-prompt">复制 AI 指令</button>
+              <div class="ai-btn-row">
+                <button type="button" class="ai-pill-btn is-api" id="btn-ai-run-api">✨ API 一键整理</button>
+                <button type="button" class="ai-pill-btn" id="btn-ai-copy-prompt">复制 AI 指令</button>
+              </div>
               <div class="ai-divider"></div>
               <textarea id="ai-paste-result" class="clean-input" rows="3" placeholder="粘贴 AI 返回的 JSON，自动解析…"></textarea>
             </div>
@@ -8492,12 +8663,40 @@
             </div>
             <input type="checkbox" id="chk-sfx" checked />
           </div>
+          <div class="set-api-card">
+            <div class="set-api-head">
+              <div>
+                <div class="set-title">Custom AI API</div>
+                <div class="mono" style="font-size:9px;color:#787064;">仅保存在本地设备 · 用于一键 AI 归类</div>
+              </div>
+              <span class="set-api-status" id="setApiStatusBadge">○ 未配置</span>
+            </div>
+            <div class="set-api-grid">
+              <div class="set-api-row">
+                <select class="set-api-select" id="setApiProvider">
+                  <option value="gemini">Gemini API</option>
+                  <option value="openai">OpenAI 兼容</option>
+                </select>
+                <input type="text" class="set-api-input" id="setApiModel" placeholder="gemini-2.5-flash" />
+              </div>
+              <input type="url" class="set-api-input" id="setApiBaseUrl" placeholder="Base URL（Gemini 可留空，OpenAI 兼容填 https://.../v1）" />
+              <div class="set-api-row">
+                <input type="password" class="set-api-input" id="setApiKey" placeholder="粘贴你的 API Key" autocomplete="off" />
+                <button type="button" class="set-api-eye" id="btnSetApiEye" aria-label="Show or hide key">👁</button>
+              </div>
+              <div class="set-api-actions">
+                <button type="button" class="set-api-btn" id="btnSetApiTest">测试连接</button>
+                <button type="button" class="set-api-btn is-primary" id="btnSetApiSave">保存 API</button>
+              </div>
+            </div>
+          </div>
+
           <div class="set-row">
             <div>
               <div class="set-title">App Version</div>
               <div class="mono">CURRENT BUILD · LOCAL DATA SAFE</div>
             </div>
-            <span class="mono" id="settingVersionBadge" style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#2E2B27;background:rgba(46,43,39,0.08);padding:5px 10px;border-radius:8px;">v2.3.2</span>
+            <span class="mono" id="settingVersionBadge" style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#2E2B27;background:rgba(46,43,39,0.08);padding:5px 10px;border-radius:8px;">v2.4.0</span>
           </div>
 
         </div>
@@ -8652,14 +8851,32 @@
           </div>
         </div>
       </div>
+
+      <!-- Archival Cotton Paper PNG Export Preview Modal (Direct Save to Mobile Photos) -->
+      <div id="deskExportModal">
+        <div class="desk-export-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="mono" style="font-size:11px;font-weight:700;letter-spacing:0.1em;">ARCHIVAL PAGE EXPORT</span>
+            <button type="button" class="desk-pill" id="btnDeskExportClose" style="height:28px;padding:0 10px;">✕</button>
+          </div>
+          <div class="desk-export-preview-wrap">
+            <img id="deskExportPreviewImg" alt="Handwritten cotton paper page preview" />
+          </div>
+          <div class="desk-export-tip">提示：点击下方「保存到相册」调用系统相册存储，或直接长按上方图片保存至本地相册。</div>
+          <div class="desk-export-actions">
+            <button type="button" class="desk-pill is-active" id="btnDeskExportShare" style="flex:1;justify-content:center;height:38px;">📲 保存到相册</button>
+            <button type="button" class="desk-pill" id="btnDeskExportDownload" style="height:38px;padding:0 14px;">⬇ 下载 PNG</button>
+          </div>
+        </div>
+      </div>
     </div>
 
   <script>
     (() => {
       const STORAGE_KEY = 'nene_3d_deck_v3';
       const DATA_VERSION_KEY = 'app_data_version';
-      const APP_VERSION = 'v2.3.2';
-      const CURRENT_DATA_VERSION = '2.3.2';
+      const APP_VERSION = 'v2.4.0';
+      const CURRENT_DATA_VERSION = '2.4.0';
       const NENE_BADGE_ALBEDO_SRC = './assets/badges/badge.png';
       const NENE_BADGE_NORMAL_SRC = './assets/badges/badge_normal.png';
 
@@ -8706,7 +8923,8 @@
           readReportWeeks: [],
           deskShelf: [],
           deskActiveId: null,
-          deskPrefs: { tool: 'hb', lighting: 'auto', camera: 'desk', ambience: false }
+          deskPrefs: { tool: 'hb', lighting: 'auto', camera: 'desk', ambience: false },
+          apiConfig: { provider: 'gemini', baseUrl: '', model: 'gemini-2.5-flash', apiKey: '' }
         };
         if (!rawState || typeof rawState !== 'object') return base;
         const s = Object.assign({}, base, rawState);
@@ -8753,6 +8971,9 @@
         if (!Array.isArray(s.deskShelf)) s.deskShelf = [];
         if (!s.deskPrefs || typeof s.deskPrefs !== 'object') {
           s.deskPrefs = { tool: 'hb', lighting: 'auto', camera: 'desk', ambience: false };
+        }
+        if (!s.apiConfig || typeof s.apiConfig !== 'object') {
+          s.apiConfig = { provider: 'gemini', baseUrl: '', model: 'gemini-2.5-flash', apiKey: '' };
         }
         // Auto-migrate legacy JP/KR scenario seed items so A=their line and B=target reply
         try {
@@ -9876,6 +10097,180 @@
           playSfx('tick');
           showOdToast('AI 指令已复制 ✓');
         });
+
+        // Shared Custom AI API helper (Gemini API & OpenAI-compatible)
+        const callUserAiApi = async (promptText) => {
+          const cfg = state.apiConfig || {};
+          const key = String(cfg.apiKey || '').trim();
+          if (!key) throw new Error('请先在右上角「设置」中填入 API Key');
+          const provider = cfg.provider === 'openai' ? 'openai' : 'gemini';
+          const model = String(cfg.model || (provider === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini')).trim();
+
+          if (provider === 'gemini') {
+            const base = String(cfg.baseUrl || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, '');
+            const url = `${base}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: { temperature: 0.4 }
+              })
+            });
+            if (!resp.ok) {
+              const errTxt = await resp.text().catch(() => '');
+              throw new Error(`API 错误 (${resp.status})${errTxt ? ': ' + errTxt.slice(0, 80) : ''}`);
+            }
+            const data = await resp.json();
+            const out = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+            if (!out.trim()) throw new Error('API 返回内容为空');
+            return out.trim();
+          } else {
+            const base = String(cfg.baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '');
+            const url = base.endsWith('/chat/completions') ? base : `${base}/chat/completions`;
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${key}`
+              },
+              body: JSON.stringify({
+                model,
+                messages: [{ role: 'user', content: promptText }],
+                temperature: 0.4
+              })
+            });
+            if (!resp.ok) {
+              const errTxt = await resp.text().catch(() => '');
+              throw new Error(`API 错误 (${resp.status})${errTxt ? ': ' + errTxt.slice(0, 80) : ''}`);
+            }
+            const data = await resp.json();
+            const out = data?.choices?.[0]?.message?.content || '';
+            if (!out.trim()) throw new Error('API 返回内容为空');
+            return out.trim();
+          }
+        };
+
+        const btnRunApi = document.getElementById('btn-ai-run-api');
+        if (btnRunApi) {
+          btnRunApi.addEventListener('click', async () => {
+            const expr = rawInput.value.trim();
+            if (!expr) {
+              playSfx('wrong');
+              showOdToast('请先输入想学的词、短语或大段笔记');
+              rawInput.focus();
+              return;
+            }
+            if (!state.apiConfig || !String(state.apiConfig.apiKey || '').trim()) {
+              playSfx('wrong');
+              showOdToast('请先在设置中填写 API Key');
+              return;
+            }
+            const langLabel = state.lang === 'ja' ? '日语（日本語 / 日本母语者自然日常口语）' : state.lang === 'ko' ? '韩语（한국어 / 韩国母语者自然日常口语）' : '英语（English / 英语母语者自然日常口语）';
+            const prompt = [
+              `你是一位精通母语地道表达的语言教练。用户当前正在学习的目标语言是：【${langLabel}】。`,
+              `请仔细分析下面用户写下的内容，将其转化为目标语言母语者在真实生活中最自然地道的表达，并提炼最有学习价值的1个核心词汇/短语和1组情景对话，严格仅输出单一 JSON（不要任何多余解释）：`,
+              `用户输入：${expr}`,
+              `{"scenario":{"title":"简短场景名","lead":"对方引子(目标语言)","lead_zh":"对方中文","reply":"最值得学的地道回复(目标语言)","reply_zh":"回复中文"},"vocab":{"term":"1个核心词或短语(非整句)","meaning":"简洁中文释义","example":"自然例句(目标语言)","example_zh":"例句中文"}}`
+            ].join('\n');
+
+            const origTxt = btnRunApi.textContent;
+            btnRunApi.disabled = true;
+            btnRunApi.textContent = '整理中…';
+            try {
+              const aiReply = await callUserAiApi(prompt);
+              pasteInput.value = aiReply;
+              if (tryParseAndShow(aiReply, false)) {
+                playSfx('tick');
+                showOdToast('✨ AI 已整理完成');
+              }
+            } catch (err) {
+              playSfx('wrong');
+              showOdToast(err && err.message ? err.message : 'API 请求失败');
+            } finally {
+              btnRunApi.disabled = false;
+              btnRunApi.textContent = origTxt;
+            }
+          });
+        }
+
+        // Settings Custom AI API UI Bindings
+        (() => {
+          const provEl = document.getElementById('setApiProvider');
+          const modelEl = document.getElementById('setApiModel');
+          const baseEl = document.getElementById('setApiBaseUrl');
+          const keyEl = document.getElementById('setApiKey');
+          const eyeBtn = document.getElementById('btnSetApiEye');
+          const saveBtn = document.getElementById('btnSetApiSave');
+          const testBtn = document.getElementById('btnSetApiTest');
+          const statusBadge = document.getElementById('setApiStatusBadge');
+          if (!provEl || !saveBtn) return;
+
+          const syncApiSettingsUI = () => {
+            const cfg = state.apiConfig || { provider: 'gemini', baseUrl: '', model: 'gemini-2.5-flash', apiKey: '' };
+            provEl.value = cfg.provider === 'openai' ? 'openai' : 'gemini';
+            modelEl.value = cfg.model || (provEl.value === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini');
+            baseEl.value = cfg.baseUrl || '';
+            keyEl.value = cfg.apiKey || '';
+            const hasKey = Boolean(String(cfg.apiKey || '').trim());
+            statusBadge.textContent = hasKey ? '● 已配置' : '○ 未配置';
+            statusBadge.classList.toggle('is-ready', hasKey);
+          };
+          syncApiSettingsUI();
+
+          provEl.addEventListener('change', () => {
+            if (provEl.value === 'gemini') {
+              if (!modelEl.value || modelEl.value.includes('gpt')) modelEl.value = 'gemini-2.5-flash';
+              if (baseEl.value.includes('openai.com')) baseEl.value = '';
+            } else {
+              if (!modelEl.value || modelEl.value.includes('gemini')) modelEl.value = 'gpt-4o-mini';
+              if (!baseEl.value) baseEl.value = 'https://api.openai.com/v1';
+            }
+          });
+
+          eyeBtn.addEventListener('click', () => {
+            keyEl.type = keyEl.type === 'password' ? 'text' : 'password';
+          });
+
+          const persistApiFields = () => {
+            state.apiConfig = {
+              provider: provEl.value === 'openai' ? 'openai' : 'gemini',
+              model: (modelEl.value || '').trim() || (provEl.value === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini'),
+              baseUrl: (baseEl.value || '').trim(),
+              apiKey: (keyEl.value || '').trim()
+            };
+            saveState();
+            syncApiSettingsUI();
+          };
+
+          saveBtn.addEventListener('click', () => {
+            persistApiFields();
+            playSfx('tick');
+            statusBadge.textContent = state.apiConfig.apiKey ? '✓ 已保存' : '○ 已清空';
+          });
+
+          testBtn.addEventListener('click', async () => {
+            persistApiFields();
+            if (!state.apiConfig.apiKey) {
+              statusBadge.textContent = '请先填 Key';
+              return;
+            }
+            testBtn.disabled = true;
+            statusBadge.textContent = '测试中…';
+            try {
+              await callUserAiApi('Reply with OK only.');
+              playSfx('tick');
+              statusBadge.textContent = '✓ 连接成功';
+              statusBadge.classList.add('is-ready');
+            } catch {
+              playSfx('wrong');
+              statusBadge.textContent = '✕ 连接失败';
+              statusBadge.classList.remove('is-ready');
+            } finally {
+              testBtn.disabled = false;
+            }
+          });
+        })();
 
         const tryParseAndShow = (rawText, silent = false) => {
           const cleaned = String(rawText || '')
@@ -16794,7 +17189,7 @@
         let lampLight = null;
         let deskTime = 0;
         let toolAnim = { dip: 0, sharpen: 0, stroke: 0 };
-        let strokeAnim = { active: false, tokIdx: -1, progress: 1, x0: 104, y0: 230, w: 60 };
+        let strokeAnim = { active: false, tokIdx: -1, progress: 1, startMs: 0, durationMs: 560, waves: 4 };
         let liveTypedPrefix = '';
         let orbitDrag = { active: false, x: 0, y: 0, yaw: 0, pitch: 0 };
         let keyboardOffsetPx = 0;
@@ -16823,47 +17218,50 @@
           return deskAudioCtx;
         };
 
-        const playDeskSfx = (kind) => {
+        const playDeskSfx = (kind, customDur) => {
           if (!state.sound) return;
           try {
             const ctx = getDeskAudioCtx();
             const now = ctx.currentTime;
             if (kind === 'scratch') {
-              // Creamy velvet paper-glide sound: smoothed pink/brown noise + soft 20ms attack (zero harsh click)
-              const dur = activeTool === 'fp' ? 0.115 : (activeTool === '2b' ? 0.145 : 0.13);
+              // Continuous, creamy velvet calligraphic paper-glide sound (1 fluid sweep per completed word)
+              const dur = Math.max(0.32, Math.min(0.68, customDur || 0.46));
               const len = Math.floor(ctx.sampleRate * dur);
               const buf = ctx.createBuffer(1, len, ctx.sampleRate);
               const data = buf.getChannelData(0);
               let last = 0;
               let last2 = 0;
+              const waves = Math.max(2, Math.round(dur * 7));
               for (let i = 0; i < len; i++) {
                 const white = Math.random() * 2 - 1;
-                // Double-smoothed velvet noise for creamy graphite/ink glide
-                last = last * 0.84 + white * 0.16;
-                last2 = last2 * 0.62 + last * 0.38;
+                last = last * 0.87 + white * 0.13;
+                last2 = last2 * 0.68 + last * 0.32;
                 const tNorm = i / len;
-                const softEnv = Math.sin(Math.pow(tNorm, 0.72) * Math.PI);
-                data[i] = last2 * softEnv * 2.2;
+                // Gentle cursive pressure modulation + silky bell envelope (zero clicks or staccato)
+                const bell = Math.sin(tNorm * Math.PI);
+                const pressure = 0.72 + 0.28 * Math.sin(tNorm * Math.PI * waves);
+                data[i] = last2 * bell * pressure * 2.1;
               }
               const src = ctx.createBufferSource();
               src.buffer = buf;
 
-              const jitter = 0.92 + Math.random() * 0.16;
+              const jitter = 0.94 + Math.random() * 0.12;
               const lp = ctx.createBiquadFilter();
               lp.type = 'lowpass';
-              lp.frequency.value = (activeTool === 'fp' ? 1620 : (activeTool === '2b' ? 920 : 1260)) * jitter;
-              lp.Q.value = activeTool === 'fp' ? 0.9 : 0.65;
+              lp.frequency.value = (activeTool === 'fp' ? 1480 : (activeTool === '2b' ? 880 : 1180)) * jitter;
+              lp.Q.value = activeTool === 'fp' ? 0.85 : 0.6;
 
               const warmBody = ctx.createBiquadFilter();
               warmBody.type = 'peaking';
-              warmBody.frequency.value = activeTool === 'fp' ? 520 : 340;
-              warmBody.Q.value = 1.0;
-              warmBody.gain.value = activeTool === '2b' ? 4.5 : 3.0;
+              warmBody.frequency.value = activeTool === 'fp' ? 480 : 320;
+              warmBody.Q.value = 0.9;
+              warmBody.gain.value = activeTool === '2b' ? 4.2 : 2.8;
 
               const g = ctx.createGain();
-              const peakVol = activeTool === 'fp' ? 0.11 : (activeTool === '2b' ? 0.16 : 0.135);
+              const peakVol = activeTool === 'fp' ? 0.105 : (activeTool === '2b' ? 0.15 : 0.125);
               g.gain.setValueAtTime(0.0001, now);
-              g.gain.linearRampToValueAtTime(peakVol, now + 0.022);
+              g.gain.linearRampToValueAtTime(peakVol, now + 0.065);
+              g.gain.setValueAtTime(peakVol * 0.92, now + dur * 0.72);
               g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
 
               src.connect(lp).connect(warmBody).connect(g).connect(ctx.destination);
@@ -17582,10 +17980,13 @@
             rafId = requestAnimationFrame(animate);
             deskTime += 0.016;
 
-            // Advance progressive ink/graphite stroke animation smoothly
+            // Advance fluid time-based calligraphic stroke reveal across completed word
+            let strokeEase = 1;
             if (strokeAnim.active) {
-              strokeAnim.progress += 0.068;
-              if (strokeAnim.progress >= 1) {
+              const rawT = Math.min(1, (performance.now() - strokeAnim.startMs) / strokeAnim.durationMs);
+              strokeEase = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+              strokeAnim.progress = strokeEase;
+              if (rawT >= 1) {
                 strokeAnim.progress = 1;
                 strokeAnim.active = false;
               }
@@ -17595,10 +17996,9 @@
             // Target nib position on 3D paper
             const cx = ((paperCanvas && paperCanvas._cursorX) || 0.25) - 0.5;
             const cy = ((paperCanvas && paperCanvas._cursorY) || 0.25) - 0.5;
-            const writingNow = Boolean(paperCanvas && paperCanvas._writingNow) || toolAnim.stroke > 0.05;
             let targetX = paperMesh.position.x + cx * 4.4;
             let targetZ = paperMesh.position.z + cy * 3.08;
-            let targetY = writingNow ? 0.028 : 0.15;
+            let targetY = strokeAnim.active ? 0.026 : 0.18;
 
             if (toolAnim.dip > 0) {
               toolAnim.dip = Math.max(0, toolAnim.dip - 0.025);
@@ -17612,45 +18012,49 @@
               targetY += Math.sin(toolAnim.sharpen * Math.PI) * 0.42;
               toolGroup.rotation.y = Math.sin(toolAnim.sharpen * Math.PI * 6) * 0.45;
             } else {
-              toolGroup.rotation.y *= 0.85;
+              toolGroup.rotation.y *= 0.88;
             }
 
-            // Realistic cursive handwriting micro-trajectory while ink/graphite flows
-            if (strokeAnim.active || toolAnim.stroke > 0) {
-              toolAnim.stroke = Math.max(0, toolAnim.stroke - 0.045);
-              const amp = strokeAnim.active ? 1.0 : toolAnim.stroke;
-              targetZ += Math.sin(deskTime * 42) * 0.048 * amp;
-              targetX += Math.cos(deskTime * 29) * 0.018 * amp;
-              targetY = 0.026 + Math.abs(Math.sin(deskTime * 21)) * 0.012 * amp;
-              toolGroup.rotation.z = Math.sin(deskTime * 34) * 0.075 * amp;
-              toolGroup.rotation.x = Math.cos(deskTime * 26) * 0.055 * amp;
+            // Graceful continuous cursive stroke arcs (zero high-frequency twitching)
+            if (strokeAnim.active) {
+              const phase = strokeEase * Math.PI * strokeAnim.waves;
+              const edgeFade = Math.sin(strokeEase * Math.PI);
+              targetZ += Math.sin(phase) * 0.052 * edgeFade;
+              targetX += Math.cos(phase * 0.5) * 0.022 * edgeFade;
+              targetY = 0.025 + (1 - edgeFade) * 0.09;
+              toolGroup.rotation.z = Math.sin(phase) * 0.065 * edgeFade;
+              toolGroup.rotation.x = Math.cos(phase * 0.5) * 0.045 * edgeFade;
             } else {
-              toolGroup.rotation.z *= 0.84;
-              toolGroup.rotation.x *= 0.84;
+              toolGroup.rotation.z *= 0.9;
+              toolGroup.rotation.x *= 0.9;
             }
 
-            const followSpeed = strokeAnim.active ? 0.42 : 0.22;
+            const followSpeed = strokeAnim.active ? 0.32 : 0.12;
             toolGroup.position.x += (targetX - toolGroup.position.x) * followSpeed;
-            toolGroup.position.y += (targetY - toolGroup.position.y) * 0.28;
+            toolGroup.position.y += (targetY - toolGroup.position.y) * 0.18;
             toolGroup.position.z += (targetZ - toolGroup.position.z) * followSpeed;
 
-            // Portrait-responsive & keyboard-safe camera framing (v2.3.2)
+            // Calm, rock-solid camera framing (never twitches left-right per word!)
             const vw = canvasWrap.clientWidth || window.innerWidth;
             const vh = canvasWrap.clientHeight || window.innerHeight;
             const isPortrait = vw < vh;
             const kbOpen = overlay.classList.contains('is-kb-open');
-            let camX = (kbOpen ? THREE.MathUtils.clamp(targetX * 0.55, -0.9, 1.1) : 0.25) + orbitDrag.yaw * 1.4;
-            let camY = kbOpen ? 2.95 : (camMode === 'macro' ? (isPortrait ? 3.45 : 2.7) : (isPortrait ? 5.45 : 4.2));
-            let camZ = kbOpen ? 2.15 : (camMode === 'macro' ? (isPortrait ? 2.35 : 1.9) : (isPortrait ? 4.15 : 3.2));
-            let lookX = (kbOpen || camMode === 'macro') ? THREE.MathUtils.clamp(targetX, -1.25, 1.65) : 0.18;
+            const lineZ = THREE.MathUtils.clamp(paperMesh.position.z + cy * 3.08, -0.95, 1.05);
+            let camX = 0.25 + orbitDrag.yaw * 1.4;
+            let camY = kbOpen ? 3.25 : (camMode === 'macro' ? (isPortrait ? 3.5 : 2.75) : (isPortrait ? 5.45 : 4.2));
+            let camZ = kbOpen ? 2.45 : (camMode === 'macro' ? (isPortrait ? 2.4 : 1.95) : (isPortrait ? 4.15 : 3.2));
+            let lookX = 0.22;
             let lookZ = kbOpen
-              ? THREE.MathUtils.clamp(targetZ + 0.12, -1.05, 1.15)
-              : ((camMode === 'macro' ? THREE.MathUtils.clamp(targetZ, -1.0, 1.0) : 0.25) + (isPortrait ? 0.32 : 0.1));
+              ? THREE.MathUtils.clamp(lineZ + 0.1, -0.95, 1.1)
+              : ((camMode === 'macro' ? lineZ : 0.22) + (isPortrait ? 0.28 : 0.08));
 
-            camera.position.x += (camX - camera.position.x) * 0.09;
-            camera.position.y += (camY - camera.position.y) * 0.09;
-            camera.position.z += (camZ - camera.position.z) * 0.09;
-            camera.lookAt(lookX, 0.05, lookZ);
+            camera.position.x += (camX - camera.position.x) * 0.045;
+            camera.position.y += (camY - camera.position.y) * 0.045;
+            camera.position.z += (camZ - camera.position.z) * 0.045;
+            if (!camera._smoothLook) camera._smoothLook = new THREE.Vector3(lookX, 0.05, lookZ);
+            camera._smoothLook.x += (lookX - camera._smoothLook.x) * 0.045;
+            camera._smoothLook.z += (lookZ - camera._smoothLook.z) * 0.045;
+            camera.lookAt(camera._smoothLook.x, 0.05, camera._smoothLook.z);
 
             renderer.render(scene, camera);
           };
@@ -17739,10 +18143,18 @@
             wordIdx++;
             typeInput.value = '';
             liveTypedPrefix = '';
-            strokeAnim = { active: true, tokIdx: committedIdx, progress: 0.06 };
-            toolAnim.stroke = 1.0;
+            const strokeDurMs = Math.max(440, Math.min(760, 320 + tok.text.length * 48));
+            const strokeWaves = Math.max(2, Math.min(7, Math.round(tok.text.length * 0.95)));
+            strokeAnim = {
+              active: true,
+              tokIdx: committedIdx,
+              progress: 0.01,
+              startMs: performance.now(),
+              durationMs: strokeDurMs,
+              waves: strokeWaves
+            };
             toolWear = Math.max(0, toolWear - (activeTool === 'fp' ? 3.5 : 2.5));
-            playDeskSfx('scratch');
+            playDeskSfx('scratch', strokeDurMs / 1000);
             updateWearUI();
 
             if (currentPassage) {
@@ -17847,22 +18259,239 @@
           });
         };
 
+        const exportModal = document.getElementById('deskExportModal');
+        const exportPreviewImg = document.getElementById('deskExportPreviewImg');
+        const btnExportClose = document.getElementById('btnDeskExportClose');
+        const btnExportShare = document.getElementById('btnDeskExportShare');
+        const btnExportDownload = document.getElementById('btnDeskExportDownload');
+        let lastExportDataUrl = '';
+        let lastExportBlob = null;
+        let lastExportFilename = 'nene-desk-page.png';
+
+        const renderEditorialExportCanvas = () => {
+          const W = 1500;
+          const H = 2000;
+          const c = document.createElement('canvas');
+          c.width = W;
+          c.height = H;
+          const ctx = c.getContext('2d');
+
+          // 1. Warm linen mat outer background
+          const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+          bgGrad.addColorStop(0, '#EBE4D6');
+          bgGrad.addColorStop(1, '#DDD4C3');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Subtle linen weave
+          ctx.fillStyle = 'rgba(110, 96, 76, 0.03)';
+          for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 1);
+
+          // 2. Elevated archival cotton stationery sheet with soft studio shadow
+          const padX = 96;
+          const padY = 104;
+          const cardW = W - padX * 2;
+          const cardH = H - padY * 2;
+          ctx.save();
+          ctx.shadowColor = 'rgba(34, 28, 20, 0.16)';
+          ctx.shadowBlur = 46;
+          ctx.shadowOffsetY = 22;
+          ctx.fillStyle = '#FBF7EE';
+          ctx.fillRect(padX, padY, cardW, cardH);
+          ctx.restore();
+
+          // Delicate double hairline archival border
+          ctx.strokeStyle = 'rgba(64, 56, 46, 0.14)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(padX + 24, padY + 24, cardW - 48, cardH - 48);
+          ctx.strokeStyle = 'rgba(64, 56, 46, 0.07)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(padX + 34, padY + 34, cardW - 68, cardH - 68);
+
+          // Cotton fiber flecks
+          ctx.fillStyle = 'rgba(130, 114, 88, 0.04)';
+          for (let i = 0; i < 600; i++) {
+            const fx = padX + 40 + ((i * 197) % (cardW - 80));
+            const fy = padY + 40 + ((i * 263) % (cardH - 80));
+            ctx.fillRect(fx, fy, 3, 2);
+          }
+
+          // 3. Editorial Masthead
+          const innerL = padX + 86;
+          const innerR = W - padX - 86;
+          const curPage = getCurrentPageIndex();
+          const totalPages = Math.max(1, Math.ceil(tokens.length / WORDS_PER_PAGE));
+
+          ctx.fillStyle = '#7A7164';
+          ctx.font = '600 22px "B612 Mono", "JetBrains Mono", monospace';
+          ctx.fillText(`NENE · DESK STUDIO   |   FOLIO ${String(curPage + 1).padStart(2, '0')} / ${String(totalPages).padStart(2, '0')}`, innerL, padY + 104);
+
+          const titleStr = currentPassage ? currentPassage.title : 'Quiet Copywork';
+          ctx.fillStyle = '#24211D';
+          ctx.font = '600 54px "Cormorant Garamond", "Noto Serif SC", Georgia, serif';
+          ctx.fillText(titleStr.slice(0, 26), innerL, padY + 178);
+
+          // Hand-stamped vermilion/terracotta date seal in top right
+          ctx.save();
+          ctx.translate(innerR - 92, padY + 132);
+          ctx.rotate(-0.07);
+          ctx.strokeStyle = 'rgba(182, 74, 46, 0.72)';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(-118, -36, 236, 72);
+          ctx.lineWidth = 1;
+          ctx.strokeRect(-111, -29, 222, 58);
+          ctx.fillStyle = 'rgba(182, 74, 46, 0.82)';
+          ctx.textAlign = 'center';
+          ctx.font = '700 20px "B612 Mono", "JetBrains Mono", monospace';
+          ctx.fillText(formatCardDate(), 0, -2);
+          ctx.font = '500 15px "B612 Mono", "JetBrains Mono", monospace';
+          ctx.fillText(`${new Date().getFullYear()} · ${deskLang.toUpperCase()}`, 0, 20);
+          ctx.restore();
+          ctx.textAlign = 'left';
+
+          // Header divider
+          ctx.strokeStyle = 'rgba(38, 35, 31, 0.18)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(innerL, padY + 224);
+          ctx.lineTo(innerR, padY + 224);
+          ctx.stroke();
+
+          // 4. Ruled Cotton Paper Body + Handwritten Typed Text
+          const lineStartY = padY + 324;
+          const lineStep = 104;
+          const bodyBottom = H - padY - 190;
+          ctx.strokeStyle = 'rgba(128, 116, 98, 0.17)';
+          ctx.lineWidth = 1.5;
+          for (let ly = lineStartY + 18; ly <= bodyBottom; ly += lineStep) {
+            ctx.beginPath();
+            ctx.moveTo(innerL, ly);
+            ctx.lineTo(innerR, ly);
+            ctx.stroke();
+          }
+
+          const pageTokens = [];
+          tokens.forEach((tok, idx) => {
+            if (tok.page === curPage) pageTokens.push({ tok, idx });
+          });
+
+          const fontSize = deskLang === 'ja' ? 46 : 52;
+          ctx.font = getHandwritingFont(deskLang, fontSize);
+          let x = innerL + 6;
+          let y = lineStartY;
+          const spaceW = deskLang === 'ja' ? 12 : 22;
+          const hlSet = new Set((currentPassage && currentPassage.highlights) || []);
+          let typedOnPage = 0;
+
+          pageTokens.forEach(({ tok, idx }) => {
+            const w = ctx.measureText(tok.text).width;
+            if (x + w > innerR - 6 && x > innerL + 10) {
+              x = innerL + 6;
+              y += lineStep;
+            }
+            if (y > bodyBottom) return;
+
+            if (hlSet.has(tok.clean)) {
+              ctx.fillStyle = 'rgba(244, 196, 70, 0.36)';
+              ctx.fillRect(x - 4, y - fontSize * 0.78, w + 8, fontSize * 0.98);
+            }
+
+            if (idx < wordIdx) {
+              typedOnPage++;
+              if (activeTool === 'fp') ctx.fillStyle = '#172A45';
+              else if (activeTool === '2b') ctx.fillStyle = '#1D1C1A';
+              else ctx.fillStyle = '#3B3732';
+              ctx.fillText(tok.text, x, y);
+            } else {
+              ctx.fillStyle = 'rgba(130, 120, 108, 0.22)';
+              ctx.fillText(tok.text, x, y);
+            }
+            x += w + spaceW;
+          });
+
+          // 5. Archival Footer Bar
+          const footY = H - padY - 92;
+          ctx.strokeStyle = 'rgba(38, 35, 31, 0.14)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(innerL, footY - 38);
+          ctx.lineTo(innerR, footY - 38);
+          ctx.stroke();
+
+          const toolNames = { hb: 'HB CEDAR GRAPHITE', '2b': '2B SOFT CHARCOAL', fp: 'FP ARCHIVAL INK' };
+          ctx.fillStyle = '#6D6458';
+          ctx.font = '600 20px "B612 Mono", "JetBrains Mono", monospace';
+          ctx.fillText(`INSTRUMENT · ${toolNames[activeTool] || 'HB GRAPHITE'}`, innerL, footY);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#475232';
+          ctx.fillText(`${typedOnPage} / ${pageTokens.length} WORDS COPIED`, innerR, footY);
+          ctx.textAlign = 'left';
+
+          return c;
+        };
+
         const exportCurrentPagePng = () => {
-          if (!paperCanvas) return;
           try {
-            redrawPaperCanvas();
-            const link = document.createElement('a');
+            const expCanvas = renderEditorialExportCanvas();
             const stamp = getLocalDayKey().replace(/-/g, '');
-            link.download = `nene-desk-p${getCurrentPageIndex() + 1}-${stamp}.png`;
-            link.href = paperCanvas.toDataURL('image/png');
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            showDeskToast('📷 已导出高清手写棉纸页 PNG');
+            lastExportFilename = `nene-desk-p${getCurrentPageIndex() + 1}-${stamp}.png`;
+            lastExportDataUrl = expCanvas.toDataURL('image/png');
+            if (exportPreviewImg) exportPreviewImg.src = lastExportDataUrl;
+            expCanvas.toBlob((blob) => { lastExportBlob = blob; }, 'image/png');
+            if (exportModal) exportModal.classList.add('is-open');
           } catch {
-            showDeskToast('导出失败，请稍后重试');
+            showDeskToast('生成图片失败，请稍后重试');
           }
         };
+
+        if (btnExportClose && exportModal) {
+          btnExportClose.addEventListener('click', () => exportModal.classList.remove('is-open'));
+          exportModal.addEventListener('click', (e) => {
+            if (e.target === exportModal) exportModal.classList.remove('is-open');
+          });
+        }
+        if (btnExportShare) {
+          btnExportShare.addEventListener('click', async () => {
+            try {
+              if (lastExportBlob && typeof File !== 'undefined' && navigator.share) {
+                const file = new File([lastExportBlob], lastExportFilename, { type: 'image/png' });
+                if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+                  await navigator.share({
+                    files: [file],
+                    title: 'Nene · 3D Desk Studio',
+                    text: currentPassage ? currentPassage.title : 'Handwritten Cotton Page'
+                  });
+                  showDeskToast('✦ 已呼出系统相册保存面板');
+                  return;
+                }
+              }
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+            // Fallback to direct download
+            if (lastExportDataUrl) {
+              const a = document.createElement('a');
+              a.download = lastExportFilename;
+              a.href = lastExportDataUrl;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              showDeskToast('📷 已下载高清手写棉纸页 PNG');
+            }
+          });
+        }
+        if (btnExportDownload) {
+          btnExportDownload.addEventListener('click', () => {
+            if (!lastExportDataUrl) return;
+            const a = document.createElement('a');
+            a.download = lastExportFilename;
+            a.href = lastExportDataUrl;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showDeskToast('📷 已下载 PNG 文件');
+          });
+        }
 
         const openDeskStudio = () => {
           isOpen = true;
@@ -18085,14 +18714,9 @@
         });
 
         typeInput.addEventListener('input', () => {
-          liveTypedPrefix = (typeInput.value || '').normalize('NFC').trim();
-          if (liveTypedPrefix) {
-            toolAnim.stroke = Math.max(toolAnim.stroke, 0.55);
-            playDeskSfx('scratch');
-          }
-          redrawPaperCanvas();
+          // Stay calm while user types; pen glides smoothly once the word/phrase is completed
           if (isComposing || !tokens.length || wordIdx >= tokens.length) return;
-          const val = liveTypedPrefix;
+          const val = (typeInput.value || '').normalize('NFC').trim();
           const tok = tokens[wordIdx];
           if (val && (val === tok.text || (deskLang === 'ja' && val.toLowerCase() === tok.clean))) {
             submitCurrentToken();
