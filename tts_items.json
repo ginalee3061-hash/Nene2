@@ -1,6 +1,46 @@
 [
   {
     "lang": "ja",
+    "text": "余韻"
+  },
+  {
+    "lang": "ja",
+    "text": "コンサートの余韻に浸る。"
+  },
+  {
+    "lang": "ko",
+    "text": "여운"
+  },
+  {
+    "lang": "ko",
+    "text": "영화가 끝나고도 긴 여운이 남았다."
+  },
+  {
+    "lang": "en",
+    "text": "Rain check"
+  },
+  {
+    "lang": "en",
+    "text": "Can I take a rain check on dinner tonight?"
+  },
+  {
+    "lang": "en",
+    "text": "Serendipity"
+  },
+  {
+    "lang": "en",
+    "text": "Meeting my old mentor in Kyoto was pure serendipity."
+  },
+  {
+    "lang": "en",
+    "text": "Mull over"
+  },
+  {
+    "lang": "en",
+    "text": "Give me the weekend to mull over the offer."
+  },
+  {
+    "lang": "ja",
     "text": "よろしくお願いします"
   },
   {
@@ -14,9 +54,5 @@
   {
     "lang": "ko",
     "text": "천천히 말해 주세요"
-  },
-  {
-    "lang": "en",
-    "text": "Serendipity"
   }
 ]
