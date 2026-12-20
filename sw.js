@@ -1,5 +1,6 @@
-const CACHE_VERSION = 'v2.4.0';
+const CACHE_VERSION = 'v2.5.0';
 const CACHE_NAME = `nene-acoustic-deck-${CACHE_VERSION}`;
+const AUDIO_CACHE = 'nene-acoustic-audio-v1';
 
 const CORE_ASSETS = [
   './',
@@ -23,7 +24,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  // 仅清理旧版本静态资源缓存，绝不触碰 localStorage 或 IndexedDB
+  // 仅清理旧版本壳层缓存，绝不触碰 AUDIO_CACHE、localStorage 或 IndexedDB
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
@@ -48,10 +49,26 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // 1) 离线自然发音 MP3：独立永久缓存（发版也不清空，断网秒播）
+  if (url.pathname.includes('/assets/audio/') && url.pathname.endsWith('.mp3')) {
+    event.respondWith(
+      caches.open(AUDIO_CACHE).then((cache) =>
+        cache.match(req).then((cached) => {
+          if (cached) return cached;
+          return fetch(req).then((res) => {
+            if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+            return res;
+          });
+        })
+      )
+    );
+    return;
+  }
+
   const isHtml = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
 
+  // 2) HTML 采用网络优先，确保 GitHub Pages 发布新版本后尽快生效，离线回退缓存
   if (isHtml) {
-    // HTML 采用网络优先，确保 GitHub Pages 发布新版本后尽快生效，离线回退缓存
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -66,7 +83,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 静态资源采用缓存优先 + 后台静默更新
+  // 3) 其他静态资源采用缓存优先 + 后台静默更新
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)

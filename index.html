@@ -8691,6 +8691,19 @@
             </div>
           </div>
 
+          <div class="set-api-card" style="margin-top:0;">
+            <div class="set-api-head">
+              <div>
+                <div class="set-title">Offline Voice Pack</div>
+                <div class="mono" style="font-size:9px;color:#787064;">导出给 GitHub Actions 自动生成自然发音 MP3</div>
+              </div>
+              <span class="set-api-status is-ready" id="setTtsCountBadge">0 条</span>
+            </div>
+            <div class="set-api-actions">
+              <button type="button" class="set-api-btn is-primary" id="btnExportTtsJson">⬇ 导出 tts_items.json</button>
+            </div>
+          </div>
+
           <div class="set-row">
             <div>
               <div class="set-title">App Version</div>
@@ -8875,8 +8888,8 @@
     (() => {
       const STORAGE_KEY = 'nene_3d_deck_v3';
       const DATA_VERSION_KEY = 'app_data_version';
-      const APP_VERSION = 'v2.4.0';
-      const CURRENT_DATA_VERSION = '2.4.0';
+      const APP_VERSION = 'v2.5.0';
+      const CURRENT_DATA_VERSION = '2.5.0';
       const NENE_BADGE_ALBEDO_SRC = './assets/badges/badge.png';
       const NENE_BADGE_NORMAL_SRC = './assets/badges/badge_normal.png';
 
@@ -10622,7 +10635,157 @@
         return [...candidates].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
       };
 
-      // 严格在用户 click / touchend 同步回调中触发 speechSynthesis.speak()，完整兼容 iOS Safari
+      // Pure-JS SHA-1 helper (works identically to Python hashlib.sha1 on HTTPS & HTTP LAN)
+      const sha1Hex12 = async (input) => {
+        const enc = new TextEncoder().encode(input);
+        if (window.crypto && window.crypto.subtle) {
+          try {
+            const buf = await window.crypto.subtle.digest('SHA-1', enc);
+            return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
+          } catch {}
+        }
+        // Lightweight pure-JS SHA-1 fallback for non-secure http:// origins
+        const l = enc.length;
+        const words = [];
+        for (let i = 0; i < l; i++) words[i >> 2] |= enc[i] << (24 - (i % 4) * 8);
+        words[l >> 2] |= 0x80 << (24 - (l % 4) * 8);
+        words[(((l + 8) >> 6) << 4) + 15] = l * 8;
+        const rol = (n, c) => (n << c) | (n >>> (32 - c));
+        let h0 = 0x67452301, h1 = 0xefcdab89, h2 = 0x98badcfe, h3 = 0x10325476, h4 = 0xc3d2e1f0;
+        const w = new Array(80);
+        for (let i = 0; i < words.length; i += 16) {
+          for (let j = 0; j < 16; j++) w[j] = words[i + j] | 0;
+          for (let j = 16; j < 80; j++) w[j] = rol(w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16], 1);
+          let a = h0, b = h1, c = h2, d = h3, e = h4;
+          for (let j = 0; j < 80; j++) {
+            const f = j < 20 ? ((b & c) | (~b & d)) : j < 40 ? (b ^ c ^ d) : j < 60 ? ((b & c) | (b & d) | (c & d)) : (b ^ c ^ d);
+            const k = j < 20 ? 0x5a827999 : j < 40 ? 0x6ed9eba1 : j < 60 ? 0x8f1bbcdc : 0xca62c1d6;
+            const t = (rol(a, 5) + f + e + k + w[j]) | 0;
+            e = d; d = c; c = rol(b, 30); b = a; a = t;
+          }
+          h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0; h4 = (h4 + e) | 0;
+        }
+        return [h0, h1, h2, h3, h4].map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('').slice(0, 12);
+      };
+
+      const pcmBase64ToWavUrl = (base64, sampleRate = 24000) => {
+        const bin = atob(base64);
+        const pcmLen = bin.length;
+        const buf = new ArrayBuffer(44 + pcmLen);
+        const view = new DataView(buf);
+        const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + pcmLen, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, pcmLen, true);
+        const bytes = new Uint8Array(buf, 44);
+        for (let i = 0; i < pcmLen; i++) bytes[i] = bin.charCodeAt(i);
+        return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+      };
+
+      const ttsApiCache = new Map();
+      const missingStaticTts = new Set();
+
+      const fetchApiTtsUrl = async (text, langCode) => {
+        const cfg = state.apiConfig || {};
+        const key = String(cfg.apiKey || '').trim();
+        if (!key) return null;
+        const provider = cfg.provider === 'openai' ? 'openai' : 'gemini';
+        const cacheKey = `${provider}|${cfg.model || ''}|${langCode}|${text}`;
+        if (ttsApiCache.has(cacheKey)) return ttsApiCache.get(cacheKey);
+
+        let blobUrl = null;
+        if (provider === 'openai') {
+          const base = String(cfg.baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '');
+          const url = base.endsWith('/audio/speech') ? base : `${base}/audio/speech`;
+          const ttsModel = (cfg.model && /tts/i.test(cfg.model)) ? cfg.model : 'tts-1';
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+            body: JSON.stringify({ model: ttsModel, voice: 'alloy', input: text })
+          });
+          if (!resp.ok) throw new Error(`TTS API ${resp.status}`);
+          blobUrl = URL.createObjectURL(await resp.blob());
+        } else {
+          const base = String(cfg.baseUrl || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, '');
+          const ttsModel = (cfg.model && /tts/i.test(cfg.model)) ? cfg.model : 'gemini-3.8-flash-lite-tts';
+          const url = `${base}/models/${encodeURIComponent(ttsModel)}:generateContent?key=${encodeURIComponent(key)}`;
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text }] }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } }
+              }
+            })
+          });
+          if (!resp.ok) throw new Error(`Gemini TTS ${resp.status}`);
+          const data = await resp.json();
+          const inline = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+          if (!inline?.data) throw new Error('Gemini TTS empty');
+          const rateMatch = String(inline.mimeType || '').match(/rate=(\d+)/);
+          blobUrl = pcmBase64ToWavUrl(inline.data, rateMatch ? Number(rateMatch[1]) : 24000);
+        }
+
+        if (blobUrl) {
+          if (ttsApiCache.size > 60) {
+            const oldestKey = ttsApiCache.keys().next().value;
+            URL.revokeObjectURL(ttsApiCache.get(oldestKey));
+            ttsApiCache.delete(oldestKey);
+          }
+          ttsApiCache.set(cacheKey, blobUrl);
+        }
+        return blobUrl;
+      };
+
+      const speakLocalFallback = (text, langCode) => {
+        if (!window.speechSynthesis) { clearSpeakingVisual(); return; }
+        try { window.speechSynthesis.cancel(); } catch {}
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = langCode;
+        utter.rate = 0.92;
+        utter.pitch = 1.0;
+        const voices = cachedSpeechVoices.length ? cachedSpeechVoices : refreshSpeechVoices();
+        const best = pickBestNeuralVoice(voices, langCode);
+        if (best) utter.voice = best;
+        utter.onend = clearSpeakingVisual;
+        utter.onerror = clearSpeakingVisual;
+        try { window.speechSynthesis.speak(utter); } catch { clearSpeakingVisual(); }
+      };
+
+      const playBlobOrFallback = (text, langCode) => {
+        const hasApiKey = Boolean(state.apiConfig && String(state.apiConfig.apiKey || '').trim());
+        if (!hasApiKey) {
+          speakLocalFallback(text, langCode);
+          return;
+        }
+        fetchApiTtsUrl(text, langCode)
+          .then((url) => {
+            if (!url) throw new Error('no api tts');
+            const audio = new Audio(url);
+            activeTtsAudio = audio;
+            audio.onended = () => { activeTtsAudio = null; clearSpeakingVisual(); };
+            audio.onerror = () => { activeTtsAudio = null; speakLocalFallback(text, langCode); };
+            return audio.play();
+          })
+          .catch(() => speakLocalFallback(text, langCode));
+      };
+
+      // 3-Tier Natural Pronunciation:
+      // 1) Offline-cached GitHub Actions MP3 (./assets/audio/<lang>_<hash>.mp3)
+      // 2) Optional Custom API TTS (OpenAI / Gemini)
+      // 3) Device speechSynthesis fallback
       const speakNatural = (rawText, triggerEl) => {
         const text = (rawText || '').trim();
         if (!text) return;
@@ -10631,15 +10794,8 @@
           activeTtsAudio.pause();
           activeTtsAudio = null;
         }
+        try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {}
         clearSpeakingVisual();
-
-        if (!window.speechSynthesis) {
-          return;
-        }
-
-        try {
-          window.speechSynthesis.cancel();
-        } catch {}
 
         if (triggerEl) {
           triggerEl.classList.add('is-speaking');
@@ -10647,23 +10803,91 @@
         }
 
         const langCode = detectSpeechLang(text);
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = langCode;
-        utter.rate = 0.92;
-        utter.pitch = 1.0;
+        const langKey = langCode.startsWith('ja') ? 'ja' : langCode.startsWith('ko') ? 'ko' : 'en';
+        const memoKey = `${langKey}:${text}`;
 
-        const voices = cachedSpeechVoices.length ? cachedSpeechVoices : refreshSpeechVoices();
-        const best = pickBestNeuralVoice(voices, langCode);
-        if (best) utter.voice = best;
-
-        utter.onend = clearSpeakingVisual;
-        utter.onerror = clearSpeakingVisual;
-        try {
-          window.speechSynthesis.speak(utter);
-        } catch {
-          clearSpeakingVisual();
+        if (missingStaticTts.has(memoKey)) {
+          playBlobOrFallback(text, langCode);
+          return;
         }
+
+        sha1Hex12(memoKey).then((hash) => {
+          const staticUrl = `./assets/audio/${langKey}_${hash}.mp3`;
+          const audio = new Audio(staticUrl);
+          activeTtsAudio = audio;
+          audio.onended = () => { activeTtsAudio = null; clearSpeakingVisual(); };
+          audio.onerror = () => {
+            activeTtsAudio = null;
+            missingStaticTts.add(memoKey);
+            playBlobOrFallback(text, langCode);
+          };
+          audio.play().catch(() => {
+            activeTtsAudio = null;
+            missingStaticTts.add(memoKey);
+            playBlobOrFallback(text, langCode);
+          });
+        }).catch(() => playBlobOrFallback(text, langCode));
       };
+
+      // Collect unique target-language phrases from all archives for GitHub Actions offline TTS export
+      const collectTtsItemsForExport = () => {
+        const seen = new Set();
+        const items = [];
+        const add = (lang, raw) => {
+          const text = String(raw || '').trim();
+          if (!text || text.length > 220) return;
+          const l = lang === 'ja' ? 'ja' : lang === 'ko' ? 'ko' : 'en';
+          const key = `${l}:${text}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          items.push({ lang: l, text });
+        };
+        const arch = (state && state.archives) || {};
+        ['ja', 'ko', 'en'].forEach((lang) => {
+          const bucket = arch[lang];
+          if (!bucket) return;
+          (bucket.lexicon || []).forEach((it) => {
+            if (!it) return;
+            add(lang, it.word);
+            if (it.context && !/[\u4E00-\u9FFF]{4,}/.test(String(it.context)) || lang === 'ja') {
+              add(lang, it.context);
+            }
+          });
+          (bucket.scenarios || []).forEach((it) => {
+            if (!it) return;
+            add(lang, it.word);
+            add(lang, it.meaning);
+            if (it.context) add(lang, it.context);
+          });
+        });
+        return items;
+      };
+
+      const btnExportTtsJson = document.getElementById('btnExportTtsJson');
+      const setTtsCountBadge = document.getElementById('setTtsCountBadge');
+      const refreshTtsCountBadge = () => {
+        if (!setTtsCountBadge) return;
+        const count = collectTtsItemsForExport().length;
+        setTtsCountBadge.textContent = `${count} 条`;
+      };
+      refreshTtsCountBadge();
+      if (btnExportTtsJson) {
+        btnExportTtsJson.addEventListener('click', () => {
+          const items = collectTtsItemsForExport();
+          refreshTtsCountBadge();
+          const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'tts_items.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          playSfx('tick');
+          showOdToast(`已导出 ${items.length} 条 → 上传至 GitHub 自动生成发音`);
+        });
+      }
 
       ['detailSpecimenWord', 'detailScLead', 'detailScYou'].forEach((id) => {
         const el = document.getElementById(id);
