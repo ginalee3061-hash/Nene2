@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Alyamama:wght@400;600;700&family=B612+Mono:ital,wght@0,400;0,700;1,400&family=Mona+Sans:ital,wght@0,300..800;1,300..800&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Gaegu:wght@400;700&family=Kalam:wght@400;700&family=Klee+One:wght@400;600&family=Nanum+Pen+Script&family=Yomogi&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
@@ -636,23 +637,36 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 8px;
+      padding: 0 8px;
+      flex-wrap: nowrap;
     }
     .pill-action-btn {
-      height: 40px;
-      padding: 0 22px;
+      height: 38px;
+      padding: 0 13px;
       border-radius: 999px;
       background: #565050;
       color: var(--pure-white);
       font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.14em;
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+      flex-shrink: 0;
       box-shadow: 0 6px 14px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.16);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
+    .pill-action-btn:active { transform: scale(0.95); }
     .pill-action-btn.is-inspect {
       background: var(--butter);
       color: #252422;
       font-weight: 700;
+    }
+    .pill-action-btn.is-desk {
+      background: linear-gradient(145deg, #475232 0%, #343E23 100%);
+      color: #FBF0BA;
+      border: 1px solid rgba(251, 240, 186, 0.34);
+      font-weight: 700;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.36), inset 0 1px 0 rgba(251,240,186,0.22);
     }
 
     /* Restored Radial Self-Rating Dial (image_28c228.png — 4 options, bounded, solid white text) */
@@ -6543,6 +6557,849 @@
       background: #F5F1E9;
       border: 1px dashed rgba(37, 35, 32, 0.12);
     }
+
+    /* =========================================================================
+       3D DESK STUDIO OVERLAY (v2.3.0 — IMMERSIVE LONG-TEXT COPYWORK)
+       ========================================================================= */
+    #deskStudioOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 920;
+      display: none;
+      background: #DED8CB;
+      color: #26231F;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: manipulation;
+    }
+    #deskStudioOverlay.is-open { display: block; }
+    #deskSceneCanvasWrap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: grab;
+      touch-action: none;
+    }
+    #deskSceneCanvasWrap:active { cursor: grabbing; }
+
+    .desk-hud-top {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .desk-hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+    .desk-pill {
+      appearance: none;
+      border: 1px solid rgba(38, 35, 31, 0.14);
+      background: rgba(250, 247, 240, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #26231F;
+      border-radius: 999px;
+      height: 34px;
+      padding: 0 11px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(26, 22, 16, 0.1);
+      transition: transform 0.15s ease, background 0.18s ease, color 0.18s ease;
+    }
+    .desk-pill:active { transform: scale(0.95); }
+    .desk-pill.is-active {
+      background: #3F4A2C;
+      color: #FBF0BA;
+      border-color: rgba(251, 240, 186, 0.35);
+    }
+    .desk-pill.is-dark {
+      background: rgba(37, 35, 32, 0.86);
+      color: #FBF0BA;
+      border-color: rgba(251, 240, 186, 0.22);
+    }
+    .desk-title-chip {
+      max-width: 145px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 10px;
+      padding: 0 10px;
+      height: 30px;
+      border-radius: 999px;
+      background: rgba(250, 247, 240, 0.78);
+      border: 1px solid rgba(38, 35, 31, 0.12);
+      color: #4D473F;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      pointer-events: auto;
+    }
+
+    .desk-hud-sub {
+      position: absolute;
+      top: calc(max(12px, env(safe-area-inset-top)) + 42px);
+      left: 12px;
+      right: 12px;
+      z-index: 19;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .desk-hud-sub .desk-hud-group { pointer-events: auto; }
+
+    /* Bottom typing dock (visualViewport keyboard-aware) */
+    .desk-bottom-dock {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 520px;
+      margin: 0 auto;
+      transition: bottom 0.18s ease;
+    }
+    .desk-target-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(252, 249, 243, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(38, 35, 31, 0.12);
+      box-shadow: 0 8px 22px rgba(24, 20, 14, 0.12);
+    }
+    .desk-target-word-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .desk-target-badge {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(71, 82, 50, 0.14);
+      color: #3F4A2C;
+      flex-shrink: 0;
+    }
+    .desk-target-word {
+      font-size: 17px;
+      font-weight: 600;
+      color: #252320;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+      user-select: none;
+    }
+    .desk-target-word.is-blur-2 { filter: blur(3.2px); opacity: 0.72; }
+    .desk-target-word.is-blur-3 { filter: blur(6.2px); opacity: 0.56; }
+    .desk-target-word.is-peeked { filter: none !important; opacity: 1 !important; }
+    .desk-progress-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #787064;
+      flex-shrink: 0;
+    }
+
+    .desk-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 16px;
+      background: rgba(34, 33, 30, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(251, 240, 186, 0.22);
+      box-shadow: 0 10px 26px rgba(18, 16, 12, 0.28);
+    }
+    .desk-type-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #FAF7F0;
+      font-size: 16px;
+      padding: 6px 8px;
+      font-family: 'Inter', 'Noto Sans JP', 'Noto Sans KR', sans-serif;
+    }
+    .desk-type-input::placeholder { color: rgba(250, 247, 240, 0.42); font-size: 13px; }
+    .desk-commit-btn {
+      appearance: none;
+      border: none;
+      border-radius: 11px;
+      height: 36px;
+      padding: 0 13px;
+      background: #475232;
+      color: #FBF0BA;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .desk-commit-btn:active { transform: scale(0.96); }
+    .desk-speak-btn {
+      appearance: none;
+      border: 1px solid rgba(251, 240, 186, 0.24);
+      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      background: rgba(251, 240, 186, 0.1);
+      color: #FBF0BA;
+      font-size: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .desk-tools-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .desk-tool-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .desk-tool-btn {
+      appearance: none;
+      border: 1px solid rgba(38, 35, 31, 0.14);
+      background: rgba(250, 247, 240, 0.84);
+      color: #3D3832;
+      border-radius: 999px;
+      height: 30px;
+      padding: 0 10px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .desk-tool-btn.is-active {
+      background: #475232;
+      color: #FBF0BA;
+      border-color: rgba(251, 240, 186, 0.36);
+    }
+    .desk-wear-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: rgba(250, 247, 240, 0.86);
+      border: 1px solid rgba(38, 35, 31, 0.14);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #26231F;
+      cursor: pointer;
+    }
+    .desk-wear-bar {
+      width: 34px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(38, 35, 31, 0.14);
+      overflow: hidden;
+    }
+    .desk-wear-fill {
+      height: 100%;
+      width: 100%;
+      background: #5C7044;
+      border-radius: 99px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .desk-wear-fill.is-low { background: #DC5A32; }
+
+    /* Read Mode Cotton Sheet Overlay */
+    #deskReadSheet {
+      position: absolute;
+      top: calc(max(12px, env(safe-area-inset-top)) + 48px);
+      left: 14px;
+      right: 14px;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 28;
+      display: none;
+      flex-direction: column;
+      max-width: 560px;
+      margin: 0 auto;
+      border-radius: 18px;
+      background: rgba(252, 249, 242, 0.96);
+      border: 1px solid rgba(38, 35, 31, 0.14);
+      box-shadow: 0 18px 46px rgba(24, 20, 14, 0.24);
+      overflow: hidden;
+    }
+    #deskReadSheet.is-open { display: flex; }
+    .desk-read-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(38, 35, 31, 0.09);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #6B6359;
+      letter-spacing: 0.08em;
+    }
+    .desk-read-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 18px 28px;
+      line-height: 2.05;
+      font-size: 17px;
+      color: #252320;
+    }
+    .desk-read-token {
+      display: inline-block;
+      padding: 1px 4px;
+      margin: 1px 1px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .desk-read-token:hover { background: rgba(71, 82, 50, 0.12); }
+    .desk-read-token.is-highlighted {
+      background: rgba(244, 196, 70, 0.42);
+      box-shadow: inset 0 -2px 0 rgba(212, 152, 22, 0.5);
+    }
+    .desk-read-token.is-typed { color: #252320; }
+    .desk-read-token.is-untyped { color: #8A8277; }
+
+    /* Word Action Popover inside Read Mode */
+    #deskWordPopover {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 35;
+      display: none;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #23221F;
+      color: #FAF7F0;
+      border: 1px solid rgba(251, 240, 186, 0.25);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+    }
+    #deskWordPopover.is-open { display: block; }
+    .desk-wp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .desk-wp-word { font-size: 19px; font-weight: 700; color: #FBF0BA; }
+    .desk-wp-ctx {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: rgba(250, 247, 240, 0.78);
+      margin-bottom: 10px;
+      background: rgba(255,255,255,0.05);
+      padding: 7px 10px;
+      border-radius: 9px;
+    }
+    .desk-wp-meaning {
+      width: 100%;
+      border: 1px solid rgba(251, 240, 186, 0.22);
+      background: rgba(255, 255, 255, 0.07);
+      color: #FAF7F0;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .desk-wp-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .desk-wp-btn {
+      flex: 1;
+      height: 35px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 240, 186, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FAF7F0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+    .desk-wp-btn.is-primary {
+      background: #475232;
+      color: #FBF0BA;
+      border-color: rgba(251, 240, 186, 0.4);
+    }
+
+    /* Desk Shelf Drawer (Long-text Library & Resume) */
+    #deskShelfModal {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(22, 20, 17, 0.56);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      padding: 14px;
+    }
+    #deskShelfModal.is-open { display: flex; }
+    .desk-shelf-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 84vh;
+      display: flex;
+      flex-direction: column;
+      background: #FCF9F3;
+      color: #252320;
+      border-radius: 20px;
+      border: 1px solid rgba(38, 35, 31, 0.14);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.34);
+      overflow: hidden;
+    }
+    .desk-shelf-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(38, 35, 31, 0.09);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .desk-shelf-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    .desk-shelf-body {
+      padding: 14px 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .desk-import-box {
+      background: #F4EFE4;
+      border: 1px solid rgba(38, 35, 31, 0.11);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .desk-import-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .desk-import-input {
+      flex: 1;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid rgba(38, 35, 31, 0.14);
+      background: #FCF9F3;
+      padding: 0 10px;
+      font-size: 13px;
+      color: #252320;
+      outline: none;
+    }
+    .desk-import-lang {
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid rgba(38, 35, 31, 0.14);
+      background: #FCF9F3;
+      padding: 0 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #252320;
+    }
+    .desk-import-textarea {
+      width: 100%;
+      min-height: 92px;
+      max-height: 180px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid rgba(38, 35, 31, 0.14);
+      background: #FCF9F3;
+      padding: 10px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #252320;
+      outline: none;
+      font-family: 'Inter', 'Noto Sans JP', 'Noto Sans KR', sans-serif;
+    }
+    .desk-import-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .desk-upload-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px dashed rgba(38, 35, 31, 0.3);
+      background: rgba(255, 255, 255, 0.6);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: #4D473F;
+      cursor: pointer;
+    }
+    .desk-shelf-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .desk-shelf-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: #F6F2E9;
+      border: 1px solid rgba(38, 35, 31, 0.1);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .desk-shelf-item.is-current {
+      background: #EFF3E8;
+      border-color: rgba(71, 82, 50, 0.45);
+    }
+    .desk-shelf-item-info { min-width: 0; flex: 1; }
+    .desk-shelf-item-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #252320;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .desk-shelf-item-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #787064;
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .desk-shelf-del {
+      appearance: none;
+      border: none;
+      background: rgba(220, 90, 50, 0.12);
+      color: #B44320;
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .desk-toast {
+      position: absolute;
+      top: calc(max(12px, env(safe-area-inset-top)) + 86px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 60;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(34, 33, 30, 0.92);
+      color: #FBF0BA;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    .desk-toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+
+    /* =========================================================================
+       v2.3.1 — SERENE EDITORIAL NO-PHOTO CARDS & STAGGERED DETAIL ANIMATIONS
+       ========================================================================= */
+    /* Filmstrip Text-Only Card: airy editorial specimen, zero clutter */
+    .micro-card.is-text-only {
+      background: #FAF6EC;
+      border: 1px solid rgba(37, 35, 32, 0.11);
+    }
+    .micro-card.is-scenario-card.is-text-only {
+      background: #F1F4EC;
+      border-color: rgba(63, 74, 44, 0.15);
+    }
+    .micro-card-well.is-text-well {
+      background: transparent;
+      border-top: 1px solid rgba(37, 35, 32, 0.09);
+      border-bottom: 1px solid rgba(37, 35, 32, 0.09);
+      border-radius: 0;
+      padding: 10px 4px;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      height: 118px;
+    }
+    .micro-card-kicker {
+      font-family: var(--font-mono);
+      font-size: 7.5px;
+      letter-spacing: 0.18em;
+      color: rgba(112, 96, 68, 0.62);
+      text-transform: uppercase;
+    }
+    .micro-card.is-scenario-card .micro-card-kicker {
+      color: rgba(63, 84, 54, 0.68);
+    }
+    .micro-card.is-text-only .micro-card-word {
+      background: transparent !important;
+      padding: 0 2px !important;
+      font-size: 16.5px;
+      line-height: 1.28;
+      font-weight: 700;
+      color: #24211D;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .micro-card.is-scenario-card.is-text-only .micro-card-word {
+      font-size: 13.5px;
+      line-height: 1.38;
+      font-weight: 600;
+    }
+    .micro-card-sub {
+      font-size: 10px;
+      line-height: 1.35;
+      color: #7D7466;
+      max-width: 100%;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .micro-card.is-text-only .micro-card-ctx-lead {
+      background: transparent;
+      border-top: 1px dashed rgba(63, 84, 54, 0.18);
+      padding-top: 5px;
+      margin-top: 2px;
+      font-size: 9.5px;
+      color: #5E6B56;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Detail View Text-Only Specimen Plate: museum index card aesthetic */
+    .detail-specimen-box:not(.has-photo) {
+      width: 248px;
+      height: 224px;
+      background: linear-gradient(160deg, #FCF9F2 0%, #F3ECE0 100%);
+      border: 1px solid rgba(37, 35, 32, 0.14);
+      border-radius: 12px;
+      box-shadow: 0 14px 32px rgba(32, 26, 18, 0.09), inset 0 0 0 5px #FAF6EC, inset 0 0 0 6px rgba(37, 35, 32, 0.08);
+      padding: 26px 20px 20px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .detail-specimen-box:not(.has-photo).is-scenario-specimen {
+      background: linear-gradient(160deg, #F6F8F2 0%, #E7ECE1 100%);
+      box-shadow: 0 14px 32px rgba(26, 36, 22, 0.09), inset 0 0 0 5px #F5F7F1, inset 0 0 0 6px rgba(63, 84, 54, 0.1);
+    }
+    .detail-specimen-box:not(.has-photo)::before {
+      content: attr(data-specimen-meta);
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: 0.2em;
+      color: rgba(114, 100, 78, 0.72);
+      border-bottom: 1px solid rgba(37, 35, 32, 0.12);
+      padding-bottom: 5px;
+    }
+    .detail-specimen-box:not(.has-photo) .detail-specimen-word {
+      background: transparent;
+      padding: 0;
+      font-size: 27px;
+      line-height: 1.24;
+      color: #22201C;
+      letter-spacing: -0.01em;
+    }
+    .detail-specimen-box:not(.has-photo).is-scenario-specimen .detail-specimen-word {
+      font-size: 19px;
+      line-height: 1.44;
+      font-weight: 600;
+    }
+
+    /* Staggered Learning Content Reveal Animations on Detail View */
+    @keyframes detailSpecimenGlide {
+      0% { opacity: 0; transform: translateY(14px) scale(0.97); filter: blur(4px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes detailRowRise {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes detailBubSlideLeft {
+      0% { opacity: 0; transform: translateX(-16px) translateY(6px); }
+      100% { opacity: 1; transform: translateX(0) translateY(0); }
+    }
+    @keyframes detailBubSlideRight {
+      0% { opacity: 0; transform: translateX(16px) translateY(6px); }
+      100% { opacity: 1; transform: translateX(0) translateY(0); }
+    }
+    #viewDetail.is-anim-reveal .detail-specimen-word {
+      animation: detailSpecimenGlide 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #viewDetail.is-anim-reveal #detailLexiconRows > * {
+      animation: detailRowRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #viewDetail.is-anim-reveal #detailLexiconRows > :nth-child(1),
+    #viewDetail.is-anim-reveal #detailLexiconRows > :nth-child(2) { animation-delay: 0.08s; }
+    #viewDetail.is-anim-reveal #detailLexiconRows > :nth-child(3),
+    #viewDetail.is-anim-reveal #detailLexiconRows > :nth-child(4) { animation-delay: 0.16s; }
+    #viewDetail.is-anim-reveal #detailLexiconRows > :nth-child(5),
+    #viewDetail.is-anim-reveal #detailLexiconRows > :nth-child(6) { animation-delay: 0.24s; }
+    #viewDetail.is-anim-reveal #detailScenarioBubbles .sc-bub-group:first-child {
+      animation: detailBubSlideLeft 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+    }
+    #viewDetail.is-anim-reveal #detailScenarioBubbles .sc-bub-group.is-you {
+      animation: detailBubSlideRight 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+    }
+    #viewDetail.is-anim-reveal .detail-caption-strip {
+      animation: detailRowRise 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+    }
+
+    /* Desk Studio v2.3.1 Clean Single-Bar HUD & Overflow Studio Menu */
+    .desk-seg-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(250, 247, 240, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(38, 35, 31, 0.14);
+      box-shadow: 0 4px 12px rgba(26, 22, 16, 0.1);
+    }
+    .desk-seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #5C554B;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .desk-seg-btn.is-active {
+      background: #3F4A2C;
+      color: #FBF0BA;
+    }
+    .desk-menu-popover {
+      position: absolute;
+      top: calc(max(12px, env(safe-area-inset-top)) + 44px);
+      right: 12px;
+      z-index: 32;
+      width: 214px;
+      padding: 8px;
+      border-radius: 16px;
+      background: rgba(252, 249, 243, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(38, 35, 31, 0.14);
+      box-shadow: 0 16px 38px rgba(22, 18, 12, 0.22);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .desk-menu-popover.is-open { display: flex; }
+    .desk-menu-row {
+      appearance: none;
+      border: none;
+      background: transparent;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #26231F;
+      cursor: pointer;
+      text-align: left;
+    }
+    .desk-menu-row:hover, .desk-menu-row:active {
+      background: rgba(71, 82, 50, 0.1);
+    }
+    .desk-menu-val {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #475232;
+      letter-spacing: 0.06em;
+    }
+    .desk-menu-sep {
+      height: 1px;
+      background: rgba(38, 35, 31, 0.09);
+      margin: 2px 6px;
+    }
+
   </style>
 </head>
 <body>
@@ -6949,6 +7806,7 @@
       <div class="track-mid-actions">
         <button type="button" class="pill-action-btn is-inspect" id="btnTrackInspect">INSPECT</button>
         <button type="button" class="pill-action-btn" id="btnTrackType" style="background:#475232;color:#FBF0BA;">TYPE ⌨</button>
+        <button type="button" class="pill-action-btn is-desk" id="btnTrackDesk">DESK ✒</button>
         <button type="button" class="pill-action-btn" id="btnTrackTest">TEST</button>
       </div>
 
@@ -7614,7 +8472,7 @@
               <div class="set-title">App Version</div>
               <div class="mono">CURRENT BUILD · LOCAL DATA SAFE</div>
             </div>
-            <span class="mono" id="settingVersionBadge" style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#2E2B27;background:rgba(46,43,39,0.08);padding:5px 10px;border-radius:8px;">v2.2.2</span>
+            <span class="mono" id="settingVersionBadge" style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#2E2B27;background:rgba(46,43,39,0.08);padding:5px 10px;border-radius:8px;">v2.3.1</span>
           </div>
 
         </div>
@@ -7634,12 +8492,149 @@
       <div class="attempt-log-sheet" id="attemptLogSheet"></div>
     </div>
 
+
+    <!-- =======================================================================
+         3D DESK STUDIO OVERLAY (v2.3.0 — LONG-TEXT IMMERSIVE COPYWORK)
+         ======================================================================= -->
+    <div id="deskStudioOverlay" aria-hidden="true">
+      <div id="deskSceneCanvasWrap"></div>
+
+      <div class="desk-hud-top">
+        <div class="desk-hud-group">
+          <button type="button" class="desk-pill is-dark" id="btnDeskExit" style="padding:0 12px;">←</button>
+          <div class="desk-seg-switch" role="tablist">
+            <button type="button" class="desk-seg-btn is-active" id="btnDeskModeCopy">COPY</button>
+            <button type="button" class="desk-seg-btn" id="btnDeskModeRead">READ</button>
+          </div>
+        </div>
+        <div class="desk-hud-group">
+          <button type="button" class="desk-pill" id="btnDeskShelf">📚 SHELF</button>
+          <button type="button" class="desk-pill" id="btnDeskMoreMenu" aria-label="Studio settings" style="padding:0 11px;">⋯</button>
+        </div>
+      </div>
+
+      <div class="desk-menu-popover" id="deskMenuPopover">
+        <div style="padding:4px 10px 6px;font-family:var(--font-mono);font-size:9.5px;color:#787064;letter-spacing:0.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="deskTitleChip">DESK · EN</div>
+        <div class="desk-menu-sep"></div>
+        <button type="button" class="desk-menu-row" id="btnDeskLight">
+          <span>桌面光影</span>
+          <span class="desk-menu-val" id="deskLightVal">☀ AUTO</span>
+        </button>
+        <button type="button" class="desk-menu-row" id="btnDeskCam">
+          <span>镜头视角</span>
+          <span class="desk-menu-val" id="deskCamVal">DESK</span>
+        </button>
+        <button type="button" class="desk-menu-row" id="btnDeskAmbience">
+          <span>光影环境音</span>
+          <span class="desk-menu-val" id="deskAmbienceVal">OFF</span>
+        </button>
+        <div class="desk-menu-sep"></div>
+        <button type="button" class="desk-menu-row" id="btnDeskExport">
+          <span>导出手写棉纸页</span>
+          <span class="desk-menu-val">PNG ↓</span>
+        </button>
+      </div>
+
+      <div class="desk-toast" id="deskToast"></div>
+
+      <!-- Copy Mode Bottom Typing Dock -->
+      <div class="desk-bottom-dock" id="deskBottomDock">
+        <div class="desk-target-strip">
+          <div class="desk-target-word-wrap">
+            <span class="desk-target-badge" id="deskLangBadge">EN</span>
+            <span class="desk-target-word" id="deskTargetWord" title="点击模糊词可偷看 2 秒">ready</span>
+          </div>
+          <span class="desk-progress-meta" id="deskProgressMeta">P.1 · 0/0</span>
+        </div>
+
+        <div class="desk-input-row">
+          <button type="button" class="desk-speak-btn" id="btnDeskSpeak" aria-label="Listen">🔊</button>
+          <input
+            type="text"
+            class="desk-type-input"
+            id="deskTypeInput"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="照着上方词语输入，空格或回车落笔..."
+          />
+          <button type="button" class="desk-commit-btn" id="btnDeskCommit">落笔 ↵</button>
+        </div>
+
+        <div class="desk-tools-row">
+          <div class="desk-tool-pills">
+            <button type="button" class="desk-tool-btn is-active" data-desk-tool="hb">HB 铅笔</button>
+            <button type="button" class="desk-tool-btn" data-desk-tool="2b">2B 炭笔</button>
+            <button type="button" class="desk-tool-btn" data-desk-tool="fp">FP 钢笔</button>
+          </div>
+          <button type="button" class="desk-wear-pill" id="btnDeskRefill">
+            <span id="deskRefillLabel">削笔</span>
+            <span class="desk-wear-bar"><span class="desk-wear-fill" id="deskWearFill"></span></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Read Mode Overlay -->
+      <div id="deskReadSheet">
+        <div class="desk-read-head">
+          <span>READ MODE · 点词朗读 / 高亮 / 收入主词库</span>
+          <span id="deskReadPageInfo">PAGE 1</span>
+        </div>
+        <div class="desk-read-body" id="deskReadBody"></div>
+      </div>
+
+      <!-- Word Popover for Read Mode -->
+      <div id="deskWordPopover">
+        <div class="desk-wp-top">
+          <span class="desk-wp-word" id="deskWpWord">word</span>
+          <button type="button" class="desk-pill is-dark" id="btnDeskWpClose" style="height:26px;padding:0 9px;">✕</button>
+        </div>
+        <div class="desk-wp-ctx" id="deskWpCtx">Context sentence...</div>
+        <input type="text" class="desk-wp-meaning" id="deskWpMeaning" placeholder="可选：补充中文释义或笔记（留空也能直接收入词库）" />
+        <div class="desk-wp-actions">
+          <button type="button" class="desk-wp-btn" id="btnDeskWpSpeak">🔊 朗读</button>
+          <button type="button" class="desk-wp-btn" id="btnDeskWpHighlight">🖍 高亮</button>
+          <button type="button" class="desk-wp-btn is-primary" id="btnDeskWpAdd">＋ 收入主词库</button>
+        </div>
+      </div>
+
+      <!-- Desk Shelf Modal (Upload / Paste Long Text + Resume) -->
+      <div id="deskShelfModal">
+        <div class="desk-shelf-card">
+          <div class="desk-shelf-head">
+            <span class="desk-shelf-title">📚 DESK SHELF · 长文书架与断点续抄</span>
+            <button type="button" class="desk-pill" id="btnDeskShelfClose" style="height:28px;padding:0 10px;">✕</button>
+          </div>
+          <div class="desk-shelf-body">
+            <div class="desk-import-box">
+              <div class="desk-import-row">
+                <input type="text" class="desk-import-input" id="deskImportTitle" placeholder="篇目标题（选填，默认取首句）" />
+                <select class="desk-import-lang" id="deskImportLang">
+                  <option value="en">EN</option>
+                  <option value="ja">JA</option>
+                  <option value="ko">KO</option>
+                </select>
+              </div>
+              <textarea class="desk-import-textarea" id="deskImportText" placeholder="在此粘贴英文、日文或韩文长文本，或点击下方上传 .txt / .md 文件..."></textarea>
+              <div class="desk-import-actions">
+                <label class="desk-upload-lbl" for="deskFileUpload">📄 上传 .txt / .md</label>
+                <input type="file" id="deskFileUpload" accept=".txt,.md,text/plain,text/markdown" style="display:none;" />
+                <button type="button" class="desk-pill is-active" id="btnDeskImportSave">存入书架并开抄 →</button>
+              </div>
+            </div>
+            <div class="desk-shelf-list" id="deskShelfList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   <script>
     (() => {
       const STORAGE_KEY = 'nene_3d_deck_v3';
       const DATA_VERSION_KEY = 'app_data_version';
-      const APP_VERSION = 'v2.2.2';
-      const CURRENT_DATA_VERSION = '2.2.2';
+      const APP_VERSION = 'v2.3.1';
+      const CURRENT_DATA_VERSION = '2.3.1';
       const NENE_BADGE_ALBEDO_SRC = './assets/badges/badge.png';
       const NENE_BADGE_NORMAL_SRC = './assets/badges/badge_normal.png';
 
@@ -7683,7 +8678,10 @@
           medals: [],
           weeklyHistory: [],
           dailyLogs: {},
-          readReportWeeks: []
+          readReportWeeks: [],
+          deskShelf: [],
+          deskActiveId: null,
+          deskPrefs: { tool: 'hb', lighting: 'auto', camera: 'desk', ambience: false }
         };
         if (!rawState || typeof rawState !== 'object') return base;
         const s = Object.assign({}, base, rawState);
@@ -7727,6 +8725,10 @@
         if (!Array.isArray(s.weeklyHistory)) s.weeklyHistory = [];
         if (!s.dailyLogs || typeof s.dailyLogs !== 'object' || Array.isArray(s.dailyLogs)) s.dailyLogs = {};
         if (!Array.isArray(s.readReportWeeks)) s.readReportWeeks = [];
+        if (!Array.isArray(s.deskShelf)) s.deskShelf = [];
+        if (!s.deskPrefs || typeof s.deskPrefs !== 'object') {
+          s.deskPrefs = { tool: 'hb', lighting: 'auto', camera: 'desk', ambience: false };
+        }
         // Auto-migrate legacy JP/KR scenario seed items so A=their line and B=target reply
         try {
           const jSc = s.archives?.ja?.scenario?.find(x => x.id === 'ja-sc-1');
@@ -7794,6 +8796,8 @@
           log.reviews = (log.reviews || 0) + 1;
           if (kind === 'vocab') log.vocabPassed = (log.vocabPassed || 0) + 1;
           if (kind === 'scenario') log.scenarioPassed = (log.scenarioPassed || 0) + 1;
+          if (kind === 'desk') log.deskWords = (log.deskWords || 0) + 1;
+          if (kind === 'desk_page') log.deskPages = (log.deskPages || 0) + 1;
           const cleanLbl = String(label || '').trim().slice(0, 32);
           if (cleanLbl) {
             if (!Array.isArray(log.cards)) log.cards = [];
@@ -8804,24 +9808,32 @@
             rawInput.focus();
             return;
           }
-          const langLabel = state.lang === 'ja' ? '日语' : state.lang === 'ko' ? '韩语' : '英语';
+          const langLabel = state.lang === 'ja' ? '日语（日本語 / 日本母语者自然日常口语）' : state.lang === 'ko' ? '韩语（한국어 / 韩国母语者自然日常口语）' : '英语（English / 英语母语者自然日常口语）';
           const prompt = [
-            `请根据以下内容（目标语言：${langLabel}），同时整理出一张「情景对话卡」和一张「核心词汇卡」，严格仅输出如下单一 JSON 结构（不要任何多余解释或前后缀）：`,
+            `你是一位精通母语地道表达的语言教练。用户当前正在学习的目标语言是：【${langLabel}】。`,
             ``,
-            `用户输入：${expr}`,
+            `请仔细分析下面用户写下的内容（可能是单个词、零散想法、一大段中文吐槽/日记、或中英日韩混杂的草稿）：`,
+            `1. 理解用户真正想表达的核心意思与语境，将其转化为【目标语言母语者在真实生活中最自然、地道的说法】（严禁生硬机翻）。`,
+            `2. 深度筛选最有学习价值的焦点：`,
+            `   - 若适合做成「词汇/短语卡（vocab）」，请从转化后的地道表达中精准提炼出 **1 个最核心、高频、值得掌握的词汇、固定搭配或地道短语**（严禁把一整段话或整句塞进 term）。`,
+            `   - 若适合做成「情景对话卡（scenario）」，请提炼或设计 **1 句最实用、最具复用价值的真实对话回复（reply）**，并配上一句自然合理的对方引子（lead）。`,
+            `3. 无论用户原稿多长，请同时整理出最优的 scenario 和 vocab 两个对象，严格仅输出如下单一 JSON 结构（不要输出任何 Markdown 之外的解释或前后缀）：`,
+            ``,
+            `用户输入内容：`,
+            `${expr}`,
             ``,
             `{`,
             `  "scenario": {`,
-            `    "title": "简短场景名",`,
-            `    "lead": "对方说的自然引子/提问（目标语言）",`,
+            `    "title": "简短场景名（4-8字）",`,
+            `    "lead": "对方说的自然引子/提问（地道目标语言）",`,
             `    "lead_zh": "对方发言的中文意思",`,
-            `    "reply": "用户要学习并盲打的回复（目标语言）",`,
-            `    "reply_zh": "用户回复的中文意思"`,
+            `    "reply": "筛选/转化后最值得盲打记忆的一句地道回复（目标语言）",`,
+            `    "reply_zh": "这句地道回复的中文意思"`,
             `  },`,
             `  "vocab": {`,
-            `    "term": "从内容中提炼出最值得学的核心词或短语（严禁把整句塞进这里）",`,
-            `    "meaning": "简洁准确的中文释义（必填，不能为空）",`,
-            `    "example": "包含该词/短语的自然例句（目标语言，必填）",`,
+            `    "term": "最值得学习的1个核心词或地道短语（目标语言，非整句）",`,
+            `    "meaning": "简洁准确的中文释义与用法提示（必填）",`,
+            `    "example": "包含该词/短语的地道自然例句（目标语言，必填）",`,
             `    "example_zh": "例句中文翻译"`,
             `  }`,
             `}`
@@ -9331,7 +10343,7 @@
         list.forEach((item, idx) => {
           const card = document.createElement('div');
           card.dataset.itemId = item.id;
-          card.className = `micro-card ${state.activeTrack === 'scenario' ? 'is-scenario-card' : ''} ${idx === activeIdx ? 'is-centered' : ''}`;
+          card.className = `micro-card ${state.activeTrack === 'scenario' ? 'is-scenario-card' : ''} ${!item.photo ? 'is-text-only' : ''} ${idx === activeIdx ? 'is-centered' : ''}`;
           const holdUnlock = opts.holdUnlockId && opts.holdUnlockId === item.id;
           const showUnlocked = Boolean(item.badgeUnlocked) && !holdUnlock;
           const slotHtml = showUnlocked
@@ -9346,9 +10358,10 @@
               <div class="micro-card-date">${escCard(item.date)}</div>
               ${slotHtml}
             </div>
-            <div class="micro-card-well">
-              ${item.photo ? `<img src="${item.photo}" alt="" />` : ''}
+            <div class="micro-card-well ${!item.photo ? 'is-text-well' : ''}">
+              ${item.photo ? `<img src="${item.photo}" alt="" />` : `<span class="micro-card-kicker">${isScCard ? 'DIALOGUE' : 'LEXICON'}</span>`}
               <div class="micro-card-word">${escCard(frontDisplayWord)}</div>
+              ${!item.photo && !isScCard && item.meaning ? `<div class="micro-card-sub">${escCard(item.meaning)}</div>` : ''}
               ${isScCard && item.word ? `<div class="micro-card-ctx-lead">A · ${escCard(item.word)}</div>` : ''}
             </div>
             <div class="micro-card-foot">
@@ -9620,6 +10633,10 @@
         document.getElementById('detailSpecimenWord').textContent = isSc ? (item.meaning || item.context || item.word) : item.word;
         const imgEl = document.getElementById('detailSpecimenImg');
         const boxEl = imgEl.closest('.detail-specimen-box');
+        if (boxEl) {
+          boxEl.dataset.specimenMeta = `${isSc ? 'DIALOGUE' : 'VOCAB'} · ${state.lang.toUpperCase()}`;
+          boxEl.classList.toggle('is-scenario-specimen', isSc);
+        }
         if (item.photo) {
           imgEl.src = item.photo;
           imgEl.style.display = 'block';
@@ -9641,9 +10658,25 @@
         document.getElementById('detailNotesInput').value = item.notes || '';
         renderDetailChallengeCircles(item);
         const detailViewEl = document.getElementById('viewDetail');
-        if (detailViewEl) detailViewEl.scrollTop = 0;
+        if (detailViewEl) {
+          detailViewEl.scrollTop = 0;
+          // Retrigger staggered editorial reveal animations on learning content
+          detailViewEl.classList.remove('is-anim-reveal');
+          void detailViewEl.offsetWidth;
+          detailViewEl.classList.add('is-anim-reveal');
+        }
         switchView('viewDetail');
       };
+
+      // Clicking upper blank area of Detail Card also closes it smoothly
+      const detailUpperEl = document.querySelector('#viewDetail .detail-upper');
+      if (detailUpperEl) {
+        detailUpperEl.addEventListener('click', (e) => {
+          if (e.target.closest('button, .tts-speakable, .detail-specimen-box')) return;
+          playSfx('clack');
+          switchView('viewTrack');
+        });
+      }
 
       ['detailWordInput', 'detailMeaningInput', 'detailContextInput', 'detailNotesInput'].forEach((id) => {
         document.getElementById(id).addEventListener('input', () => {
@@ -13757,6 +14790,20 @@
             float spec = pow(max(dot(N, H), 0.0), 28.0);
             col += vec3(1.0, 0.98, 0.93) * spec * 0.26;
 
+            // Backside of sticker (visible when peeled / curled up): matte ivory adhesive backing
+            if (!gl_FrontFacing) {
+              vec3 backPaper = vec3(0.935, 0.912, 0.858);
+              float microGrid = sin(vUv.x * 95.0) * sin(vUv.y * 95.0) * 0.018;
+              vec3 ghostArt = mix(backPaper, base.rgb, 0.13);
+              float backShade = 0.84 + 0.16 * clamp(abs(dot(N, V)), 0.0, 1.0);
+              vec3 backCol = (ghostArt + vec3(microGrid)) * backShade;
+              // Soft adhesive edge rim
+              float rim = smoothstep(0.41, 0.495, dist);
+              backCol = mix(backCol, vec3(0.84, 0.80, 0.72), rim * 0.45);
+              gl_FragColor = vec4(backCol, base.a);
+              return;
+            }
+
             // Diagonal golden seal sweep beam
             if (uSealSweep > 0.001 && uSealSweep < 0.999) {
               float diag = (vUv.x + vUv.y) * 0.5;
@@ -14083,10 +15130,10 @@
 
           const topGeo = new THREE.BoxGeometry(CARD_W, CARD_H, CARD_T);
           topGeo.translate(0, CARD_H / 2, -CARD_T * 0.5);
-          // Flip cover UV on back face so it reads right-side up when folded closed!
+          // Pure 180° UV rotation fixes both Y-flip and X-mirror when topPivot folds 180° around X
           coverTex.center.set(0.5, 0.5);
           coverTex.rotation = Math.PI;
-          coverTex.repeat.set(-1, 1);
+          coverTex.repeat.set(1, 1);
           const topMats = [
             edgeMat, edgeMat, edgeMat, edgeMat,
             new THREE.MeshStandardMaterial({ map: topInnerTex, roughness: 0.88 }),
@@ -14248,7 +15295,8 @@
               wkScene.add(dragStickerMesh);
               const pt = new THREE.Vector3();
               wkRaycaster.ray.intersectPlane(wkDragPlane, pt);
-              dragStickerMesh.position.set(pt.x, pt.y, 0.14);
+              dragStickerMesh.position.set(pt.x, pt.y, 0.22);
+              dragStickerMesh.rotation.set(-0.26, 0.34, 0.05);
               lastDragPos = { x: pt.x, y: pt.y };
               dragVel = { x: 0, y: 0 };
               wkSfx.peel();
@@ -14285,7 +15333,14 @@
                   startY: e.clientY
                 };
                 wkCanvas.setPointerCapture?.(e.pointerId);
+                return;
               }
+            }
+
+            // 4. Tap upper flap (topPageMesh) when open -> smoothly fold card closed
+            const topHits = wkRaycaster.intersectObject(topPageMesh);
+            if (topHits.length) {
+              toggleCardFold(false);
             }
           });
 
@@ -14333,15 +15388,31 @@
               lastDragPos = { x: pt.x, y: pt.y };
               dragStickerMesh.position.set(pt.x, pt.y, 0.32);
 
-              // Dynamic air-drag diagonal bend
+              // True 3D peel & drag curl that folds the trailing corner so the matte backside is visible
               const pos = dragStickerMesh.geometry.attributes.position;
+              const basePos = dragStickerMesh.userData.basePos;
               const h = dragStickerMesh.userData.heights;
+              const peelP = Math.min(1, (dragStickerMesh.userData.peelProgress || 0) + 0.14);
+              dragStickerMesh.userData.peelProgress = peelP;
+              const speed = Math.min(1.2, Math.hypot(dragVel.x, dragVel.y) * 4.5);
+              const curlRadius = 0.34 - speed * 0.08;
               for (let i = 0; i < pos.count; i++) {
-                const vx = pos.getX(i) / STICKER_R, vy = pos.getY(i) / STICKER_R;
-                const bend = (vx * dragVel.x + vy * dragVel.y) * 0.65;
-                const corner = Math.max(0, (vx - vy) * 0.5) * 0.085;
-                h[i] = corner - bend;
+                const bx = basePos[i * 3];
+                const by = basePos[i * 3 + 1];
+                const vx = bx / STICKER_R;
+                const vy = by / STICKER_R;
+                // Diagonal peel axis from bottom-right corner
+                const diag = (vx - vy) * 0.707;
+                const curlEdge = Math.max(0, diag - 0.12);
+                const theta = curlEdge * (1.55 + speed * 0.95) * (0.65 + 0.35 * peelP);
+                const pull = curlRadius * (theta - Math.sin(theta));
+                const liftZ = curlRadius * (1 - Math.cos(theta)) + Math.max(0, -(vx * dragVel.x + vy * dragVel.y) * 0.55);
+                pos.setX(i, bx - pull * 0.707);
+                pos.setY(i, by + pull * 0.707);
+                h[i] = liftZ;
               }
+              dragStickerMesh.rotation.x = THREE.MathUtils.clamp(-0.22 - dragVel.y * 1.4, -0.68, 0.45);
+              dragStickerMesh.rotation.y = THREE.MathUtils.clamp(0.28 + dragVel.x * 1.5, -0.58, 0.72);
               applyHeightsToMesh(dragStickerMesh);
               return;
             }
@@ -15572,6 +16643,1461 @@
             });
           }).catch(() => {});
         });
+      })();
+
+
+      /* =======================================================================
+         3D DESK STUDIO MODULE (v2.3.0)
+         - Lazy-init Three.js 3D Desk / Cotton Paper / HB·2B·FP Tools / Inkwell / Brass Paperweight
+         - Intl.Segmenter CJK tokenization + Korean mobile IME NFC safe commit
+         - Desk Shelf (multi-passage library + auto-resume)
+         - Read Mode -> Add Card directly into state.archives[lang].lexicon (with sentence context)
+         - Export handwritten cotton paper page as high-res PNG
+         - Lighting-synced procedural Web Audio Desk Ambience (Morning / Afternoon / Night)
+         ======================================================================= */
+      (() => {
+        const overlay = document.getElementById('deskStudioOverlay');
+        const btnTrackDesk = document.getElementById('btnTrackDesk');
+        if (!overlay || !btnTrackDesk) return;
+
+        const canvasWrap = document.getElementById('deskSceneCanvasWrap');
+        const btnExit = document.getElementById('btnDeskExit');
+        const titleChip = document.getElementById('deskTitleChip');
+        const btnShelf = document.getElementById('btnDeskShelf');
+        const btnExport = document.getElementById('btnDeskExport');
+        const btnModeCopy = document.getElementById('btnDeskModeCopy');
+        const btnModeRead = document.getElementById('btnDeskModeRead');
+        const btnMoreMenu = document.getElementById('btnDeskMoreMenu');
+        const menuPopover = document.getElementById('deskMenuPopover');
+        const btnAmbience = document.getElementById('btnDeskAmbience');
+        const ambienceValEl = document.getElementById('deskAmbienceVal');
+        const btnLight = document.getElementById('btnDeskLight');
+        const lightValEl = document.getElementById('deskLightVal');
+        const btnCam = document.getElementById('btnDeskCam');
+        const camValEl = document.getElementById('deskCamVal');
+        const deskToastEl = document.getElementById('deskToast');
+
+        const bottomDock = document.getElementById('deskBottomDock');
+        const langBadge = document.getElementById('deskLangBadge');
+        const targetWordEl = document.getElementById('deskTargetWord');
+        const progressMetaEl = document.getElementById('deskProgressMeta');
+        const typeInput = document.getElementById('deskTypeInput');
+        const btnCommit = document.getElementById('btnDeskCommit');
+        const btnSpeak = document.getElementById('btnDeskSpeak');
+        const btnRefill = document.getElementById('btnDeskRefill');
+        const refillLabel = document.getElementById('deskRefillLabel');
+        const wearFill = document.getElementById('deskWearFill');
+        const toolBtns = Array.from(overlay.querySelectorAll('[data-desk-tool]'));
+
+        const readSheet = document.getElementById('deskReadSheet');
+        const readPageInfo = document.getElementById('deskReadPageInfo');
+        const readBody = document.getElementById('deskReadBody');
+        const wordPopover = document.getElementById('deskWordPopover');
+        const wpWord = document.getElementById('deskWpWord');
+        const wpCtx = document.getElementById('deskWpCtx');
+        const wpMeaning = document.getElementById('deskWpMeaning');
+        const btnWpClose = document.getElementById('btnDeskWpClose');
+        const btnWpSpeak = document.getElementById('btnDeskWpSpeak');
+        const btnWpHighlight = document.getElementById('btnDeskWpHighlight');
+        const btnWpAdd = document.getElementById('btnDeskWpAdd');
+
+        const shelfModal = document.getElementById('deskShelfModal');
+        const btnShelfClose = document.getElementById('btnDeskShelfClose');
+        const importTitle = document.getElementById('deskImportTitle');
+        const importLang = document.getElementById('deskImportLang');
+        const importText = document.getElementById('deskImportText');
+        const fileUpload = document.getElementById('deskFileUpload');
+        const btnImportSave = document.getElementById('btnDeskImportSave');
+        const shelfListEl = document.getElementById('deskShelfList');
+
+        const DESK_STARTERS = {
+          en: {
+            id: 'starter-en-rain',
+            title: 'Rainy Afternoon Letter',
+            lang: 'en',
+            text: 'Rain tapped gently against the window as the kettle hummed on the stove. Good habits rarely arrive with fireworks; they grow quietly in small pages written one calm sentence at a time. When you copy a passage by hand, your fingers remember the rhythm long after your eyes move on.'
+          },
+          ja: {
+            id: 'starter-ja-evening',
+            title: '雨の夕暮れと珈琲',
+            lang: 'ja',
+            text: '夕方から静かな雨が降り始めた。レコードの針を落とすと、部屋の空気が少しだけ柔らかくなる。言葉は急いで覚えるものではなく、紙の上にゆっくり書き写すことで、指先から自然と馴染んでいくのだと思う。'
+          },
+          ko: {
+            id: 'starter-ko-cafe',
+            title: '비 오는 오후의 메모',
+            lang: 'ko',
+            text: '창밖에 잔잔한 비가 내리기 시작했다. 따뜻한 커피 한 잔을 옆에 두고 긴 문장을 천천히 따라 적다 보면 마음이 차분해진다. 새로운 표현은 눈으로만 읽을 때보다 직접 손으로 써 볼 때 훨씬 오래 기억에 남는다.'
+          }
+        };
+
+        const WORDS_PER_PAGE = 42;
+        const LIGHTING_MODES = ['auto', 'morning', 'afternoon', 'night'];
+
+        let isOpen = false;
+        let deskMode = 'copy'; // 'copy' | 'read'
+        let deskLang = 'en';
+        let currentPassage = null;
+        let tokens = []; // [{ text, clean, sentence, page, repeatCount }]
+        let wordIdx = 0;
+        let activeTool = (state.deskPrefs && state.deskPrefs.tool) || 'hb';
+        let lightMode = (state.deskPrefs && state.deskPrefs.lighting) || 'auto';
+        let camMode = (state.deskPrefs && state.deskPrefs.camera) || 'desk';
+        let ambienceOn = false; // always default OFF on fresh session
+        let toolWear = 100; // 0..100 (lead sharpness or fountain pen ink)
+        let isComposing = false;
+        let peekTimer = null;
+        let toastTimer = null;
+        let selectedReadTokenIdx = -1;
+        let deskWordsSessionCount = 0;
+
+        // Three.js state (lazy-init on open, cleanly disposed on close)
+        let renderer = null;
+        let scene = null;
+        let camera = null;
+        let rafId = null;
+        let paperCanvas = null;
+        let paperCtx = null;
+        let paperTex = null;
+        let paperMesh = null;
+        let toolGroup = null;
+        let toolMeshes = {};
+        let inkwellGroup = null;
+        let stackGroup = null;
+        let ambientLight = null;
+        let dirLight = null;
+        let lampLight = null;
+        let deskTime = 0;
+        let toolAnim = { dip: 0, sharpen: 0, stroke: 0 };
+        let strokeAnim = { active: false, tokIdx: -1, progress: 1, x0: 104, y0: 230, w: 60 };
+        let liveTypedPrefix = '';
+        let orbitDrag = { active: false, x: 0, y: 0, yaw: 0, pitch: 0 };
+        let keyboardOffsetPx = 0;
+
+        // Procedural Desk Ambience Web Audio graph
+        let deskAudioCtx = null;
+        let ambGain = null;
+        let ambNodes = [];
+        let ambChirpTimer = null;
+
+        const showDeskToast = (msg) => {
+          if (!deskToastEl) return;
+          deskToastEl.textContent = msg;
+          deskToastEl.classList.add('is-show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => deskToastEl.classList.remove('is-show'), 2200);
+        };
+
+        const getDeskAudioCtx = () => {
+          if (!deskAudioCtx) {
+            deskAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (deskAudioCtx.state === 'suspended') {
+            deskAudioCtx.resume().catch(() => {});
+          }
+          return deskAudioCtx;
+        };
+
+        const playDeskSfx = (kind) => {
+          if (!state.sound) return;
+          try {
+            const ctx = getDeskAudioCtx();
+            const now = ctx.currentTime;
+            if (kind === 'scratch') {
+              const dur = activeTool === 'fp' ? 0.055 : 0.075;
+              const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+              const data = buf.getChannelData(0);
+              for (let i = 0; i < data.length; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (data.length * 0.58));
+              }
+              const src = ctx.createBufferSource();
+              src.buffer = buf;
+              const filter = ctx.createBiquadFilter();
+              filter.type = 'bandpass';
+              filter.frequency.value = activeTool === 'fp' ? 2550 : (activeTool === '2b' ? 1320 : 1850);
+              filter.Q.value = activeTool === 'fp' ? 2.6 : 1.9;
+              const g = ctx.createGain();
+              g.gain.setValueAtTime(activeTool === 'fp' ? 0.07 : 0.095, now);
+              g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+              src.connect(filter).connect(g).connect(ctx.destination);
+              src.start(now);
+            } else if (kind === 'sharpen') {
+              for (let k = 0; k < 3; k++) {
+                const t = now + k * 0.11;
+                const dur = 0.085;
+                const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+                const data = buf.getChannelData(0);
+                for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.8;
+                const src = ctx.createBufferSource();
+                src.buffer = buf;
+                const bp = ctx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.frequency.setValueAtTime(1100 + k * 240, t);
+                const g = ctx.createGain();
+                g.gain.setValueAtTime(0.11, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                src.connect(bp).connect(g).connect(ctx.destination);
+                src.start(t);
+              }
+            } else if (kind === 'dip') {
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(520, now);
+              osc.frequency.exponentialRampToValueAtTime(290, now + 0.14);
+              g.gain.setValueAtTime(0.09, now);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+              osc.connect(g).connect(ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.17);
+            } else if (kind === 'page') {
+              const dur = 0.22;
+              const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+              const data = buf.getChannelData(0);
+              for (let i = 0; i < data.length; i++) {
+                const env = Math.sin((i / data.length) * Math.PI);
+                data[i] = (Math.random() * 2 - 1) * env * 0.6;
+              }
+              const src = ctx.createBufferSource();
+              src.buffer = buf;
+              const lp = ctx.createBiquadFilter();
+              lp.type = 'lowpass';
+              lp.frequency.value = 1400;
+              const g = ctx.createGain();
+              g.gain.setValueAtTime(0.12, now);
+              src.connect(lp).connect(g).connect(ctx.destination);
+              src.start(now);
+            }
+          } catch {}
+        };
+
+        const getEffectiveLighting = () => {
+          if (lightMode !== 'auto') return lightMode;
+          const h = new Date().getHours();
+          if (h >= 6 && h < 11) return 'morning';
+          if (h >= 11 && h < 18) return 'afternoon';
+          return 'night';
+        };
+
+        const stopAmbienceAudio = () => {
+          clearInterval(ambChirpTimer);
+          ambChirpTimer = null;
+          if (ambGain && deskAudioCtx) {
+            try {
+              const now = deskAudioCtx.currentTime;
+              ambGain.gain.cancelScheduledValues(now);
+              ambGain.gain.setTargetAtTime(0.0001, now, 0.12);
+            } catch {}
+          }
+          const toStop = ambNodes.slice();
+          ambNodes = [];
+          setTimeout(() => {
+            toStop.forEach((n) => { try { n.stop && n.stop(); n.disconnect && n.disconnect(); } catch {} });
+          }, 260);
+        };
+
+        const startAmbienceAudio = () => {
+          stopAmbienceAudio();
+          if (!ambienceOn || !isOpen) return;
+          try {
+            const ctx = getDeskAudioCtx();
+            const eff = getEffectiveLighting();
+            const len = ctx.sampleRate * 3;
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0;
+            for (let i = 0; i < len; i++) {
+              const white = Math.random() * 2 - 1;
+              b0 = 0.997 * b0 + white * 0.029;
+              b1 = 0.985 * b1 + white * 0.032;
+              b2 = 0.950 * b2 + white * 0.048;
+              data[i] = (b0 + b1 + b2 + white * 0.04) * 0.5;
+            }
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.loop = true;
+
+            const filter = ctx.createBiquadFilter();
+            const master = ctx.createGain();
+            master.gain.setValueAtTime(0.0001, ctx.currentTime);
+
+            if (eff === 'morning') {
+              // Gentle morning breeze + soft distant chime
+              filter.type = 'bandpass';
+              filter.frequency.value = 520;
+              filter.Q.value = 0.6;
+              master.gain.setTargetAtTime(0.055, ctx.currentTime, 0.35);
+              ambChirpTimer = setInterval(() => {
+                if (!ambienceOn || !isOpen) return;
+                try {
+                  const t = ctx.currentTime;
+                  const o = ctx.createOscillator();
+                  const g = ctx.createGain();
+                  o.type = 'sine';
+                  const base = 1650 + Math.random() * 480;
+                  o.frequency.setValueAtTime(base, t);
+                  o.frequency.exponentialRampToValueAtTime(base * 1.18, t + 0.09);
+                  g.gain.setValueAtTime(0.0001, t);
+                  g.gain.linearRampToValueAtTime(0.012, t + 0.03);
+                  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+                  o.connect(g).connect(ctx.destination);
+                  o.start(t);
+                  o.stop(t + 0.18);
+                } catch {}
+              }, 4600);
+            } else if (eff === 'afternoon') {
+              // Warm sunlit room / quiet wooden café hum
+              filter.type = 'lowpass';
+              filter.frequency.value = 340;
+              filter.Q.value = 0.7;
+              master.gain.setTargetAtTime(0.07, ctx.currentTime, 0.35);
+            } else {
+              // Night soft rain patter
+              filter.type = 'bandpass';
+              filter.frequency.value = 1150;
+              filter.Q.value = 0.45;
+              master.gain.setTargetAtTime(0.068, ctx.currentTime, 0.35);
+            }
+
+            src.connect(filter).connect(master).connect(ctx.destination);
+            src.start();
+            ambGain = master;
+            ambNodes = [src, filter, master];
+          } catch {}
+        };
+
+        // Smart CJK + Latin Tokenization using Intl.Segmenter (Optimization #2)
+        const tokenizePassage = (rawText, lang) => {
+          const text = String(rawText || '').replace(/\r\n/g, '\n').trim();
+          if (!text) return [];
+          const localeMap = { en: 'en-US', ja: 'ja-JP', ko: 'ko-KR' };
+          const locale = localeMap[lang] || 'en-US';
+
+          // Split into sentences first to preserve context for Read Mode -> Add Card
+          const sentences = text.match(/[^.!?。！？\n]+[.!?。！？]?/g) || [text];
+          const out = [];
+          const seenCounts = Object.create(null);
+
+          let segmenter = null;
+          if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+            try { segmenter = new Intl.Segmenter(locale, { granularity: 'word' }); } catch {}
+          }
+
+          sentences.forEach((rawSent) => {
+            const sent = rawSent.trim();
+            if (!sent) return;
+            const rawPieces = [];
+
+            if (segmenter && (lang === 'ja' || !/\s/.test(sent))) {
+              for (const seg of segmenter.segment(sent)) {
+                const s = seg.segment;
+                if (!s.trim()) continue;
+                if (!seg.isWordLike && rawPieces.length > 0) {
+                  // Attach punctuation to previous token cleanly
+                  rawPieces[rawPieces.length - 1] += s;
+                } else if (seg.isWordLike || rawPieces.length === 0) {
+                  rawPieces.push(s);
+                }
+              }
+            } else {
+              sent.split(/\s+/).filter(Boolean).forEach((w) => rawPieces.push(w));
+            }
+
+            rawPieces.forEach((piece) => {
+              const normalized = piece.normalize('NFC');
+              const clean = normalized.replace(/^["'“”‘’([{\s]+|["'“”‘’)\].,!?;:。、！？\s]+$/g, '').toLowerCase();
+              const key = clean || normalized;
+              seenCounts[key] = (seenCounts[key] || 0) + 1;
+              out.push({
+                text: normalized,
+                clean: key,
+                sentence: sent,
+                repeatCount: seenCounts[key]
+              });
+            });
+          });
+
+          out.forEach((tok, idx) => {
+            tok.page = Math.floor(idx / WORDS_PER_PAGE);
+          });
+          return out;
+        };
+
+        const ensureShelfInitialized = () => {
+          if (!Array.isArray(state.deskShelf)) state.deskShelf = [];
+          if (state.deskShelf.length === 0) {
+            const now = Date.now();
+            ['en', 'ja', 'ko'].forEach((lng, idx) => {
+              const st = DESK_STARTERS[lng];
+              state.deskShelf.push({
+                id: st.id,
+                title: st.title,
+                lang: st.lang,
+                text: st.text,
+                wordIdx: 0,
+                highlights: [],
+                completedPages: 0,
+                createdAt: now - (3 - idx) * 1000,
+                updatedAt: now - (3 - idx) * 1000
+              });
+            });
+            saveState();
+          }
+        };
+
+        const pickPassageForLang = (lang) => {
+          ensureShelfInitialized();
+          const active = state.deskShelf.find((p) => p.id === state.deskActiveId && p.lang === lang);
+          if (active) return active;
+          const byLang = state.deskShelf.find((p) => p.lang === lang);
+          if (byLang) return byLang;
+          return state.deskShelf[0];
+        };
+
+        const loadPassage = (passage) => {
+          if (!passage) return;
+          currentPassage = passage;
+          state.deskActiveId = passage.id;
+          deskLang = passage.lang || state.lang || 'en';
+          tokens = tokenizePassage(passage.text, deskLang);
+          wordIdx = Math.min(Math.max(0, passage.wordIdx || 0), tokens.length);
+          if (!Array.isArray(passage.highlights)) passage.highlights = [];
+          titleChip.textContent = `${passage.title.slice(0, 14)} · ${deskLang.toUpperCase()}`;
+          langBadge.textContent = deskLang.toUpperCase();
+          importLang.value = deskLang;
+          updateTargetStrip();
+          redrawPaperCanvas();
+          updateArchiveStackVisual();
+          if (deskMode === 'read') renderReadSheet();
+          saveState();
+        };
+
+        const getCurrentPageIndex = () => {
+          if (!tokens.length) return 0;
+          const safeIdx = Math.min(wordIdx, tokens.length - 1);
+          return tokens[safeIdx].page;
+        };
+
+        const getHandwritingFont = (lang, sizePx) => {
+          if (lang === 'ja') return `${sizePx}px "Klee One", "Yomogi", "Noto Sans JP", sans-serif`;
+          if (lang === 'ko') return `${Math.round(sizePx * 1.15)}px "Gaegu", "Nanum Pen Script", "Noto Sans KR", sans-serif`;
+          return `${Math.round(sizePx * 1.16)}px "Caveat", "Kalam", Georgia, serif`;
+        };
+
+        const redrawPaperCanvas = () => {
+          if (!paperCtx || !paperCanvas) return;
+          const W = paperCanvas.width;
+          const H = paperCanvas.height;
+          const ctx = paperCtx;
+
+          // Warm cotton paper base
+          ctx.fillStyle = '#F7F2E7';
+          ctx.fillRect(0, 0, W, H);
+
+          // Subtle cotton paper grain
+          ctx.fillStyle = 'rgba(130, 114, 88, 0.035)';
+          for (let i = 0; i < 420; i++) {
+            const x = (i * 97) % W;
+            const y = (i * 151) % H;
+            ctx.fillRect(x, y, 3, 2);
+          }
+
+          // Top header margin & vintage date stamp
+          ctx.strokeStyle = 'rgba(138, 124, 102, 0.22)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(96, 138);
+          ctx.lineTo(W - 96, 138);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(92, 82, 68, 0.72)';
+          ctx.font = '600 26px "B612 Mono", "JetBrains Mono", monospace';
+          const pageNo = getCurrentPageIndex() + 1;
+          const totalPages = Math.max(1, Math.ceil(tokens.length / WORDS_PER_PAGE));
+          const headerTitle = currentPassage ? currentPassage.title.slice(0, 28) : 'DESK STUDIO';
+          ctx.fillText(`${headerTitle.toUpperCase()}  ·  P.${pageNo}/${totalPages}`, 98, 108);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = 'rgba(164, 82, 54, 0.65)';
+          ctx.fillText(formatCardDate(), W - 98, 108);
+          ctx.textAlign = 'left';
+
+          // Faint ruled lines
+          const lineStartY = 230;
+          const lineStep = 98;
+          ctx.strokeStyle = 'rgba(128, 116, 98, 0.16)';
+          ctx.lineWidth = 1.5;
+          for (let y = lineStartY + 18; y < H - 90; y += lineStep) {
+            ctx.beginPath();
+            ctx.moveTo(96, y);
+            ctx.lineTo(W - 96, y);
+            ctx.stroke();
+          }
+
+          // Render tokens of current page
+          const curPage = getCurrentPageIndex();
+          const pageTokens = [];
+          tokens.forEach((tok, idx) => {
+            if (tok.page === curPage) pageTokens.push({ tok, idx });
+          });
+
+          const fontSize = deskLang === 'ja' ? 46 : 52;
+          ctx.font = getHandwritingFont(deskLang, fontSize);
+          let x = 104;
+          let y = lineStartY;
+          const maxX = W - 108;
+          const spaceW = deskLang === 'ja' ? 12 : 22;
+          const hlSet = new Set((currentPassage && currentPassage.highlights) || []);
+
+          let cursorNormX = 0.2;
+          let cursorNormY = 0.25;
+          let nibWritingNow = false;
+
+          const drawStrokeText = (textStr, tx, ty, clipW, isWetTip) => {
+            ctx.save();
+            if (clipW != null) {
+              ctx.beginPath();
+              ctx.rect(tx - 6, ty - fontSize * 1.05, Math.max(0, clipW + 6), fontSize * 1.45);
+              ctx.clip();
+            }
+            if (activeTool === 'fp') {
+              // Deep archival blue-black fountain pen ink with subtle wet ink glow at nib tip
+              ctx.fillStyle = '#172A45';
+              ctx.fillText(textStr, tx, ty);
+              if (isWetTip && clipW != null) {
+                const tipX = tx + clipW;
+                const grad = ctx.createRadialGradient(tipX, ty - fontSize * 0.25, 2, tipX, ty - fontSize * 0.25, 26);
+                grad.addColorStop(0, 'rgba(34, 72, 128, 0.42)');
+                grad.addColorStop(1, 'rgba(34, 72, 128, 0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(tipX - 28, ty - fontSize, 56, fontSize * 1.25);
+              }
+            } else {
+              // Layered graphite pencil texture (2B richer charcoal, HB finer lead)
+              ctx.fillStyle = activeTool === '2b' ? 'rgba(26, 25, 23, 0.94)' : 'rgba(64, 60, 54, 0.86)';
+              ctx.fillText(textStr, tx, ty);
+              ctx.globalAlpha = activeTool === '2b' ? 0.24 : 0.14;
+              ctx.fillText(textStr, tx + 0.9, ty + 0.6);
+              ctx.globalAlpha = 1;
+              if (isWetTip && clipW != null) {
+                // Subtle graphite dust flecks right at active pencil point
+                ctx.fillStyle = activeTool === '2b' ? 'rgba(30,28,26,0.35)' : 'rgba(72,68,62,0.28)';
+                for (let g = 0; g < 6; g++) {
+                  const gx = tx + clipW - (g * 5) + Math.sin(g * 17) * 3;
+                  const gy = ty - fontSize * 0.22 + Math.cos(g * 23) * 8;
+                  ctx.fillRect(gx, gy, 2.2, 2.2);
+                }
+              }
+            }
+            ctx.restore();
+          };
+
+          pageTokens.forEach(({ tok, idx }) => {
+            const w = ctx.measureText(tok.text).width;
+            if (x + w > maxX && x > 108) {
+              x = 104;
+              y += lineStep;
+            }
+            if (y > H - 90) return;
+
+            const isAnimatingStroke = strokeAnim.active && idx === strokeAnim.tokIdx;
+            const isTyped = idx < wordIdx && !isAnimatingStroke;
+            const isCurrent = idx === wordIdx;
+
+            if (hlSet.has(tok.clean)) {
+              ctx.fillStyle = 'rgba(244, 196, 70, 0.36)';
+              ctx.fillRect(x - 4, y - fontSize * 0.78, w + 8, fontSize * 0.98);
+            }
+
+            if (isCurrent) {
+              ctx.fillStyle = 'rgba(71, 82, 50, 0.11)';
+              ctx.fillRect(x - 5, y - fontSize * 0.82, w + 10, fontSize * 1.04);
+              // Live prefix sketch as user types before committing
+              const pref = liveTypedPrefix;
+              let prefW = 0;
+              if (pref && tok.text.toLowerCase().startsWith(pref.toLowerCase())) {
+                prefW = ctx.measureText(tok.text.slice(0, pref.length)).width;
+              } else if (pref) {
+                prefW = Math.min(w, ctx.measureText(pref).width);
+              }
+              if (!strokeAnim.active) {
+                cursorNormX = (x + prefW) / W;
+                cursorNormY = (y - fontSize * 0.15) / H;
+                nibWritingNow = prefW > 0;
+              }
+            }
+
+            if (isTyped) {
+              drawStrokeText(tok.text, x, y, null, false);
+            } else if (isAnimatingStroke) {
+              // Ghost guide underneath + real-time progressive stroke reveal synced with 3D nib
+              const ghostAlpha = tok.repeatCount >= 3 ? 0.08 : (tok.repeatCount === 2 ? 0.14 : 0.24);
+              ctx.fillStyle = `rgba(116, 108, 96, ${ghostAlpha})`;
+              ctx.fillText(tok.text, x, y);
+              const revealW = w * strokeAnim.progress;
+              drawStrokeText(tok.text, x, y, revealW, true);
+              cursorNormX = (x + revealW) / W;
+              cursorNormY = (y - fontSize * 0.16) / H;
+              nibWritingNow = true;
+            } else {
+              const ghostAlpha = tok.repeatCount >= 3 ? 0.08 : (tok.repeatCount === 2 ? 0.14 : 0.24);
+              ctx.fillStyle = `rgba(116, 108, 96, ${ghostAlpha})`;
+              ctx.fillText(tok.text, x, y);
+              // Live ink/graphite preview for matching typed prefix on current word
+              if (isCurrent && liveTypedPrefix) {
+                const matchLen = Math.min(tok.text.length, liveTypedPrefix.length);
+                if (tok.text.slice(0, matchLen).toLowerCase() === liveTypedPrefix.slice(0, matchLen).toLowerCase()) {
+                  const pw = ctx.measureText(tok.text.slice(0, matchLen)).width;
+                  drawStrokeText(tok.text, x, y, pw, true);
+                }
+              }
+            }
+
+            x += w + spaceW;
+          });
+
+          // Store exact nib tip coordinates on paper for 3D writing tool
+          paperCanvas._cursorX = cursorNormX;
+          paperCanvas._cursorY = cursorNormY;
+          paperCanvas._writingNow = nibWritingNow;
+
+          if (paperTex) paperTex.needsUpdate = true;
+        };
+
+        const updateTargetStrip = () => {
+          if (!tokens.length) {
+            targetWordEl.textContent = '请先从 SHELF 导入长文';
+            targetWordEl.className = 'desk-target-word';
+            progressMetaEl.textContent = 'P.1 · 0/0';
+            return;
+          }
+          const totalPages = Math.max(1, Math.ceil(tokens.length / WORDS_PER_PAGE));
+          if (wordIdx >= tokens.length) {
+            targetWordEl.textContent = '✦ 本篇已全部抄完！';
+            targetWordEl.className = 'desk-target-word';
+            progressMetaEl.textContent = `DONE · ${tokens.length}/${tokens.length}`;
+            return;
+          }
+          const tok = tokens[wordIdx];
+          targetWordEl.textContent = tok.text;
+          targetWordEl.classList.remove('is-blur-2', 'is-blur-3', 'is-peeked');
+          if (tok.repeatCount >= 3) targetWordEl.classList.add('is-blur-3');
+          else if (tok.repeatCount === 2) targetWordEl.classList.add('is-blur-2');
+          progressMetaEl.textContent = `P.${tok.page + 1}/${totalPages} · ${wordIdx}/${tokens.length}`;
+        };
+
+        const updateWearUI = () => {
+          refillLabel.textContent = activeTool === 'fp' ? '蘸墨' : '削笔';
+          wearFill.style.width = `${Math.max(0, Math.min(100, toolWear))}%`;
+          wearFill.classList.toggle('is-low', toolWear <= 24);
+        };
+
+        const updateLightingVisuals = () => {
+          const eff = getEffectiveLighting();
+          const labelMap = { auto: 'AUTO', morning: 'AM', afternoon: 'PM', night: 'NIGHT' };
+          const iconMap = { morning: '🌅', afternoon: '☀', night: '🌙' };
+          if (lightValEl) lightValEl.textContent = `${iconMap[eff] || '☀'} ${labelMap[lightMode]}`;
+
+          if (!scene || !ambientLight || !dirLight || !lampLight) return;
+          if (eff === 'morning') {
+            scene.background = new THREE.Color(0xE6E0D4);
+            ambientLight.color.setHex(0xFFF9EE);
+            ambientLight.intensity = 0.82;
+            dirLight.color.setHex(0xFFE7C2);
+            dirLight.intensity = 0.78;
+            dirLight.position.set(-4, 7, 4);
+            lampLight.intensity = 0.1;
+          } else if (eff === 'afternoon') {
+            scene.background = new THREE.Color(0xDED5C4);
+            ambientLight.color.setHex(0xFFF3DE);
+            ambientLight.intensity = 0.76;
+            dirLight.color.setHex(0xFFD59A);
+            dirLight.intensity = 0.88;
+            dirLight.position.set(4.5, 6.5, 3.5);
+            lampLight.intensity = 0.16;
+          } else {
+            scene.background = new THREE.Color(0x221E1A);
+            ambientLight.color.setHex(0x695C4C);
+            ambientLight.intensity = 0.48;
+            dirLight.color.setHex(0xFFBA6B);
+            dirLight.intensity = 0.35;
+            dirLight.position.set(2, 5, 3);
+            lampLight.intensity = 1.45;
+          }
+          if (ambienceOn) startAmbienceAudio();
+        };
+
+        const updateArchiveStackVisual = () => {
+          if (!stackGroup) return;
+          while (stackGroup.children.length > 0) {
+            const c = stackGroup.children.pop();
+            if (c.geometry) c.geometry.dispose();
+            if (c.material) c.material.dispose();
+          }
+          const completed = Math.min(10, Math.max(1, getCurrentPageIndex() + (currentPassage ? (currentPassage.completedPages || 0) : 0)));
+          for (let i = 0; i < completed; i++) {
+            const pg = new THREE.Mesh(
+              new THREE.BoxGeometry(2.3, 0.018, 1.65),
+              new THREE.MeshStandardMaterial({ color: 0xF3ECE0, roughness: 0.92 })
+            );
+            pg.position.set(0, i * 0.02, 0);
+            pg.rotation.y = (i % 2 === 0 ? 1 : -1) * 0.03 * (i % 3);
+            stackGroup.add(pg);
+          }
+          // Brass Paperweight on top of the archive stack
+          const brass = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.32, 0.36, 0.16, 28),
+            new THREE.MeshStandardMaterial({ color: 0xC9A24B, metalness: 0.78, roughness: 0.28 })
+          );
+          brass.position.set(0.15, completed * 0.02 + 0.08, -0.1);
+          stackGroup.add(brass);
+        };
+
+        const buildDeskScene = () => {
+          if (renderer || typeof THREE === 'undefined') return;
+          const w = canvasWrap.clientWidth || window.innerWidth;
+          const h = canvasWrap.clientHeight || window.innerHeight;
+
+          scene = new THREE.Scene();
+          scene.background = new THREE.Color(0xDED8CB);
+
+          camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 60);
+
+          renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(w, h);
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          canvasWrap.innerHTML = '';
+          canvasWrap.appendChild(renderer.domElement);
+
+          // Lights
+          ambientLight = new THREE.AmbientLight(0xFFF5E6, 0.78);
+          scene.add(ambientLight);
+
+          dirLight = new THREE.DirectionalLight(0xFFE4B8, 0.82);
+          dirLight.position.set(4, 7, 4);
+          dirLight.castShadow = true;
+          dirLight.shadow.mapSize.set(1024, 1024);
+          scene.add(dirLight);
+
+          lampLight = new THREE.PointLight(0xFFB866, 0.2, 14, 1.5);
+          lampLight.position.set(-2.4, 3.6, -1.6);
+          scene.add(lampLight);
+
+          // Procedural walnut desk top
+          const woodCanvas = document.createElement('canvas');
+          woodCanvas.width = 512;
+          woodCanvas.height = 512;
+          const wctx = woodCanvas.getContext('2d');
+          wctx.fillStyle = '#6B4F39';
+          wctx.fillRect(0, 0, 512, 512);
+          for (let i = 0; i < 180; i++) {
+            wctx.fillStyle = i % 2 === 0 ? 'rgba(54,36,24,0.16)' : 'rgba(132,98,70,0.12)';
+            wctx.fillRect(0, i * 3, 512, 2 + (i % 3));
+          }
+          const woodTex = new THREE.CanvasTexture(woodCanvas);
+          woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping;
+          woodTex.repeat.set(3, 3);
+
+          const deskMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(22, 16),
+            new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78, metalness: 0.05 })
+          );
+          deskMesh.rotation.x = -Math.PI / 2;
+          deskMesh.receiveShadow = true;
+          scene.add(deskMesh);
+
+          // Cotton Paper Canvas & Mesh
+          paperCanvas = document.createElement('canvas');
+          paperCanvas.width = 1600;
+          paperCanvas.height = 1120;
+          paperCtx = paperCanvas.getContext('2d');
+          paperTex = new THREE.CanvasTexture(paperCanvas);
+          paperTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+          paperMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(4.4, 3.08),
+            new THREE.MeshStandardMaterial({ map: paperTex, roughness: 0.94, metalness: 0.0 })
+          );
+          paperMesh.rotation.x = -Math.PI / 2;
+          paperMesh.position.set(0.25, 0.025, 0.05);
+          paperMesh.receiveShadow = true;
+          scene.add(paperMesh);
+
+          // Left Archive Stack + Brass Paperweight
+          stackGroup = new THREE.Group();
+          stackGroup.position.set(-3.35, 0.01, -0.35);
+          scene.add(stackGroup);
+
+          // 3D Glass Inkwell (right-top corner of desk)
+          inkwellGroup = new THREE.Group();
+          inkwellGroup.position.set(2.95, 0.0, -1.15);
+          const bottle = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.28, 0.34, 0.42, 20),
+            new THREE.MeshStandardMaterial({ color: 0x1A293B, roughness: 0.15, metalness: 0.25, transparent: true, opacity: 0.88 })
+          );
+          bottle.position.y = 0.21;
+          bottle.castShadow = true;
+          const neck = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.15, 0.17, 0.14, 18),
+            new THREE.MeshStandardMaterial({ color: 0xC9A24B, metalness: 0.82, roughness: 0.24 })
+          );
+          neck.position.y = 0.46;
+          inkwellGroup.add(bottle, neck);
+          scene.add(inkwellGroup);
+
+          // 3 Selectable Writing Tools
+          toolGroup = new THREE.Group();
+          toolGroup.position.set(0, 0.28, 0);
+          scene.add(toolGroup);
+
+          const makePencil = (bodyColor, tipColor) => {
+            const g = new THREE.Group();
+            const body = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.055, 0.055, 2.0, 6),
+              new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.55 })
+            );
+            body.position.y = 1.25;
+            body.castShadow = true;
+            const cone = new THREE.Mesh(
+              new THREE.ConeGeometry(0.055, 0.25, 12),
+              new THREE.MeshStandardMaterial({ color: 0xDFC198, roughness: 0.75 })
+            );
+            cone.rotation.x = Math.PI;
+            cone.position.y = 0.125;
+            const lead = new THREE.Mesh(
+              new THREE.ConeGeometry(0.022, 0.09, 10),
+              new THREE.MeshStandardMaterial({ color: tipColor, roughness: 0.4 })
+            );
+            lead.rotation.x = Math.PI;
+            lead.position.y = 0.04;
+            const ferrule = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.058, 0.058, 0.16, 14),
+              new THREE.MeshStandardMaterial({ color: 0xC8A555, metalness: 0.8, roughness: 0.28 })
+            );
+            ferrule.position.y = 2.33;
+            const eraser = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.055, 0.055, 0.16, 14),
+              new THREE.MeshStandardMaterial({ color: 0xD88B8B, roughness: 0.85 })
+            );
+            eraser.position.y = 2.48;
+            g.add(body, cone, lead, ferrule, eraser);
+            g.rotation.z = -0.36;
+            g.rotation.x = 0.22;
+            return g;
+          };
+
+          const makeFountainPen = () => {
+            const g = new THREE.Group();
+            const barrel = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.068, 0.052, 1.9, 18),
+              new THREE.MeshStandardMaterial({ color: 0x263B2D, roughness: 0.22, metalness: 0.25 })
+            );
+            barrel.position.y = 1.22;
+            barrel.castShadow = true;
+            const ring = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.072, 0.072, 0.06, 18),
+              new THREE.MeshStandardMaterial({ color: 0xD6B159, metalness: 0.88, roughness: 0.2 })
+            );
+            ring.position.y = 0.65;
+            const nib = new THREE.Mesh(
+              new THREE.ConeGeometry(0.042, 0.28, 8),
+              new THREE.MeshStandardMaterial({ color: 0xE0BE69, metalness: 0.9, roughness: 0.18 })
+            );
+            nib.rotation.x = Math.PI;
+            nib.position.y = 0.14;
+            g.add(barrel, ring, nib);
+            g.rotation.z = -0.34;
+            g.rotation.x = 0.2;
+            return g;
+          };
+
+          toolMeshes = {
+            hb: makePencil(0xD89E38, 0x3A3835),
+            '2b': makePencil(0x2D2C2A, 0x111110),
+            fp: makeFountainPen()
+          };
+          Object.values(toolMeshes).forEach((m) => toolGroup.add(m));
+          syncToolVisibility();
+          updateLightingVisuals();
+          updateArchiveStackVisual();
+          redrawPaperCanvas();
+
+          const animate = () => {
+            if (!isOpen || !renderer) return;
+            rafId = requestAnimationFrame(animate);
+            deskTime += 0.016;
+
+            // Advance progressive ink/graphite stroke animation smoothly
+            if (strokeAnim.active) {
+              strokeAnim.progress += 0.068;
+              if (strokeAnim.progress >= 1) {
+                strokeAnim.progress = 1;
+                strokeAnim.active = false;
+              }
+              redrawPaperCanvas();
+            }
+
+            // Target nib position on 3D paper
+            const cx = ((paperCanvas && paperCanvas._cursorX) || 0.25) - 0.5;
+            const cy = ((paperCanvas && paperCanvas._cursorY) || 0.25) - 0.5;
+            const writingNow = Boolean(paperCanvas && paperCanvas._writingNow) || toolAnim.stroke > 0.05;
+            let targetX = paperMesh.position.x + cx * 4.4;
+            let targetZ = paperMesh.position.z + cy * 3.08;
+            let targetY = writingNow ? 0.028 : 0.15;
+
+            if (toolAnim.dip > 0) {
+              toolAnim.dip = Math.max(0, toolAnim.dip - 0.025);
+              const k = Math.sin(toolAnim.dip * Math.PI);
+              targetX = THREE.MathUtils.lerp(targetX, inkwellGroup.position.x, k);
+              targetZ = THREE.MathUtils.lerp(targetZ, inkwellGroup.position.z, k);
+              targetY = 0.05 + k * 0.45;
+            }
+            if (toolAnim.sharpen > 0) {
+              toolAnim.sharpen = Math.max(0, toolAnim.sharpen - 0.03);
+              targetY += Math.sin(toolAnim.sharpen * Math.PI) * 0.42;
+              toolGroup.rotation.y = Math.sin(toolAnim.sharpen * Math.PI * 6) * 0.45;
+            } else {
+              toolGroup.rotation.y *= 0.85;
+            }
+
+            // Realistic cursive handwriting micro-trajectory while ink/graphite flows
+            if (strokeAnim.active || toolAnim.stroke > 0) {
+              toolAnim.stroke = Math.max(0, toolAnim.stroke - 0.045);
+              const amp = strokeAnim.active ? 1.0 : toolAnim.stroke;
+              targetZ += Math.sin(deskTime * 42) * 0.048 * amp;
+              targetX += Math.cos(deskTime * 29) * 0.018 * amp;
+              targetY = 0.026 + Math.abs(Math.sin(deskTime * 21)) * 0.012 * amp;
+              toolGroup.rotation.z = Math.sin(deskTime * 34) * 0.075 * amp;
+              toolGroup.rotation.x = Math.cos(deskTime * 26) * 0.055 * amp;
+            } else {
+              toolGroup.rotation.z *= 0.84;
+              toolGroup.rotation.x *= 0.84;
+            }
+
+            const followSpeed = strokeAnim.active ? 0.42 : 0.22;
+            toolGroup.position.x += (targetX - toolGroup.position.x) * followSpeed;
+            toolGroup.position.y += (targetY - toolGroup.position.y) * 0.28;
+            toolGroup.position.z += (targetZ - toolGroup.position.z) * followSpeed;
+
+            // Portrait-responsive & keyboard-safe camera framing (Optimization #4)
+            const isPortrait = (canvasWrap.clientWidth || window.innerWidth) < (canvasWrap.clientHeight || window.innerHeight);
+            const kbShift = keyboardOffsetPx > 60 ? 0.65 : 0;
+            let camX = 0.25 + orbitDrag.yaw * 1.4;
+            let camY = camMode === 'macro' ? (isPortrait ? 3.55 : 2.75) : (isPortrait ? 5.65 : 4.25);
+            let camZ = camMode === 'macro' ? (isPortrait ? 2.45 : 1.95) : (isPortrait ? 4.35 : 3.25);
+            let lookX = camMode === 'macro' ? THREE.MathUtils.clamp(targetX, -1.2, 1.6) : 0.18;
+            let lookZ = (camMode === 'macro' ? THREE.MathUtils.clamp(targetZ, -1.0, 1.0) : 0.35) + (isPortrait ? 0.55 : 0.15) + kbShift;
+
+            camera.position.x += (camX - camera.position.x) * 0.09;
+            camera.position.y += (camY - camera.position.y) * 0.09;
+            camera.position.z += (camZ - camera.position.z) * 0.09;
+            camera.lookAt(lookX, 0.05, lookZ);
+
+            renderer.render(scene, camera);
+          };
+          animate();
+        };
+
+        const disposeDeskScene = () => {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          if (scene) {
+            scene.traverse((obj) => {
+              if (obj.geometry) obj.geometry.dispose();
+              if (obj.material) {
+                if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
+                else obj.material.dispose();
+              }
+            });
+          }
+          if (paperTex) { paperTex.dispose(); paperTex = null; }
+          if (renderer) {
+            try {
+              renderer.dispose();
+              renderer.forceContextLoss();
+            } catch {}
+            renderer = null;
+          }
+          scene = null;
+          camera = null;
+          canvasWrap.innerHTML = '';
+        };
+
+        const syncToolVisibility = () => {
+          Object.entries(toolMeshes).forEach(([k, mesh]) => {
+            if (mesh) mesh.visible = (k === activeTool);
+          });
+          if (inkwellGroup) inkwellGroup.visible = (activeTool === 'fp');
+          toolBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.deskTool === activeTool));
+          updateWearUI();
+        };
+
+        const handleResizeAndViewport = () => {
+          if (!isOpen) return;
+          const vv = window.visualViewport;
+          if (vv) {
+            keyboardOffsetPx = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+            bottomDock.style.bottom = `${Math.max(14, keyboardOffsetPx + 10)}px`;
+          }
+          if (renderer && camera) {
+            const w = canvasWrap.clientWidth || window.innerWidth;
+            const h = canvasWrap.clientHeight || window.innerHeight;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+          }
+        };
+
+        const submitCurrentToken = () => {
+          if (!tokens.length || wordIdx >= tokens.length) return;
+          const rawVal = (typeInput.value || '').normalize('NFC').trim();
+          if (!rawVal) return;
+
+          const tok = tokens[wordIdx];
+          const cleanTyped = rawVal.replace(/^["'“”‘’([{\s]+|["'“”‘’)\].,!?;:。、！？\s]+$/g, '').toLowerCase();
+          const exactMatch = rawVal === tok.text || cleanTyped === tok.clean;
+
+          if (exactMatch) {
+            const prevPage = tok.page;
+            const committedIdx = wordIdx;
+            wordIdx++;
+            typeInput.value = '';
+            liveTypedPrefix = '';
+            strokeAnim = { active: true, tokIdx: committedIdx, progress: 0.06 };
+            toolAnim.stroke = 1.0;
+            toolWear = Math.max(0, toolWear - (activeTool === 'fp' ? 3.5 : 2.5));
+            playDeskSfx('scratch');
+            updateWearUI();
+
+            if (currentPassage) {
+              currentPassage.wordIdx = wordIdx;
+              currentPassage.updatedAt = Date.now();
+            }
+
+            // Record daily activity for Weekly Report
+            deskWordsSessionCount++;
+            recordDailyActivity('desk', currentPassage ? currentPassage.title : 'Desk Copy');
+
+            const nextPage = wordIdx < tokens.length ? tokens[wordIdx].page : prevPage + 1;
+            if (nextPage > prevPage) {
+              playDeskSfx('page');
+              if (currentPassage) currentPassage.completedPages = Math.max(currentPassage.completedPages || 0, nextPage);
+              recordDailyActivity('desk_page', currentPassage ? currentPassage.title : 'Desk Page');
+              updateArchiveStackVisual();
+              showDeskToast(`✦ 第 ${prevPage + 1} 页已归档至左侧镇纸下`);
+            }
+
+            if (toolWear <= 10) {
+              showDeskToast(activeTool === 'fp' ? '🖋 钢笔快没墨了，点右下角「蘸墨」' : '✏ 笔尖磨钝了，点右下角「削笔」');
+            }
+
+            saveState();
+            updateTargetStrip();
+            redrawPaperCanvas();
+          } else {
+            // Briefly unblur target word so user can check spelling
+            targetWordEl.classList.add('is-peeked');
+            clearTimeout(peekTimer);
+            peekTimer = setTimeout(() => targetWordEl.classList.remove('is-peeked'), 1800);
+          }
+        };
+
+        const renderReadSheet = () => {
+          const curPage = getCurrentPageIndex();
+          const totalPages = Math.max(1, Math.ceil(tokens.length / WORDS_PER_PAGE));
+          readPageInfo.textContent = `PAGE ${curPage + 1} / ${totalPages}`;
+          const hlSet = new Set((currentPassage && currentPassage.highlights) || []);
+          readBody.innerHTML = '';
+
+          tokens.forEach((tok, idx) => {
+            if (tok.page !== curPage) return;
+            const span = document.createElement('span');
+            span.className = 'desk-read-token ' + (idx < wordIdx ? 'is-typed' : 'is-untyped') + (hlSet.has(tok.clean) ? ' is-highlighted' : '');
+            span.textContent = tok.text;
+            span.addEventListener('click', () => {
+              selectedReadTokenIdx = idx;
+              wpWord.textContent = tok.text;
+              wpCtx.textContent = tok.sentence;
+              wpMeaning.value = '';
+              wordPopover.classList.add('is-open');
+              // Synchronous iOS Safari-safe natural TTS on tap
+              speakNatural(tok.text, span);
+            });
+            readBody.appendChild(span);
+            if (deskLang !== 'ja') readBody.appendChild(document.createTextNode(' '));
+          });
+        };
+
+        const renderShelfList = () => {
+          ensureShelfInitialized();
+          shelfListEl.innerHTML = '';
+          const sorted = [...state.deskShelf].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          sorted.forEach((item) => {
+            const toks = tokenizePassage(item.text, item.lang);
+            const pct = toks.length ? Math.min(100, Math.round(((item.wordIdx || 0) / toks.length) * 100)) : 0;
+            const curPage = Math.floor((item.wordIdx || 0) / WORDS_PER_PAGE) + 1;
+            const row = document.createElement('div');
+            row.className = 'desk-shelf-item' + (currentPassage && currentPassage.id === item.id ? ' is-current' : '');
+            row.innerHTML = `
+              <div class="desk-shelf-item-info">
+                <div class="desk-shelf-item-title">${item.title}</div>
+                <div class="desk-shelf-item-meta">
+                  <span>${(item.lang || 'en').toUpperCase()}</span>
+                  <span>P.${curPage} · ${pct}%</span>
+                  <span>${item.wordIdx || 0}/${toks.length} 词</span>
+                </div>
+              </div>
+              <button type="button" class="desk-shelf-del" title="删除此篇">✕</button>
+            `;
+            row.addEventListener('click', (e) => {
+              if (e.target.closest('.desk-shelf-del')) return;
+              loadPassage(item);
+              shelfModal.classList.remove('is-open');
+              showDeskToast(`已续抄「${item.title.slice(0, 14)}」`);
+            });
+            row.querySelector('.desk-shelf-del').addEventListener('click', (e) => {
+              e.stopPropagation();
+              state.deskShelf = state.deskShelf.filter((p) => p.id !== item.id);
+              if (currentPassage && currentPassage.id === item.id) {
+                currentPassage = null;
+                state.deskActiveId = null;
+              }
+              saveState();
+              ensureShelfInitialized();
+              if (!currentPassage) loadPassage(pickPassageForLang(deskLang));
+              renderShelfList();
+            });
+            shelfListEl.appendChild(row);
+          });
+        };
+
+        const exportCurrentPagePng = () => {
+          if (!paperCanvas) return;
+          try {
+            redrawPaperCanvas();
+            const link = document.createElement('a');
+            const stamp = getLocalDayKey().replace(/-/g, '');
+            link.download = `nene-desk-p${getCurrentPageIndex() + 1}-${stamp}.png`;
+            link.href = paperCanvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showDeskToast('📷 已导出高清手写棉纸页 PNG');
+          } catch {
+            showDeskToast('导出失败，请稍后重试');
+          }
+        };
+
+        const openDeskStudio = () => {
+          isOpen = true;
+          deskMode = 'copy';
+          deskLang = state.lang || 'en';
+          overlay.classList.add('is-open');
+          overlay.setAttribute('aria-hidden', 'false');
+          btnModeCopy.classList.add('is-active');
+          btnModeRead.classList.remove('is-active');
+          readSheet.classList.remove('is-open');
+          wordPopover.classList.remove('is-open');
+          bottomDock.style.display = 'flex';
+          if (menuPopover) menuPopover.classList.remove('is-open');
+          if (ambienceValEl) ambienceValEl.textContent = ambienceOn ? 'ON' : 'OFF';
+          if (camValEl) camValEl.textContent = camMode === 'macro' ? 'MACRO' : 'DESK';
+
+          buildDeskScene();
+          loadPassage(pickPassageForLang(deskLang));
+          handleResizeAndViewport();
+          if (ambienceOn) startAmbienceAudio();
+        };
+
+        const closeDeskStudio = () => {
+          isOpen = false;
+          stopAmbienceAudio();
+          typeInput.blur();
+          overlay.classList.remove('is-open');
+          overlay.setAttribute('aria-hidden', 'true');
+          shelfModal.classList.remove('is-open');
+          wordPopover.classList.remove('is-open');
+          disposeDeskScene();
+          renderTrackBrowser();
+        };
+
+        // --- Event Bindings ---
+        btnTrackDesk.addEventListener('click', () => {
+          playSfx('clack');
+          openDeskStudio();
+        });
+
+        btnExit.addEventListener('click', () => {
+          playSfx('clack');
+          closeDeskStudio();
+        });
+
+        btnModeCopy.addEventListener('click', () => {
+          deskMode = 'copy';
+          btnModeCopy.classList.add('is-active');
+          btnModeRead.classList.remove('is-active');
+          readSheet.classList.remove('is-open');
+          wordPopover.classList.remove('is-open');
+          bottomDock.style.display = 'flex';
+        });
+
+        btnModeRead.addEventListener('click', () => {
+          deskMode = 'read';
+          typeInput.blur();
+          btnModeRead.classList.add('is-active');
+          btnModeCopy.classList.remove('is-active');
+          bottomDock.style.display = 'none';
+          readSheet.classList.add('is-open');
+          renderReadSheet();
+        });
+
+        if (btnMoreMenu && menuPopover) {
+          btnMoreMenu.addEventListener('click', (e) => {
+            e.stopPropagation();
+            menuPopover.classList.toggle('is-open');
+          });
+          overlay.addEventListener('click', (e) => {
+            if (!e.target.closest('#deskMenuPopover, #btnDeskMoreMenu')) {
+              menuPopover.classList.remove('is-open');
+            }
+          });
+        }
+
+        btnAmbience.addEventListener('click', () => {
+          ambienceOn = !ambienceOn;
+          if (ambienceValEl) ambienceValEl.textContent = ambienceOn ? 'ON' : 'OFF';
+          if (ambienceOn) {
+            startAmbienceAudio();
+            const eff = getEffectiveLighting();
+            const names = { morning: '清晨微风', afternoon: '午后木屋', night: '深夜细雨' };
+            showDeskToast(`环境音已开启 · ${names[eff] || '自然白噪'}`);
+          } else {
+            stopAmbienceAudio();
+            showDeskToast('环境音已关闭');
+          }
+        });
+
+        btnLight.addEventListener('click', () => {
+          const nextIdx = (LIGHTING_MODES.indexOf(lightMode) + 1) % LIGHTING_MODES.length;
+          lightMode = LIGHTING_MODES[nextIdx];
+          state.deskPrefs.lighting = lightMode;
+          saveState();
+          updateLightingVisuals();
+        });
+
+        btnCam.addEventListener('click', () => {
+          camMode = camMode === 'desk' ? 'macro' : 'desk';
+          if (camValEl) camValEl.textContent = camMode === 'macro' ? 'MACRO' : 'DESK';
+          state.deskPrefs.camera = camMode;
+          saveState();
+        });
+
+        btnExport.addEventListener('click', () => {
+          if (menuPopover) menuPopover.classList.remove('is-open');
+          exportCurrentPagePng();
+        });
+
+        btnShelf.addEventListener('click', () => {
+          typeInput.blur();
+          renderShelfList();
+          shelfModal.classList.add('is-open');
+        });
+        btnShelfClose.addEventListener('click', () => shelfModal.classList.remove('is-open'));
+        shelfModal.addEventListener('click', (e) => {
+          if (e.target === shelfModal) shelfModal.classList.remove('is-open');
+        });
+
+        fileUpload.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            importText.value = String(reader.result || '').trim();
+            if (!importTitle.value.trim()) {
+              importTitle.value = file.name.replace(/\.(txt|md)$/i, '');
+            }
+            showDeskToast(`已载入文件：${file.name}`);
+          };
+          reader.readAsText(file, 'utf-8');
+          fileUpload.value = '';
+        });
+
+        btnImportSave.addEventListener('click', () => {
+          const raw = (importText.value || '').trim();
+          if (!raw) {
+            showDeskToast('请先粘贴长文本或上传 .txt / .md');
+            return;
+          }
+          const lng = importLang.value || deskLang || 'en';
+          const title = (importTitle.value || '').trim() || raw.slice(0, 18).replace(/\s+/g, ' ');
+          const item = {
+            id: `desk-${Date.now()}`,
+            title,
+            lang: lng,
+            text: raw,
+            wordIdx: 0,
+            highlights: [],
+            completedPages: 0,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          };
+          state.deskShelf.unshift(item);
+          saveState();
+          importTitle.value = '';
+          importText.value = '';
+          shelfModal.classList.remove('is-open');
+          loadPassage(item);
+          showDeskToast(`✦ 已存入书架：${title}`);
+        });
+
+        toolBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeTool = btn.dataset.deskTool;
+            state.deskPrefs.tool = activeTool;
+            toolWear = 100;
+            saveState();
+            syncToolVisibility();
+            redrawPaperCanvas();
+          });
+        });
+
+        btnRefill.addEventListener('click', () => {
+          toolWear = 100;
+          updateWearUI();
+          if (activeTool === 'fp') {
+            toolAnim.dip = 1.0;
+            playDeskSfx('dip');
+            showDeskToast('🖋 已蘸满蓝黑墨水');
+          } else {
+            toolAnim.sharpen = 1.0;
+            playDeskSfx('sharpen');
+            showDeskToast('✏ 笔尖已削尖');
+          }
+        });
+
+        // Tap blurred target word to peek for 2s
+        targetWordEl.addEventListener('click', () => {
+          targetWordEl.classList.add('is-peeked');
+          clearTimeout(peekTimer);
+          peekTimer = setTimeout(() => targetWordEl.classList.remove('is-peeked'), 2000);
+        });
+
+        // Synchronous iOS Safari-safe natural voice TTS
+        btnSpeak.addEventListener('click', () => {
+          if (!tokens.length || wordIdx >= tokens.length) return;
+          speakNatural(tokens[wordIdx].sentence || tokens[wordIdx].text, btnSpeak);
+        });
+
+        // Typing input with Korean IME safe commit
+        typeInput.addEventListener('compositionstart', () => { isComposing = true; });
+        typeInput.addEventListener('compositionend', () => { isComposing = false; });
+
+        typeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !isComposing) {
+            e.preventDefault();
+            submitCurrentToken();
+          } else if (e.key === ' ' && !isComposing && deskLang !== 'ja') {
+            const val = (typeInput.value || '').trim();
+            if (val) {
+              e.preventDefault();
+              submitCurrentToken();
+            }
+          }
+        });
+
+        typeInput.addEventListener('input', () => {
+          liveTypedPrefix = (typeInput.value || '').normalize('NFC').trim();
+          if (liveTypedPrefix) {
+            toolAnim.stroke = Math.max(toolAnim.stroke, 0.55);
+            playDeskSfx('scratch');
+          }
+          redrawPaperCanvas();
+          if (isComposing || !tokens.length || wordIdx >= tokens.length) return;
+          const val = liveTypedPrefix;
+          const tok = tokens[wordIdx];
+          if (val && (val === tok.text || (deskLang === 'ja' && val.toLowerCase() === tok.clean))) {
+            submitCurrentToken();
+          }
+        });
+
+        btnCommit.addEventListener('click', () => {
+          isComposing = false;
+          submitCurrentToken();
+          typeInput.focus();
+        });
+
+        // Read Mode Word Popover Actions -> Sync directly into state.archives[deskLang].lexicon
+        btnWpClose.addEventListener('click', () => wordPopover.classList.remove('is-open'));
+        btnWpSpeak.addEventListener('click', () => {
+          if (selectedReadTokenIdx < 0 || !tokens[selectedReadTokenIdx]) return;
+          speakNatural(tokens[selectedReadTokenIdx].text, btnWpSpeak);
+        });
+        btnWpHighlight.addEventListener('click', () => {
+          if (selectedReadTokenIdx < 0 || !tokens[selectedReadTokenIdx] || !currentPassage) return;
+          const key = tokens[selectedReadTokenIdx].clean;
+          if (!Array.isArray(currentPassage.highlights)) currentPassage.highlights = [];
+          const pos = currentPassage.highlights.indexOf(key);
+          if (pos >= 0) currentPassage.highlights.splice(pos, 1);
+          else currentPassage.highlights.push(key);
+          saveState();
+          renderReadSheet();
+          redrawPaperCanvas();
+          showDeskToast(pos >= 0 ? '已取消高亮' : '🖍 已高亮并同步到 3D 纸面');
+        });
+        btnWpAdd.addEventListener('click', () => {
+          if (selectedReadTokenIdx < 0 || !tokens[selectedReadTokenIdx]) return;
+          const tok = tokens[selectedReadTokenIdx];
+          const targetLang = ['en', 'ja', 'ko'].includes(deskLang) ? deskLang : state.lang;
+          const list = state.archives[targetLang].lexicon;
+          const cleanWord = tok.text.replace(/^["'“”‘’([{\s]+|["'“”‘’)\].,!?;:。、！？\s]+$/g, '') || tok.text;
+          const exists = list.some((c) => (c.word || '').trim().toLowerCase() === cleanWord.toLowerCase());
+          if (exists) {
+            showDeskToast(`「${cleanWord}」已在 ${targetLang.toUpperCase()} 主词库中`);
+            wordPopover.classList.remove('is-open');
+            return;
+          }
+          const userMeaning = (wpMeaning.value || '').trim();
+          list.unshift({
+            id: `${targetLang}-lx-desk-${Date.now()}`,
+            date: formatCardDate(),
+            createdAt: Date.now(),
+            word: cleanWord,
+            meaning: userMeaning || `来自长文「${currentPassage ? currentPassage.title : 'Desk'}」`,
+            context: tok.sentence,
+            notes: `3D Desk Studio 摘录`,
+            photo: '',
+            tests: 0,
+            lastRate: 0
+          });
+          if (state.lang === targetLang) state.selectedIdx.lexicon = 0;
+          saveState();
+          wordPopover.classList.remove('is-open');
+          showDeskToast(`✦ 已收入 ${targetLang.toUpperCase()} 主词库（附原句例句）`);
+        });
+
+        // Subtle pointer orbit drag on 3D desk canvas
+        canvasWrap.addEventListener('pointerdown', (e) => {
+          orbitDrag.active = true;
+          orbitDrag.x = e.clientX;
+          orbitDrag.y = e.clientY;
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!orbitDrag.active || !isOpen) return;
+          const dx = (e.clientX - orbitDrag.x) / 260;
+          orbitDrag.x = e.clientX;
+          orbitDrag.yaw = Math.max(-0.85, Math.min(0.85, orbitDrag.yaw + dx));
+        });
+        window.addEventListener('pointerup', () => { orbitDrag.active = false; });
+
+        window.addEventListener('resize', handleResizeAndViewport);
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', handleResizeAndViewport);
+          window.visualViewport.addEventListener('scroll', handleResizeAndViewport);
+        }
       })();
 
     })();
