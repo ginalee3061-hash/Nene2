@@ -8694,13 +8694,28 @@
           <div class="set-api-card" style="margin-top:0;">
             <div class="set-api-head">
               <div>
-                <div class="set-title">Offline Voice Pack</div>
-                <div class="mono" style="font-size:9px;color:#787064;">导出给 GitHub Actions 自动生成自然发音 MP3</div>
+                <div class="set-title">GitHub 自动语音同步</div>
+                <div class="mono" style="font-size:9px;color:#787064;">仅保存本机 · 新加卡片后台自动触发 Actions 生成 MP3</div>
               </div>
-              <span class="set-api-status is-ready" id="setTtsCountBadge">0 条</span>
+              <span class="set-api-status" id="setGhStatusBadge">○ 未配置</span>
             </div>
-            <div class="set-api-actions">
-              <button type="button" class="set-api-btn is-primary" id="btnExportTtsJson">⬇ 导出 tts_items.json</button>
+            <div class="set-api-grid">
+              <div class="set-api-row">
+                <input type="text" class="set-api-input" id="setGhRepo" placeholder="用户名/仓库名（例：gina/nene-deck）" autocomplete="off" />
+                <input type="text" class="set-api-input" id="setGhBranch" placeholder="main" style="width:32%;flex-shrink:0;" autocomplete="off" />
+              </div>
+              <div class="set-api-row">
+                <input type="password" class="set-api-input" id="setGhToken" placeholder="粘贴 Fine-grained Token (github_pat_...)" autocomplete="off" />
+                <button type="button" class="set-api-eye" id="btnSetGhEye" aria-label="Show or hide token">👁</button>
+              </div>
+              <div class="set-api-actions">
+                <button type="button" class="set-api-btn" id="btnSetGhSync">立即同步</button>
+                <button type="button" class="set-api-btn is-primary" id="btnSetGhSave">保存配置</button>
+              </div>
+              <div class="set-api-actions" style="margin-top:0;">
+                <span class="mono" id="setTtsCountBadge" style="font-size:9.5px;color:#6B655B;align-self:center;padding-left:2px;">0 条待离线</span>
+                <button type="button" class="set-api-btn" id="btnExportTtsJson" style="flex:0 0 auto;padding:0 10px;">⬇ 手动导出 JSON</button>
+              </div>
             </div>
           </div>
 
@@ -8888,8 +8903,8 @@
     (() => {
       const STORAGE_KEY = 'nene_3d_deck_v3';
       const DATA_VERSION_KEY = 'app_data_version';
-      const APP_VERSION = 'v2.5.0';
-      const CURRENT_DATA_VERSION = '2.5.0';
+      const APP_VERSION = 'v2.6.0';
+      const CURRENT_DATA_VERSION = '2.6.0';
       const NENE_BADGE_ALBEDO_SRC = './assets/badges/badge.png';
       const NENE_BADGE_NORMAL_SRC = './assets/badges/badge_normal.png';
 
@@ -8937,7 +8952,8 @@
           deskShelf: [],
           deskActiveId: null,
           deskPrefs: { tool: 'hb', lighting: 'auto', camera: 'desk', ambience: false },
-          apiConfig: { provider: 'gemini', baseUrl: '', model: 'gemini-2.5-flash', apiKey: '' }
+          apiConfig: { provider: 'gemini', baseUrl: '', model: 'gemini-2.5-flash', apiKey: '' },
+          ghTtsConfig: { repo: '', branch: 'main', token: '', lastHash: '' }
         };
         if (!rawState || typeof rawState !== 'object') return base;
         const s = Object.assign({}, base, rawState);
@@ -8988,6 +9004,9 @@
         if (!s.apiConfig || typeof s.apiConfig !== 'object') {
           s.apiConfig = { provider: 'gemini', baseUrl: '', model: 'gemini-2.5-flash', apiKey: '' };
         }
+        if (!s.ghTtsConfig || typeof s.ghTtsConfig !== 'object') {
+          s.ghTtsConfig = { repo: '', branch: 'main', token: '', lastHash: '' };
+        }
         // Auto-migrate legacy JP/KR scenario seed items so A=their line and B=target reply
         try {
           const jSc = s.archives?.ja?.scenario?.find(x => x.id === 'ja-sc-1');
@@ -9029,11 +9048,15 @@
       };
 
       let state = loadState();
+      let ghTtsAutoTimer = null;
       const saveState = () => {
         try {
           state.app_data_version = CURRENT_DATA_VERSION;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           localStorage.setItem(DATA_VERSION_KEY, CURRENT_DATA_VERSION);
+          if (typeof window.__scheduleGhTtsSync === 'function') {
+            window.__scheduleGhTtsSync();
+          }
         } catch {}
       };
 
@@ -10868,9 +10891,177 @@
       const refreshTtsCountBadge = () => {
         if (!setTtsCountBadge) return;
         const count = collectTtsItemsForExport().length;
-        setTtsCountBadge.textContent = `${count} 条`;
+        setTtsCountBadge.textContent = `${count} 条词汇/句子`;
       };
       refreshTtsCountBadge();
+
+      // GitHub Auto TTS Sync (Fine-grained Token -> Contents API -> tts_items.json)
+      const ghRepoEl = document.getElementById('setGhRepo');
+      const ghBranchEl = document.getElementById('setGhBranch');
+      const ghTokenEl = document.getElementById('setGhToken');
+      const ghEyeBtn = document.getElementById('btnSetGhEye');
+      const ghSaveBtn = document.getElementById('btnSetGhSave');
+      const ghSyncBtn = document.getElementById('btnSetGhSync');
+      const ghStatusBadge = document.getElementById('setGhStatusBadge');
+
+      const utf8ToBase64 = (str) => btoa(unescape(encodeURIComponent(str)));
+      const base64ToUtf8 = (b64) => decodeURIComponent(escape(atob(String(b64 || '').replace(/\n/g, ''))));
+
+      const syncGhSettingsUI = () => {
+        if (!ghRepoEl || !ghStatusBadge) return;
+        const cfg = state.ghTtsConfig || { repo: '', branch: 'main', token: '', lastHash: '' };
+        ghRepoEl.value = cfg.repo || '';
+        ghBranchEl.value = cfg.branch || 'main';
+        ghTokenEl.value = cfg.token || '';
+        const ready = Boolean((cfg.repo || '').trim() && (cfg.token || '').trim());
+        ghStatusBadge.textContent = ready ? '● 已配置' : '○ 未配置';
+        ghStatusBadge.classList.toggle('is-ready', ready);
+      };
+      syncGhSettingsUI();
+
+      let ghSyncInFlight = false;
+      const syncTtsItemsToGithub = async ({ silent = false, force = false } = {}) => {
+        const cfg = state.ghTtsConfig || {};
+        const repo = String(cfg.repo || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+        const branch = String(cfg.branch || 'main').trim() || 'main';
+        const token = String(cfg.token || '').trim();
+        if (!repo || !token || !repo.includes('/')) {
+          if (!silent && ghStatusBadge) ghStatusBadge.textContent = '请填仓库名与Token';
+          return false;
+        }
+        if (ghSyncInFlight) return false;
+
+        const localItems = collectTtsItemsForExport();
+        const localSig = await sha1Hex12(JSON.stringify(localItems));
+        if (!force && cfg.lastHash === localSig) {
+          if (!silent && ghStatusBadge) {
+            ghStatusBadge.textContent = '✓ 已是最新';
+            ghStatusBadge.classList.add('is-ready');
+          }
+          return true;
+        }
+
+        ghSyncInFlight = true;
+        if (ghStatusBadge) ghStatusBadge.textContent = '同步中…';
+        try {
+          const apiBase = `https://api.github.com/repos/${repo}/contents/tts_items.json`;
+          const headers = {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28'
+          };
+
+          let sha = undefined;
+          let merged = [...localItems];
+          const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
+          if (getRes.ok) {
+            const getData = await getRes.json();
+            sha = getData.sha;
+            try {
+              const remoteItems = JSON.parse(base64ToUtf8(getData.content));
+              if (Array.isArray(remoteItems)) {
+                const seen = new Set(localItems.map((it) => `${it.lang}:${it.text}`));
+                remoteItems.forEach((it) => {
+                  const k = `${it && it.lang}:${it && it.text}`;
+                  if (it && it.text && !seen.has(k)) {
+                    seen.add(k);
+                    merged.push({ lang: it.lang === 'ja' ? 'ja' : it.lang === 'ko' ? 'ko' : 'en', text: String(it.text).trim() });
+                  }
+                });
+              }
+            } catch {}
+          } else if (getRes.status !== 404) {
+            throw new Error(`GET ${getRes.status}`);
+          }
+
+          const body = {
+            message: 'chore: auto-sync tts_items.json from Nene Deck',
+            content: utf8ToBase64(JSON.stringify(merged, null, 2)),
+            branch
+          };
+          if (sha) body.sha = sha;
+
+          const putRes = await fetch(apiBase, {
+            method: 'PUT',
+            headers: { ...headers, 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          if (!putRes.ok) throw new Error(`PUT ${putRes.status}`);
+
+          state.ghTtsConfig = { ...cfg, repo, branch, token, lastHash: localSig };
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+          if (ghStatusBadge) {
+            ghStatusBadge.textContent = '✓ 已同步';
+            ghStatusBadge.classList.add('is-ready');
+          }
+          if (!silent) {
+            playSfx('tick');
+            showOdToast(`✓ 已同步 ${merged.length} 条至 GitHub，约 1 分钟后自动生成 MP3`);
+          }
+          return true;
+        } catch (err) {
+          if (ghStatusBadge) {
+            ghStatusBadge.textContent = '✕ 同步失败';
+            ghStatusBadge.classList.remove('is-ready');
+          }
+          if (!silent) {
+            playSfx('wrong');
+            showOdToast(`GitHub 同步失败：${err && err.message ? err.message : '请检查仓库名与 Token 权限'}`);
+          }
+          return false;
+        } finally {
+          ghSyncInFlight = false;
+        }
+      };
+
+      window.__scheduleGhTtsSync = () => {
+        const cfg = state.ghTtsConfig || {};
+        if (!String(cfg.repo || '').trim() || !String(cfg.token || '').trim()) return;
+        refreshTtsCountBadge();
+        if (ghTtsAutoTimer) clearTimeout(ghTtsAutoTimer);
+        ghTtsAutoTimer = setTimeout(() => {
+          syncTtsItemsToGithub({ silent: true, force: false });
+        }, 4000);
+      };
+
+      if (ghEyeBtn && ghTokenEl) {
+        ghEyeBtn.addEventListener('click', () => {
+          ghTokenEl.type = ghTokenEl.type === 'password' ? 'text' : 'password';
+        });
+      }
+      const persistGhConfig = () => {
+        const cleanRepo = String((ghRepoEl && ghRepoEl.value) || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+        const cleanBranch = String((ghBranchEl && ghBranchEl.value) || 'main').trim() || 'main';
+        const cleanToken = String((ghTokenEl && ghTokenEl.value) || '').trim();
+        state.ghTtsConfig = {
+          ...(state.ghTtsConfig || {}),
+          repo: cleanRepo,
+          branch: cleanBranch,
+          token: cleanToken
+        };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        syncGhSettingsUI();
+      };
+      if (ghSaveBtn) {
+        ghSaveBtn.addEventListener('click', () => {
+          persistGhConfig();
+          playSfx('tick');
+          if (ghStatusBadge) {
+            ghStatusBadge.textContent = state.ghTtsConfig.token ? '✓ 已保存' : '○ 已清空';
+          }
+        });
+      }
+      if (ghSyncBtn) {
+        ghSyncBtn.addEventListener('click', async () => {
+          persistGhConfig();
+          ghSyncBtn.disabled = true;
+          try {
+            await syncTtsItemsToGithub({ silent: false, force: true });
+          } finally {
+            ghSyncBtn.disabled = false;
+          }
+        });
+      }
       if (btnExportTtsJson) {
         btnExportTtsJson.addEventListener('click', () => {
           const items = collectTtsItemsForExport();
