@@ -7400,6 +7400,31 @@
       margin: 2px 6px;
     }
 
+
+    /* v2.3.2 — Mobile Keyboard-Open Compact Dock */
+    #deskStudioOverlay.is-kb-open .desk-bottom-dock {
+      bottom: 8px !important;
+      gap: 5px;
+    }
+    #deskStudioOverlay.is-kb-open .desk-target-strip {
+      padding: 5px 10px;
+      border-radius: 11px;
+    }
+    #deskStudioOverlay.is-kb-open .desk-target-word {
+      font-size: 15px;
+    }
+    #deskStudioOverlay.is-kb-open .desk-input-row {
+      padding: 4px 6px;
+      border-radius: 13px;
+    }
+    #deskStudioOverlay.is-kb-open .desk-type-input {
+      padding: 4px 6px;
+      font-size: 15px;
+    }
+    #deskStudioOverlay.is-kb-open .desk-tools-row {
+      display: none;
+    }
+
   </style>
 </head>
 <body>
@@ -8472,7 +8497,7 @@
               <div class="set-title">App Version</div>
               <div class="mono">CURRENT BUILD · LOCAL DATA SAFE</div>
             </div>
-            <span class="mono" id="settingVersionBadge" style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#2E2B27;background:rgba(46,43,39,0.08);padding:5px 10px;border-radius:8px;">v2.3.1</span>
+            <span class="mono" id="settingVersionBadge" style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#2E2B27;background:rgba(46,43,39,0.08);padding:5px 10px;border-radius:8px;">v2.3.2</span>
           </div>
 
         </div>
@@ -8633,8 +8658,8 @@
     (() => {
       const STORAGE_KEY = 'nene_3d_deck_v3';
       const DATA_VERSION_KEY = 'app_data_version';
-      const APP_VERSION = 'v2.3.1';
-      const CURRENT_DATA_VERSION = '2.3.1';
+      const APP_VERSION = 'v2.3.2';
+      const CURRENT_DATA_VERSION = '2.3.2';
       const NENE_BADGE_ALBEDO_SRC = './assets/badges/badge.png';
       const NENE_BADGE_NORMAL_SRC = './assets/badges/badge_normal.png';
 
@@ -16804,22 +16829,44 @@
             const ctx = getDeskAudioCtx();
             const now = ctx.currentTime;
             if (kind === 'scratch') {
-              const dur = activeTool === 'fp' ? 0.055 : 0.075;
-              const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+              // Creamy velvet paper-glide sound: smoothed pink/brown noise + soft 20ms attack (zero harsh click)
+              const dur = activeTool === 'fp' ? 0.115 : (activeTool === '2b' ? 0.145 : 0.13);
+              const len = Math.floor(ctx.sampleRate * dur);
+              const buf = ctx.createBuffer(1, len, ctx.sampleRate);
               const data = buf.getChannelData(0);
-              for (let i = 0; i < data.length; i++) {
-                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (data.length * 0.58));
+              let last = 0;
+              let last2 = 0;
+              for (let i = 0; i < len; i++) {
+                const white = Math.random() * 2 - 1;
+                // Double-smoothed velvet noise for creamy graphite/ink glide
+                last = last * 0.84 + white * 0.16;
+                last2 = last2 * 0.62 + last * 0.38;
+                const tNorm = i / len;
+                const softEnv = Math.sin(Math.pow(tNorm, 0.72) * Math.PI);
+                data[i] = last2 * softEnv * 2.2;
               }
               const src = ctx.createBufferSource();
               src.buffer = buf;
-              const filter = ctx.createBiquadFilter();
-              filter.type = 'bandpass';
-              filter.frequency.value = activeTool === 'fp' ? 2550 : (activeTool === '2b' ? 1320 : 1850);
-              filter.Q.value = activeTool === 'fp' ? 2.6 : 1.9;
+
+              const jitter = 0.92 + Math.random() * 0.16;
+              const lp = ctx.createBiquadFilter();
+              lp.type = 'lowpass';
+              lp.frequency.value = (activeTool === 'fp' ? 1620 : (activeTool === '2b' ? 920 : 1260)) * jitter;
+              lp.Q.value = activeTool === 'fp' ? 0.9 : 0.65;
+
+              const warmBody = ctx.createBiquadFilter();
+              warmBody.type = 'peaking';
+              warmBody.frequency.value = activeTool === 'fp' ? 520 : 340;
+              warmBody.Q.value = 1.0;
+              warmBody.gain.value = activeTool === '2b' ? 4.5 : 3.0;
+
               const g = ctx.createGain();
-              g.gain.setValueAtTime(activeTool === 'fp' ? 0.07 : 0.095, now);
-              g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-              src.connect(filter).connect(g).connect(ctx.destination);
+              const peakVol = activeTool === 'fp' ? 0.11 : (activeTool === '2b' ? 0.16 : 0.135);
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(peakVol, now + 0.022);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+              src.connect(lp).connect(warmBody).connect(g).connect(ctx.destination);
               src.start(now);
             } else if (kind === 'sharpen') {
               for (let k = 0; k < 3; k++) {
@@ -17300,29 +17347,35 @@
 
           if (!scene || !ambientLight || !dirLight || !lampLight) return;
           if (eff === 'morning') {
-            scene.background = new THREE.Color(0xE6E0D4);
-            ambientLight.color.setHex(0xFFF9EE);
-            ambientLight.intensity = 0.82;
-            dirLight.color.setHex(0xFFE7C2);
-            dirLight.intensity = 0.78;
-            dirLight.position.set(-4, 7, 4);
-            lampLight.intensity = 0.1;
+            // Soft misty cool daylight (gentle, non-glaring)
+            scene.background = new THREE.Color(0xCBC7BE);
+            ambientLight.color.setHex(0xEEF0F2);
+            ambientLight.intensity = 0.54;
+            dirLight.color.setHex(0xF4EFE6);
+            dirLight.intensity = 0.46;
+            dirLight.position.set(-3.8, 6.8, 3.8);
+            lampLight.color.setHex(0xF2ECE2);
+            lampLight.intensity = 0.0;
           } else if (eff === 'afternoon') {
-            scene.background = new THREE.Color(0xDED5C4);
-            ambientLight.color.setHex(0xFFF3DE);
-            ambientLight.intensity = 0.76;
-            dirLight.color.setHex(0xFFD59A);
-            dirLight.intensity = 0.88;
-            dirLight.position.set(4.5, 6.5, 3.5);
-            lampLight.intensity = 0.16;
+            // Calm low-glare studio afternoon light
+            scene.background = new THREE.Color(0xC2BBB0);
+            ambientLight.color.setHex(0xEFEAE0);
+            ambientLight.intensity = 0.50;
+            dirLight.color.setHex(0xEDE0CE);
+            dirLight.intensity = 0.50;
+            dirLight.position.set(4.2, 6.4, 3.4);
+            lampLight.color.setHex(0xEFE6D8);
+            lampLight.intensity = 0.06;
           } else {
-            scene.background = new THREE.Color(0x221E1A);
-            ambientLight.color.setHex(0x695C4C);
-            ambientLight.intensity = 0.48;
-            dirLight.color.setHex(0xFFBA6B);
-            dirLight.intensity = 0.35;
-            dirLight.position.set(2, 5, 3);
-            lampLight.intensity = 1.45;
+            // Calm slate-blue night with neutral creamy-white eye-care desk lamp (no harsh yellow)
+            scene.background = new THREE.Color(0x1A1D24);
+            ambientLight.color.setHex(0x8E9BB0);
+            ambientLight.intensity = 0.44;
+            dirLight.color.setHex(0xC6D2E6);
+            dirLight.intensity = 0.22;
+            dirLight.position.set(2.2, 5.4, 3.2);
+            lampLight.color.setHex(0xEFE9DF);
+            lampLight.intensity = 0.62;
           }
           if (ambienceOn) startAmbienceAudio();
         };
@@ -17581,14 +17634,18 @@
             toolGroup.position.y += (targetY - toolGroup.position.y) * 0.28;
             toolGroup.position.z += (targetZ - toolGroup.position.z) * followSpeed;
 
-            // Portrait-responsive & keyboard-safe camera framing (Optimization #4)
-            const isPortrait = (canvasWrap.clientWidth || window.innerWidth) < (canvasWrap.clientHeight || window.innerHeight);
-            const kbShift = keyboardOffsetPx > 60 ? 0.65 : 0;
-            let camX = 0.25 + orbitDrag.yaw * 1.4;
-            let camY = camMode === 'macro' ? (isPortrait ? 3.55 : 2.75) : (isPortrait ? 5.65 : 4.25);
-            let camZ = camMode === 'macro' ? (isPortrait ? 2.45 : 1.95) : (isPortrait ? 4.35 : 3.25);
-            let lookX = camMode === 'macro' ? THREE.MathUtils.clamp(targetX, -1.2, 1.6) : 0.18;
-            let lookZ = (camMode === 'macro' ? THREE.MathUtils.clamp(targetZ, -1.0, 1.0) : 0.35) + (isPortrait ? 0.55 : 0.15) + kbShift;
+            // Portrait-responsive & keyboard-safe camera framing (v2.3.2)
+            const vw = canvasWrap.clientWidth || window.innerWidth;
+            const vh = canvasWrap.clientHeight || window.innerHeight;
+            const isPortrait = vw < vh;
+            const kbOpen = overlay.classList.contains('is-kb-open');
+            let camX = (kbOpen ? THREE.MathUtils.clamp(targetX * 0.55, -0.9, 1.1) : 0.25) + orbitDrag.yaw * 1.4;
+            let camY = kbOpen ? 2.95 : (camMode === 'macro' ? (isPortrait ? 3.45 : 2.7) : (isPortrait ? 5.45 : 4.2));
+            let camZ = kbOpen ? 2.15 : (camMode === 'macro' ? (isPortrait ? 2.35 : 1.9) : (isPortrait ? 4.15 : 3.2));
+            let lookX = (kbOpen || camMode === 'macro') ? THREE.MathUtils.clamp(targetX, -1.25, 1.65) : 0.18;
+            let lookZ = kbOpen
+              ? THREE.MathUtils.clamp(targetZ + 0.12, -1.05, 1.15)
+              : ((camMode === 'macro' ? THREE.MathUtils.clamp(targetZ, -1.0, 1.0) : 0.25) + (isPortrait ? 0.32 : 0.1));
 
             camera.position.x += (camX - camera.position.x) * 0.09;
             camera.position.y += (camY - camera.position.y) * 0.09;
@@ -17639,14 +17696,29 @@
         const handleResizeAndViewport = () => {
           if (!isOpen) return;
           const vv = window.visualViewport;
+          const visW = Math.round(vv ? vv.width : window.innerWidth);
+          const visH = Math.round(vv ? vv.height : window.innerHeight);
+          const visTop = Math.round(vv ? vv.offsetTop : 0);
+          keyboardOffsetPx = Math.max(0, window.innerHeight - visH);
+          const isKbOpen = keyboardOffsetPx > 95 || (document.activeElement === typeInput && visH < 560 && visW < 620);
+
+          overlay.classList.toggle('is-kb-open', isKbOpen);
           if (vv) {
-            keyboardOffsetPx = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-            bottomDock.style.bottom = `${Math.max(14, keyboardOffsetPx + 10)}px`;
+            overlay.style.top = `${visTop}px`;
+            overlay.style.height = `${visH}px`;
+            overlay.style.bottom = 'auto';
           }
+          bottomDock.style.bottom = isKbOpen ? '8px' : 'max(14px, env(safe-area-inset-bottom))';
+
           if (renderer && camera) {
-            const w = canvasWrap.clientWidth || window.innerWidth;
-            const h = canvasWrap.clientHeight || window.innerHeight;
+            const w = Math.max(1, visW);
+            const h = Math.max(1, visH);
             camera.aspect = w / h;
+            // Shift optical center cleanly into the open window between Top HUD and Bottom Dock
+            const dockH = (deskMode === 'copy' && bottomDock.style.display !== 'none') ? (bottomDock.offsetHeight || (isKbOpen ? 92 : 142)) : 0;
+            const topHudH = 48;
+            const offsetY = Math.round((dockH - topHudH) * 0.54);
+            camera.setViewOffset(w, h, 0, offsetY, w, h);
             camera.updateProjectionMatrix();
             renderer.setSize(w, h);
           }
@@ -17817,7 +17889,10 @@
           isOpen = false;
           stopAmbienceAudio();
           typeInput.blur();
-          overlay.classList.remove('is-open');
+          overlay.classList.remove('is-open', 'is-kb-open');
+          overlay.style.top = '';
+          overlay.style.height = '';
+          overlay.style.bottom = '';
           overlay.setAttribute('aria-hidden', 'true');
           shelfModal.classList.remove('is-open');
           wordPopover.classList.remove('is-open');
@@ -18098,6 +18173,14 @@
           window.visualViewport.addEventListener('resize', handleResizeAndViewport);
           window.visualViewport.addEventListener('scroll', handleResizeAndViewport);
         }
+        typeInput.addEventListener('focus', () => {
+          handleResizeAndViewport();
+          setTimeout(handleResizeAndViewport, 140);
+          setTimeout(handleResizeAndViewport, 340);
+        });
+        typeInput.addEventListener('blur', () => {
+          setTimeout(handleResizeAndViewport, 160);
+        });
       })();
 
     })();
