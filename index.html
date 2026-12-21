@@ -8903,8 +8903,8 @@
     (() => {
       const STORAGE_KEY = 'nene_3d_deck_v3';
       const DATA_VERSION_KEY = 'app_data_version';
-      const APP_VERSION = 'v2.6.0';
-      const CURRENT_DATA_VERSION = '2.6.0';
+      const APP_VERSION = 'v2.7.0';
+      const CURRENT_DATA_VERSION = '2.7.0';
       const NENE_BADGE_ALBEDO_SRC = './assets/badges/badge.png';
       const NENE_BADGE_NORMAL_SRC = './assets/badges/badge_normal.png';
 
@@ -9095,22 +9095,68 @@
         } catch {}
       };
 
-      /* Web Audio SFX */
+      /* Web Audio SFX + Custom MP3 Buffers (type.mp3 / write.mp3) */
       let audioCtx = null;
-      const playSfx = (type) => {
-        if (!state.sound) return;
+      const customSfxBuffers = { type: null, write: null };
+      let customSfxLoadStarted = false;
+      const ensureAudioCtx = () => {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      };
+      const preloadCustomSfxBuffers = () => {
+        if (customSfxLoadStarted) return;
+        customSfxLoadStarted = true;
+        const loadOne = (key, url) => {
+          fetch(url)
+            .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('missing'))))
+            .then((ab) => ensureAudioCtx().decodeAudioData(ab))
+            .then((buf) => { customSfxBuffers[key] = buf; })
+            .catch(() => {});
+        };
+        loadOne('type', './type.mp3');
+        loadOne('write', './write.mp3');
+      };
+      const playCustomMp3 = (key, volume = 0.85, playbackRate = 1.0) => {
+        if (!state.sound) return false;
+        preloadCustomSfxBuffers();
+        const buf = customSfxBuffers[key];
+        if (!buf) return false;
         try {
-          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const ctx = ensureAudioCtx();
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.playbackRate.value = playbackRate;
+          const g = ctx.createGain();
+          g.gain.value = volume;
+          src.connect(g).connect(ctx.destination);
+          src.start(ctx.currentTime);
+          return true;
+        } catch {
+          return false;
+        }
+      };
+      document.addEventListener('pointerdown', preloadCustomSfxBuffers, { once: true, passive: true });
+      document.addEventListener('keydown', preloadCustomSfxBuffers, { once: true, passive: true });
+
+      const playSfx = (type, customVol) => {
+        if (!state.sound) return;
+        if (type === 'tick' || type === 'type_soft') {
+          const vol = typeof customVol === 'number' ? customVol : (type === 'type_soft' ? 0.28 : 0.85);
+          const rate = 0.96 + Math.random() * 0.08;
+          if (playCustomMp3('type', vol, rate)) return;
+        }
+        try {
+          ensureAudioCtx();
           const now = audioCtx.currentTime;
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.connect(gain); gain.connect(audioCtx.destination);
-          if (type === 'tick') {
+          if (type === 'tick' || type === 'type_soft') {
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(1150, now);
             osc.frequency.exponentialRampToValueAtTime(340, now + 0.024);
-            gain.gain.setValueAtTime(0.055, now);
+            gain.gain.setValueAtTime(type === 'type_soft' ? 0.025 : 0.055, now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
             osc.start(now); osc.stop(now + 0.026);
           } else if (type === 'clack') {
@@ -13208,7 +13254,41 @@
         let imeHandledEnd = false;
         let imeConsumedLen = 0;
         let activeSubmitHandler = null;
+        let activeExpectedCharGetter = null;
         const isBareHangulJamo = (ch) => /^[\u1100-\u11FF\u3131-\u318E\uA960-\uA97F\uD7B0-\uD7FF]$/.test(ch);
+
+        // Decompose Hangul syllables (U+AC00..U+D7A3) into compatibility Jamo sequence
+        // so partial syllables like 'ㅎ' / '하' / '한' on the way to '한국' NEVER trigger red errors!
+        const _KO_L = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+        const _KO_V = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+        const _KO_T = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+        const _KO_COMPOUND_V = { 'ㅘ':'ㅗㅏ','ㅙ':'ㅗㅐ','ㅚ':'ㅗㅣ','ㅝ':'ㅜㅓ','ㅞ':'ㅜㅔ','ㅟ':'ㅜㅣ','ㅢ':'ㅡㅣ' };
+        const _KO_COMPOUND_T = { 'ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄹㄱ','ㄻ':'ㄹㅁ','ㄼ':'ㄹㅂ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ' };
+        const _expandJamo = (j) => _KO_COMPOUND_V[j] || _KO_COMPOUND_T[j] || j;
+        const hangulToJamo = (str) => {
+          let out = '';
+          for (const ch of Array.from(String(str || '').normalize('NFC'))) {
+            const code = ch.charCodeAt(0);
+            if (code >= 0xAC00 && code <= 0xD7A3) {
+              const sIdx = code - 0xAC00;
+              const l = Math.floor(sIdx / 588);
+              const v = Math.floor((sIdx % 588) / 28);
+              const t = sIdx % 28;
+              out += _KO_L[l] + _expandJamo(_KO_V[v]) + (t ? _expandJamo(_KO_T[t]) : '');
+            } else {
+              out += _expandJamo(ch);
+            }
+          }
+          return out;
+        };
+        const isHangulSyllableOrJamo = (ch) => /[\uAC00-\uD7A3\u1100-\u11FF\u3131-\u318E]/.test(String(ch || ''));
+        const isHangulPartialMatch = (typedCh, expectedCh) => {
+          if (!typedCh || !expectedCh) return false;
+          if (!isHangulSyllableOrJamo(typedCh) || !isHangulSyllableOrJamo(expectedCh)) return false;
+          const tj = hangulToJamo(typedCh);
+          const ej = hangulToJamo(expectedCh);
+          return tj.length > 0 && tj.length < ej.length && ej.startsWith(tj);
+        };
 
         const setImePreview = (txt) => {
           const pill = document.getElementById('imeComposingPill');
@@ -13238,13 +13318,25 @@
         const feedNewCommittedChars = (fullNormVal, allowTrailingComposing = false) => {
           const charsArr = Array.from(fullNormVal);
           if (charsArr.length <= imeConsumedLen) return;
-          const deltaChars = charsArr.slice(imeConsumedLen);
-          imeConsumedLen = charsArr.length;
-          if (activeCharHandler) {
-            for (const ch of deltaChars) {
-              if (!allowTrailingComposing && state.lang === 'ko' && isBareHangulJamo(ch)) continue;
-              activeCharHandler(ch);
+          while (imeConsumedLen < charsArr.length) {
+            const ch = charsArr[imeConsumedLen];
+            const isLast = (imeConsumedLen === charsArr.length - 1);
+            const expectedCh = (typeof activeExpectedCharGetter === 'function') ? activeExpectedCharGetter() : '';
+            // Korean safe guard: if the trailing char is still a Jamo or a partial syllable prefix
+            // (e.g. typing '가' on the way to '감', or '하' on the way to '한'), keep waiting silently!
+            if (!allowTrailingComposing && isLast && (state.lang === 'ko' || isHangulSyllableOrJamo(expectedCh))) {
+              if (isBareHangulJamo(ch) || isHangulPartialMatch(ch, expectedCh)) {
+                setImePreview(ch);
+                playSfx('type_soft', 0.35);
+                return;
+              }
             }
+            if (!allowTrailingComposing && state.lang === 'ko' && isBareHangulJamo(ch)) {
+              imeConsumedLen++;
+              continue;
+            }
+            imeConsumedLen++;
+            if (activeCharHandler) activeCharHandler(ch);
           }
         };
 
@@ -13270,6 +13362,7 @@
           // 组合态期间严禁修改 input.value、严禁清空、严禁触发错误抖动
           isComposing = true;
           setImePreview((e.data || '').normalize('NFC'));
+          playSfx('type_soft', 0.35);
         });
 
         hiddenInput.addEventListener('compositionend', (e) => {
@@ -13281,7 +13374,11 @@
             feedNewCommittedChars(fullVal, false);
           } else if (e.data && activeCharHandler) {
             for (const ch of Array.from(String(e.data).normalize('NFC'))) {
-              if (state.lang === 'ko' && isBareHangulJamo(ch)) continue;
+              const expCh = (typeof activeExpectedCharGetter === 'function') ? activeExpectedCharGetter() : '';
+              if ((state.lang === 'ko' || isHangulSyllableOrJamo(expCh)) && (isBareHangulJamo(ch) || isHangulPartialMatch(ch, expCh))) {
+                setImePreview(ch);
+                continue;
+              }
               activeCharHandler(ch);
             }
           }
@@ -13520,6 +13617,10 @@
                 }
               }
               if (vCursor >= vTargetChars.length) finishVocabRound();
+            } else if ((state.lang === 'ko' || isHangulSyllableOrJamo(expected)) && (isBareHangulJamo(rawCh) || isHangulPartialMatch(rawCh, expected))) {
+              // Still composing Korean syllable — stay calm, zero red error!
+              setImePreview(rawCh);
+              playSfx('type_soft', 0.35);
             } else {
               vWrongTotal++;
               vConsecWrong++;
@@ -13529,6 +13630,7 @@
             }
           };
 
+          activeExpectedCharGetter = () => (vCursor < vTargetChars.length ? vTargetChars[vCursor] : '');
           activeCharHandler = handleVocabChar;
           activeSubmitHandler = (rawNorm) => {
             if (vCursor >= vTargetChars.length) return;
@@ -14254,12 +14356,17 @@
                     renderScenarioTyping();
                   }, 850);
                 }
+              } else if ((state.lang === 'ko' || isHangulSyllableOrJamo(chars[cursor])) && (isBareHangulJamo(rawCh) || isHangulPartialMatch(rawCh, chars[cursor]))) {
+                // Still composing Korean syllable — stay calm, zero red error!
+                setImePreview(rawCh);
+                playSfx('type_soft', 0.35);
               } else {
                 playSfx('wrong');
                 spinMiniCassette(0, 'err');
                 updateTraceDom(true);
               }
             };
+            activeExpectedCharGetter = () => (cursor < chars.length ? chars[cursor] : '');
 
             activeSubmitHandler = (rawNorm) => {
               if (cursor >= chars.length) return;
@@ -17639,6 +17746,8 @@
             const ctx = getDeskAudioCtx();
             const now = ctx.currentTime;
             if (kind === 'scratch') {
+              // Play custom uploaded ./write.mp3 for Desk handwriting stroke (graceful fallback to Web Audio glide)
+              if (playCustomMp3('write', 0.82, 0.97 + Math.random() * 0.06)) return;
               // Continuous, creamy velvet calligraphic paper-glide sound (1 fluid sweep per completed word)
               const dur = Math.max(0.32, Math.min(0.68, customDur || 0.46));
               const len = Math.floor(ctx.sampleRate * dur);
@@ -19128,8 +19237,12 @@
           }
         });
 
-        typeInput.addEventListener('input', () => {
-          // Stay calm while user types; pen glides smoothly once the word/phrase is completed
+        typeInput.addEventListener('input', (e) => {
+          // Play quieter ./type.mp3 on every keystroke in Desk mode (including Korean/Japanese IME typing)
+          if (e && e.inputType !== 'deleteContentBackward' && e.inputType !== 'deleteContentForward') {
+            playSfx('type_soft', 0.28);
+          }
+          // Stay calm visually while user types; pen glides with ./write.mp3 once the word/phrase is completed
           if (isComposing || !tokens.length || wordIdx >= tokens.length) return;
           const val = (typeInput.value || '').normalize('NFC').trim();
           const tok = tokens[wordIdx];
