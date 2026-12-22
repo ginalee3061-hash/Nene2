@@ -7593,6 +7593,101 @@
       gap: 8px;
     }
 
+
+    /* =========================================================================
+       v2.9.0 — VOICE MEMO RECORDER (Card Detail + Desk Sentence Mini Strip)
+       ========================================================================= */
+    .voice-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: rgba(252, 249, 242, 0.88);
+      border: 1px solid rgba(38, 35, 31, 0.13);
+      box-shadow: 0 4px 12px rgba(28, 24, 18, 0.08);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #3D3831;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .voice-strip::-webkit-scrollbar { display: none; }
+    .voice-strip.is-detail {
+      margin: 8px 18px 2px;
+      justify-content: center;
+      background: rgba(46, 43, 39, 0.045);
+      box-shadow: none;
+    }
+    .voice-strip.is-desk {
+      margin-bottom: 6px;
+      width: fit-content;
+      max-width: 100%;
+      align-self: flex-start;
+    }
+    .vs-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(38, 35, 31, 0.08);
+      color: #5C554B;
+      flex-shrink: 0;
+    }
+    .vs-badge.is-rec {
+      background: rgba(212, 68, 52, 0.14);
+      color: #B62E1F;
+    }
+    .vs-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #D44434;
+      margin-right: 4px;
+      animation: vsRecPulse 1s ease-in-out infinite;
+    }
+    @keyframes vsRecPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .vs-btn {
+      appearance: none;
+      border: 1px solid rgba(38, 35, 31, 0.13);
+      background: #FCF9F3;
+      color: #26231F;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .vs-btn:active { transform: scale(0.95); }
+    .vs-btn.is-rec-btn {
+      background: linear-gradient(145deg, #FFF5F3 0%, #FDE7E3 100%);
+      border-color: rgba(212, 68, 52, 0.3);
+      color: #A82E20;
+    }
+    .vs-btn.is-active {
+      background: #3F4A2C;
+      color: #FBF0BA;
+      border-color: rgba(251, 240, 186, 0.35);
+    }
+    .vs-btn.is-stop {
+      color: #8A2F24;
+    }
+
   </style>
 </head>
 <body>
@@ -8030,6 +8125,7 @@
         </div>
       </div>
 
+      <div class="voice-strip is-detail" id="detailVoiceStrip"></div>
       <button type="button" class="detail-test-btn" id="btnEnterTest">TEST</button>
 
       <div class="detail-lower">
@@ -8719,6 +8815,19 @@
             </div>
           </div>
 
+          <div class="set-api-card" style="margin-top:0;">
+            <div class="set-api-head">
+              <div>
+                <div class="set-title">我的录音（本地离线）</div>
+                <div class="mono" style="font-size:9px;color:#787064;">保存在手机 IndexedDB · 更新版本不丢失</div>
+              </div>
+              <span class="set-api-status is-ready" id="setVoiceStatsBadge">0 条 · 0.0 MB</span>
+            </div>
+            <div class="set-api-actions">
+              <button type="button" class="set-api-btn" id="btnClearAllVoices">清空全部录音</button>
+            </div>
+          </div>
+
           <div class="set-row">
             <div>
               <div class="set-title">App Version</div>
@@ -8781,6 +8890,10 @@
           <span class="desk-menu-val" id="deskAmbienceVal">OFF</span>
         </button>
         <div class="desk-menu-sep"></div>
+        <button type="button" class="desk-menu-row" id="btnDeskPlayPage">
+          <span>连播本页已录句子</span>
+          <span class="desk-menu-val" id="deskPlayPageVal">▶</span>
+        </button>
         <button type="button" class="desk-menu-row" id="btnDeskExport">
           <span>导出手写棉纸页</span>
           <span class="desk-menu-val">PNG ↓</span>
@@ -8791,6 +8904,7 @@
 
       <!-- Copy Mode Bottom Typing Dock -->
       <div class="desk-bottom-dock" id="deskBottomDock">
+        <div class="voice-strip is-desk" id="deskVoiceStrip"></div>
         <div class="desk-target-strip">
           <div class="desk-target-word-wrap">
             <span class="desk-target-badge" id="deskLangBadge">EN</span>
@@ -8903,8 +9017,8 @@
     (() => {
       const STORAGE_KEY = 'nene_3d_deck_v3';
       const DATA_VERSION_KEY = 'app_data_version';
-      const APP_VERSION = 'v2.8.0';
-      const CURRENT_DATA_VERSION = '2.8.0';
+      const APP_VERSION = 'v2.9.0';
+      const CURRENT_DATA_VERSION = '2.9.0';
       const NENE_BADGE_ALBEDO_SRC = './assets/badges/badge.png';
       const NENE_BADGE_NORMAL_SRC = './assets/badges/badge_normal.png';
 
@@ -11150,7 +11264,390 @@
         });
       }
 
-      ['detailSpecimenWord', 'detailScLead', 'detailScYou'].forEach((id) => {
+
+      /* =======================================================================
+         v2.9.0 — OFFLINE VOICE MEMO ENGINE (IndexedDB + MediaRecorder)
+         ======================================================================= */
+      const NeneVoice = (() => {
+        const DB_NAME = 'nene_voice_memos_v1';
+        const STORE = 'memos';
+        let dbPromise = null;
+
+        const openDb = () => {
+          if (dbPromise) return dbPromise;
+          dbPromise = new Promise((resolve, reject) => {
+            if (!window.indexedDB) { reject(new Error('No IndexedDB')); return; }
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(STORE)) {
+                db.createObjectStore(STORE, { keyPath: 'key' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+          return dbPromise;
+        };
+
+        const putMemo = async (key, blob) => {
+          const db = await openDb();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE, 'readwrite');
+            tx.objectStore(STORE).put({ key, blob, mime: blob.type || 'audio/mp4', size: blob.size || 0, updatedAt: Date.now() });
+            tx.oncomplete = () => { refreshSettingsStats(); resolve(true); };
+            tx.onerror = () => reject(tx.error);
+          });
+        };
+
+        const getMemo = async (key) => {
+          const db = await openDb();
+          return new Promise((resolve) => {
+            const tx = db.transaction(STORE, 'readonly');
+            const req = tx.objectStore(STORE).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        };
+
+        const deleteMemo = async (key) => {
+          const db = await openDb();
+          return new Promise((resolve) => {
+            const tx = db.transaction(STORE, 'readwrite');
+            tx.objectStore(STORE).delete(key);
+            tx.oncomplete = () => { refreshSettingsStats(); resolve(true); };
+            tx.onerror = () => resolve(false);
+          });
+        };
+
+        const clearAll = async () => {
+          const db = await openDb();
+          return new Promise((resolve) => {
+            const tx = db.transaction(STORE, 'readwrite');
+            tx.objectStore(STORE).clear();
+            tx.oncomplete = () => { refreshSettingsStats(); resolve(true); };
+            tx.onerror = () => resolve(false);
+          });
+        };
+
+        const getStats = async () => {
+          try {
+            const db = await openDb();
+            return new Promise((resolve) => {
+              const tx = db.transaction(STORE, 'readonly');
+              const req = tx.objectStore(STORE).getAll();
+              req.onsuccess = () => {
+                const rows = req.result || [];
+                const bytes = rows.reduce((acc, r) => acc + (r.size || (r.blob && r.blob.size) || 0), 0);
+                resolve({ count: rows.length, bytes });
+              };
+              req.onerror = () => resolve({ count: 0, bytes: 0 });
+            });
+          } catch {
+            return { count: 0, bytes: 0 };
+          }
+        };
+
+        const refreshSettingsStats = async () => {
+          const badge = document.getElementById('setVoiceStatsBadge');
+          if (!badge) return;
+          const { count, bytes } = await getStats();
+          badge.textContent = `${count} 条 · ${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        };
+
+        // Shared Recorder & Player State
+        let mediaRecorder = null;
+        let recStream = null;
+        let recChunks = [];
+        let recKey = null;
+        let recStartedAt = 0;
+        let recTimer = null;
+        let recOnFinish = null;
+        let onRecStateChange = null;
+
+        let activeAudio = null;
+        let activeAudioUrl = '';
+        let playingKey = null;
+        let isPaused = false;
+        let playbackRate = 1.0;
+        let loopEnabled = false;
+        let chainQueue = null; // Array of keys for playing whole page sequentially
+        let listeners = new Set();
+
+        const notify = () => listeners.forEach((fn) => { try { fn(); } catch {} });
+        const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
+
+        const pickMime = () => {
+          if (typeof MediaRecorder === 'undefined') return '';
+          const prefs = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+          return prefs.find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+        };
+
+        const stopPlayback = () => {
+          chainQueue = null;
+          if (activeAudio) {
+            try { activeAudio.pause(); activeAudio.currentTime = 0; } catch {}
+            activeAudio = null;
+          }
+          if (activeAudioUrl) {
+            try { URL.revokeObjectURL(activeAudioUrl); } catch {}
+            activeAudioUrl = '';
+          }
+          playingKey = null;
+          isPaused = false;
+          notify();
+        };
+
+        const togglePauseOrPlay = async (key) => {
+          if (activeAudio && playingKey === key) {
+            if (isPaused) {
+              try { await activeAudio.play(); isPaused = false; } catch {}
+            } else {
+              activeAudio.pause();
+              isPaused = true;
+            }
+            notify();
+            return;
+          }
+          await playKey(key, false);
+        };
+
+        const playKey = async (key, isChain = false) => {
+          if (!isChain) chainQueue = null;
+          if (activeAudio) {
+            try { activeAudio.pause(); activeAudio.currentTime = 0; } catch {}
+            activeAudio = null;
+          }
+          if (activeAudioUrl) {
+            try { URL.revokeObjectURL(activeAudioUrl); } catch {}
+            activeAudioUrl = '';
+          }
+          if (typeof activeTtsAudio !== 'undefined' && activeTtsAudio) {
+            try { activeTtsAudio.pause(); } catch {}
+            activeTtsAudio = null;
+          }
+          try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {}
+
+          const memo = await getMemo(key);
+          if (!memo || !memo.blob) {
+            if (isChain && chainQueue && chainQueue.length) {
+              return playKey(chainQueue.shift(), true);
+            }
+            playingKey = null; isPaused = false; notify();
+            return false;
+          }
+          const url = URL.createObjectURL(memo.blob);
+          const audio = new Audio(url);
+          audio.playbackRate = playbackRate;
+          audio.loop = (!isChain && loopEnabled);
+          activeAudio = audio;
+          activeAudioUrl = url;
+          playingKey = key;
+          isPaused = false;
+          audio.onended = () => {
+            if (isChain && chainQueue && chainQueue.length) {
+              playKey(chainQueue.shift(), true);
+              return;
+            }
+            if (!audio.loop) stopPlayback();
+          };
+          audio.onerror = () => stopPlayback();
+          notify();
+          try { await audio.play(); return true; } catch { stopPlayback(); return false; }
+        };
+
+        const playChain = async (keys) => {
+          const valid = [];
+          for (const k of keys) {
+            const m = await getMemo(k);
+            if (m && m.blob) valid.push(k);
+          }
+          if (!valid.length) return false;
+          chainQueue = valid.slice(1);
+          await playKey(valid[0], true);
+          return true;
+        };
+
+        const stopRecording = () => {
+          if (recTimer) { clearInterval(recTimer); recTimer = null; }
+          if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            try { mediaRecorder.stop(); } catch {}
+          }
+        };
+
+        const startRecording = async (key, onFinish) => {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+            if (typeof showOdToast === 'function') showOdToast('当前浏览器不支持录音');
+            return false;
+          }
+          stopPlayback();
+          if (typeof activeTtsAudio !== 'undefined' && activeTtsAudio) {
+            try { activeTtsAudio.pause(); } catch {}
+            activeTtsAudio = null;
+          }
+          try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {}
+
+          try {
+            recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          } catch {
+            if (typeof showOdToast === 'function') showOdToast('请允许麦克风权限后再录音');
+            return false;
+          }
+
+          recKey = key;
+          recChunks = [];
+          recOnFinish = onFinish || null;
+          recStartedAt = Date.now();
+          const mime = pickMime();
+          mediaRecorder = mime ? new MediaRecorder(recStream, { mimeType: mime }) : new MediaRecorder(recStream);
+
+          mediaRecorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
+          };
+          mediaRecorder.onstop = async () => {
+            const blobType = (mediaRecorder && mediaRecorder.mimeType) || mime || 'audio/mp4';
+            const blob = new Blob(recChunks, { type: blobType });
+            if (recStream) {
+              recStream.getTracks().forEach((t) => t.stop());
+              recStream = null;
+            }
+            const finishedKey = recKey;
+            const cb = recOnFinish;
+            mediaRecorder = null; recKey = null; recChunks = []; recOnFinish = null;
+            if (typeof onRecStateChange === 'function') onRecStateChange(false);
+            if (blob.size > 200 && finishedKey) {
+              await putMemo(finishedKey, blob);
+            }
+            notify();
+            if (cb) cb(true);
+          };
+
+          if (typeof onRecStateChange === 'function') onRecStateChange(true);
+          mediaRecorder.start();
+          recTimer = setInterval(notify, 500);
+          notify();
+          return true;
+        };
+
+        const toggleRate = () => {
+          playbackRate = playbackRate === 1.0 ? 0.8 : 1.0;
+          if (activeAudio) activeAudio.playbackRate = playbackRate;
+          notify();
+        };
+
+        const toggleLoop = () => {
+          loopEnabled = !loopEnabled;
+          if (activeAudio && !chainQueue) activeAudio.loop = loopEnabled;
+          notify();
+        };
+
+        const getElapsedStr = () => {
+          if (!recStartedAt) return '00:00';
+          const s = Math.max(0, Math.floor((Date.now() - recStartedAt) / 1000));
+          return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+        };
+
+        const clearBtn = document.getElementById('btnClearAllVoices');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', async () => {
+            stopPlayback();
+            if (window.confirm('确定清空手机本地保存的全部录音吗？')) {
+              await clearAll();
+              if (typeof showOdToast === 'function') showOdToast('已清空全部录音');
+              notify();
+            }
+          });
+        }
+        refreshSettingsStats();
+
+        return {
+          getMemo, deleteMemo, clearAll, getStats, refreshSettingsStats,
+          startRecording, stopRecording, togglePauseOrPlay, playKey, playChain, stopPlayback,
+          toggleRate, toggleLoop, subscribe, getElapsedStr,
+          setRecStateHook: (fn) => { onRecStateChange = fn; },
+          isRecording: () => Boolean(mediaRecorder && mediaRecorder.state === 'recording'),
+          getRecKey: () => recKey,
+          getPlayingKey: () => playingKey,
+          isPaused: () => isPaused,
+          getRate: () => playbackRate,
+          isLoop: () => loopEnabled,
+          isChainActive: () => Boolean(chainQueue !== null && playingKey !== null)
+        };
+      })();
+      window.__NeneVoice = NeneVoice;
+
+      // Render a compact reusable voice strip inside any container element
+      const renderVoiceStripInto = async (el, { key, label = '', recLabel = '录这句', onAfterChange } = {}) => {
+        if (!el || !key) return;
+        const isRecThis = NeneVoice.isRecording() && NeneVoice.getRecKey() === key;
+        const isPlayThis = NeneVoice.getPlayingKey() === key;
+        const memo = isRecThis ? null : await NeneVoice.getMemo(key);
+
+        if (isRecThis) {
+          el.innerHTML = `
+            <span class="vs-badge is-rec"><span class="vs-dot"></span>${NeneVoice.getElapsedStr()}</span>
+            <button type="button" class="vs-btn is-stop" data-act="stop-rec">■ 停止保存</button>
+          `;
+        } else if (memo && memo.blob) {
+          const playLbl = (isPlayThis && !NeneVoice.isPaused()) ? '⏸ 暂停' : '▶ 播放';
+          el.innerHTML = `
+            ${label ? `<span class="vs-badge">${label}</span>` : ''}
+            <button type="button" class="vs-btn ${isPlayThis ? 'is-active' : ''}" data-act="play">${playLbl}</button>
+            <button type="button" class="vs-btn is-stop" data-act="stop">■ 停止</button>
+            <button type="button" class="vs-btn ${NeneVoice.getRate() === 0.8 ? 'is-active' : ''}" data-act="rate">${NeneVoice.getRate()}x</button>
+            <button type="button" class="vs-btn ${NeneVoice.isLoop() ? 'is-active' : ''}" data-act="loop" title="循环跟读">🔁</button>
+            <button type="button" class="vs-btn" data-act="rerec" title="重录">↻</button>
+            <button type="button" class="vs-btn" data-act="del" title="删除">×</button>
+          `;
+        } else {
+          el.innerHTML = `
+            ${label ? `<span class="vs-badge">${label}</span>` : ''}
+            <button type="button" class="vs-btn is-rec-btn" data-act="rec">🎙 ${recLabel}</button>
+          `;
+        }
+
+        el.querySelectorAll('[data-act]').forEach((btn) => {
+          btn.onclick = async (e) => {
+            e.stopPropagation();
+            const act = btn.dataset.act;
+            if (act === 'rec' || act === 'rerec') {
+              await NeneVoice.startRecording(key, () => {
+                if (onAfterChange) onAfterChange();
+              });
+            } else if (act === 'stop-rec') {
+              NeneVoice.stopRecording();
+            } else if (act === 'play') {
+              await NeneVoice.togglePauseOrPlay(key);
+            } else if (act === 'stop') {
+              NeneVoice.stopPlayback();
+            } else if (act === 'rate') {
+              NeneVoice.toggleRate();
+            } else if (act === 'loop') {
+              NeneVoice.toggleLoop();
+            } else if (act === 'del') {
+              NeneVoice.stopPlayback();
+              await NeneVoice.deleteMemo(key);
+              if (onAfterChange) onAfterChange();
+            }
+          };
+        });
+      };
+
+      // Card Detail View voice strip updater
+      let activeDetailVoiceKey = '';
+      const updateDetailVoiceStrip = () => {
+        const el = document.getElementById('detailVoiceStrip');
+        if (!el || !activeDetailVoiceKey) return;
+        renderVoiceStripInto(el, {
+          key: activeDetailVoiceKey,
+          label: 'MY VOICE',
+          recLabel: '录我的发音',
+          onAfterChange: updateDetailVoiceStrip
+        });
+      };
+      NeneVoice.subscribe(updateDetailVoiceStrip);
+
+            ['detailSpecimenWord', 'detailScLead', 'detailScYou'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) {
           el.addEventListener('click', (e) => {
@@ -11536,6 +12033,8 @@
         const isSc = state.activeTrack === 'scenario';
         document.getElementById('detailDateStamp').textContent = item.date;
         document.getElementById('detailSpecimenWord').textContent = isSc ? (item.meaning || item.context || item.word) : item.word;
+        activeDetailVoiceKey = `card:${state.lang}:${isSc ? 'sc' : 'lex'}:${item.id || item.word}`;
+        updateDetailVoiceStrip();
         const imgEl = document.getElementById('detailSpecimenImg');
         const boxEl = imgEl.closest('.detail-specimen-box');
         if (boxEl) {
@@ -18127,7 +18626,7 @@
             try { segmenter = new Intl.Segmenter(locale, { granularity: 'word' }); } catch {}
           }
 
-          sentences.forEach((rawSent) => {
+          sentences.forEach((rawSent, sIdx) => {
             const sent = rawSent.trim();
             if (!sent) return;
             const rawPieces = [];
@@ -18156,6 +18655,7 @@
                 text: normalized,
                 clean: key,
                 sentence: sent,
+                sentIdx: sIdx,
                 repeatCount: seenCounts[key]
               });
             });
@@ -18425,6 +18925,7 @@
           const tok = tokens[wordIdx];
           targetWordEl.textContent = tok.text;
           targetWordEl.classList.remove('is-blur-2', 'is-blur-3', 'is-peeked');
+          if (typeof window.__refreshDeskVoiceStrip === 'function') window.__refreshDeskVoiceStrip();
           if (tok.repeatCount >= 3) targetWordEl.classList.add('is-blur-3');
           else if (tok.repeatCount === 2) targetWordEl.classList.add('is-blur-2');
           progressMetaEl.textContent = `P.${tok.page + 1}/${totalPages} · ${wordIdx}/${tokens.length}`;
@@ -19390,8 +19891,81 @@
         });
 
         // Synchronous iOS Safari-safe natural voice TTS
+        // Desk Sentence-by-Sentence Voice Strip (v2.9.0)
+        const deskVoiceStripEl = document.getElementById('deskVoiceStrip');
+        const btnDeskPlayPage = document.getElementById('btnDeskPlayPage');
+        const deskPlayPageVal = document.getElementById('deskPlayPageVal');
+        let lastDeskVoiceSentIdx = -1;
+
+        const getDeskSentenceInfo = () => {
+          if (!tokens.length || !currentPassage) return null;
+          const idx = Math.min(wordIdx, tokens.length - 1);
+          const tok = tokens[idx];
+          const sentIdx = typeof tok.sentIdx === 'number' ? tok.sentIdx : 0;
+          const maxSent = Math.max(...tokens.map((t) => (typeof t.sentIdx === 'number' ? t.sentIdx : 0)));
+          return {
+            key: `desk:${currentPassage.id}:s${sentIdx}`,
+            sentIdx,
+            totalSents: maxSent + 1
+          };
+        };
+
+        const updateDeskVoiceStrip = () => {
+          if (!deskVoiceStripEl) return;
+          const info = getDeskSentenceInfo();
+          if (!info) { deskVoiceStripEl.style.display = 'none'; return; }
+          deskVoiceStripEl.style.display = 'flex';
+          // Stop looping previous sentence automatically when moving to a new sentence
+          if (lastDeskVoiceSentIdx !== -1 && info.sentIdx !== lastDeskVoiceSentIdx) {
+            if (NeneVoice.isLoop() && NeneVoice.getPlayingKey() && NeneVoice.getPlayingKey().startsWith('desk:')) {
+              NeneVoice.stopPlayback();
+            }
+          }
+          lastDeskVoiceSentIdx = info.sentIdx;
+          renderVoiceStripInto(deskVoiceStripEl, {
+            key: info.key,
+            label: `S${info.sentIdx + 1}/${info.totalSents}`,
+            recLabel: '录这句',
+            onAfterChange: updateDeskVoiceStrip
+          });
+          if (deskPlayPageVal) {
+            deskPlayPageVal.textContent = NeneVoice.isChainActive() ? '■ STOP' : '▶';
+          }
+        };
+        NeneVoice.subscribe(updateDeskVoiceStrip);
+        NeneVoice.setRecStateHook((recording) => {
+          // Auto-mute Desk ambience while recording so mic captures clean voice
+          if (recording && ambienceGain && deskAudioCtx) {
+            ambienceGain.gain.setTargetAtTime(0.0001, deskAudioCtx.currentTime, 0.08);
+          } else if (!recording && ambienceEnabled && ambienceGain && deskAudioCtx) {
+            ambienceGain.gain.setTargetAtTime(0.075, deskAudioCtx.currentTime, 0.2);
+          }
+        });
+        window.__refreshDeskVoiceStrip = updateDeskVoiceStrip;
+
+        if (btnDeskPlayPage) {
+          btnDeskPlayPage.addEventListener('click', async () => {
+            if (NeneVoice.isChainActive()) {
+              NeneVoice.stopPlayback();
+              return;
+            }
+            if (!tokens.length || !currentPassage) return;
+            const curPage = getCurrentPageIndex();
+            const sentSet = new Set();
+            tokens.forEach((t) => {
+              if (t.page === curPage && typeof t.sentIdx === 'number') sentSet.add(t.sentIdx);
+            });
+            const keys = Array.from(sentSet).sort((a, b) => a - b).map((si) => `desk:${currentPassage.id}:s${si}`);
+            const ok = await NeneVoice.playChain(keys);
+            if (!ok) showDeskToast('这一页还没有录过句子');
+            else showDeskToast('▶ 正在连播本页已录句子');
+            if (menuPopover) menuPopover.classList.remove('is-open');
+          });
+        }
+
         btnSpeak.addEventListener('click', () => {
           if (!tokens.length || wordIdx >= tokens.length) return;
+          NeneVoice.stopPlayback();
           speakNatural(tokens[wordIdx].sentence || tokens[wordIdx].text, btnSpeak);
         });
 
@@ -19414,7 +19988,7 @@
 
         typeInput.addEventListener('input', (e) => {
           // Play quieter ./type.mp3 on every keystroke in Desk mode (including Korean/Japanese IME typing)
-          if (e && e.inputType !== 'deleteContentBackward' && e.inputType !== 'deleteContentForward') {
+          if (e && e.inputType !== 'deleteContentBackward' && e.inputType !== 'deleteContentForward' && !NeneVoice.isRecording()) {
             playSfx('type_soft', 0.28);
           }
           // Stay calm visually while user types; pen glides with ./write.mp3 once the word/phrase is completed
