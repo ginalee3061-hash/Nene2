@@ -1,6 +1,134 @@
 [
   {
     "lang": "ja",
+    "text": "余韻"
+  },
+  {
+    "lang": "ja",
+    "text": "コンサートの余韻に浸る。"
+  },
+  {
+    "lang": "ja",
+    "text": "1"
+  },
+  {
+    "lang": "ja",
+    "text": "レコード店にて"
+  },
+  {
+    "lang": "ja",
+    "text": "いらっしゃいませ。何かお探しですか？"
+  },
+  {
+    "lang": "ja",
+    "text": "雨の夜に合うジャズを探しています。"
+  },
+  {
+    "lang": "ko",
+    "text": "성의 없다"
+  },
+  {
+    "lang": "ko",
+    "text": "성의 없는 선물은 차라리 안 주는 게 나아."
+  },
+  {
+    "lang": "ko",
+    "text": "깨어 있다"
+  },
+  {
+    "lang": "ko",
+    "text": "커피를 너무 많이 마셔서 아직도 깨어 있어."
+  },
+  {
+    "lang": "ko",
+    "text": "어떻게 살아야 할지"
+  },
+  {
+    "lang": "ko",
+    "text": "이제 어떻게 살아야 할지 모르겠어."
+  },
+  {
+    "lang": "ko",
+    "text": "여운"
+  },
+  {
+    "lang": "ko",
+    "text": "영화가 끝나고도 긴 여운이 남았다."
+  },
+  {
+    "lang": "ko",
+    "text": "그래도 챙겨준 건데 그냥 받아~"
+  },
+  {
+    "lang": "ko",
+    "text": "난 성의 없는 선물은 차라리 안 받는 게 편해."
+  },
+  {
+    "lang": "ko",
+    "text": "어제 늦게 잤어? 피곤해 보이네."
+  },
+  {
+    "lang": "ko",
+    "text": "응, 원래 일찍 자려고 했는데 핸드폰 보다가 새벽까지 깨어 있었어."
+  },
+  {
+    "lang": "ko",
+    "text": "나 진짜 얼어 죽겠어."
+  },
+  {
+    "lang": "ko",
+    "text": "그러니까. 나 지금 이불 속에서 나오기 싫어."
+  },
+  {
+    "lang": "ko",
+    "text": "오늘 저녁에 카페에서 만날까요?"
+  },
+  {
+    "lang": "ko",
+    "text": "비가 많이 와서 내일로 미루는 게 어때요?"
+  },
+  {
+    "lang": "en",
+    "text": "Rain check"
+  },
+  {
+    "lang": "en",
+    "text": "Can I take a rain check on dinner tonight?"
+  },
+  {
+    "lang": "en",
+    "text": "Serendipity"
+  },
+  {
+    "lang": "en",
+    "text": "Meeting my old mentor in Kyoto was pure serendipity."
+  },
+  {
+    "lang": "en",
+    "text": "Mull over"
+  },
+  {
+    "lang": "en",
+    "text": "Give me the weekend to mull over the offer."
+  },
+  {
+    "lang": "en",
+    "text": "Stuck on the train, 40 min late…"
+  },
+  {
+    "lang": "en",
+    "text": "No rush at all—let’s take a rain check if tonight gets too late."
+  },
+  {
+    "lang": "en",
+    "text": "Should we ship this draft today?"
+  },
+  {
+    "lang": "en",
+    "text": "I want to mull over the contrast ratio overnight before locking it."
+  },
+  {
+    "lang": "ja",
     "text": "よろしくお願いします"
   },
   {
@@ -14,9 +142,5 @@
   {
     "lang": "ko",
     "text": "천천히 말해 주세요"
-  },
-  {
-    "lang": "en",
-    "text": "Serendipity"
   }
 ]
