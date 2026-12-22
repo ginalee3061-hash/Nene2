@@ -8358,6 +8358,391 @@
       #deskReadSheet { width: min(860px, 80vw) !important; }
       .overdub-modal { max-width: 600px !important; }
     }
+
+    /* === V3.3.0: R3 LONG WORD WRAP, HABIT ANCHOR, BEFORE/AFTER SLIP & VOICE CAPSULE === */
+    .letter-blanks-row {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      justify-content: center !important;
+      align-items: center !important;
+      gap: 6px !important;
+      max-width: min(100%, 460px);
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .letter-blanks-row.is-long-word .letter-slot {
+      width: clamp(26px, 7.2vw, 36px) !important;
+      height: clamp(36px, 9.2vw, 44px) !important;
+      font-size: clamp(14px, 3.8vw, 18px) !important;
+    }
+
+    /* Cold Splash Identity Sentence */
+    .ncs-identity-line {
+      margin-top: 14px;
+      font-family: 'Noto Serif SC', Georgia, serif;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      color: rgba(246, 244, 239, 0.84);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+      text-align: center;
+      max-width: 280px;
+      line-height: 1.5;
+      min-height: 19px;
+    }
+    .ncs-identity-line.is-show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Home Quiet Habit Anchor Line */
+    .home-habit-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%);
+      z-index: 24;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: min(88vw, 420px);
+      padding: 6px 12px 6px 14px;
+      border-radius: 999px;
+      background: rgba(251, 248, 242, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(37, 35, 32, 0.1);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      color: #2D2A24;
+      font-family: 'Noto Serif SC', Georgia, serif;
+      font-size: 12px;
+      line-height: 1.35;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .home-habit-bar:hover { background: rgba(251, 248, 242, 0.92); }
+    .home-habit-go {
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: min(72vw, 340px);
+      text-align: left;
+      font-family: inherit;
+      font-size: inherit;
+      color: #2D2A24;
+    }
+    .home-habit-go.is-empty { color: #7C776E; font-style: italic; }
+    .home-habit-edit-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #7C776E;
+      flex-shrink: 0;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .home-habit-edit-btn:hover { background: rgba(37, 35, 32, 0.08); color: #18191C; }
+
+    /* Single-layer Habit Anchor Modal */
+    .habit-modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 9600;
+      background: rgba(18, 19, 22, 0.52);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .habit-modal-mask.is-open { display: flex; }
+    .habit-modal-card {
+      width: 100%;
+      max-width: 410px;
+      background: #F6F2E9;
+      color: #252320;
+      border: 1px solid rgba(37, 35, 32, 0.14);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .habit-presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .habit-preset-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      background: rgba(37, 35, 32, 0.06);
+      color: #4A463E;
+      border: 1px solid rgba(37, 35, 32, 0.1);
+      cursor: pointer;
+    }
+    .habit-preset-chip:hover { background: rgba(37, 35, 32, 0.12); }
+    .habit-field-lbl {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: #7C776E;
+      margin-bottom: 4px;
+      display: block;
+    }
+    .habit-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(37, 35, 32, 0.15);
+      background: #FDFBF7;
+      color: #18191C;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .habit-input:focus { border-color: #6B5C3E; }
+    .habit-target-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .habit-target-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      background: #ECE7DC;
+      color: #4A463E;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .habit-target-pill.is-active {
+      background: #2D2A24;
+      color: #F9E6AC;
+    }
+
+    /* Before / After Paper Slip */
+    .ba-slip {
+      background: #F7F3E9;
+      color: #252320;
+      border: 1px solid rgba(37, 35, 32, 0.14);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+    .ba-slip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      color: #7C776E;
+    }
+    .ba-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+    .ba-row.is-then {
+      background: rgba(37, 35, 32, 0.04);
+      color: #827C71;
+      font-size: 12.5px;
+      line-height: 1.48;
+    }
+    .ba-row.is-now {
+      background: rgba(142, 168, 142, 0.14);
+      color: #1D1B18;
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+    .ba-hl {
+      background: rgba(142, 168, 142, 0.34);
+      color: #1B2A1B;
+      padding: 0 3px;
+      border-radius: 4px;
+    }
+    .ba-summary {
+      font-size: 11.5px;
+      color: #4E5E49;
+      line-height: 1.45;
+      padding-top: 2px;
+    }
+    .ba-quiet-note {
+      font-size: 11.5px;
+      color: rgba(246, 244, 239, 0.65);
+      text-align: center;
+      padding: 6px 4px;
+    }
+    .ba-quiet-note.is-light { color: #7C776E; text-align: left; }
+
+    /* Detail Progress Compare Foldout */
+    .detail-prog-fold-btn {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: #5C564A;
+      background: rgba(37, 35, 32, 0.05);
+      border: 1px solid rgba(37, 35, 32, 0.1);
+      border-radius: 999px;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .detail-prog-fold-btn:hover { background: rgba(37, 35, 32, 0.1); }
+    .detail-prog-fold-body {
+      margin-top: 8px;
+      display: none;
+    }
+    .detail-prog-fold-body.is-open { display: block; }
+
+    /* Voice Capsule Dual-Track Card */
+    .vc-sub-hint {
+      font-size: 10.5px;
+      color: #7C776E;
+      margin-top: 4px;
+      width: 100%;
+      text-align: center;
+    }
+    .vc-panel {
+      width: 100%;
+      margin-top: 8px;
+      background: #F6F2E9;
+      color: #252320;
+      border: 1px solid rgba(37, 35, 32, 0.14);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      text-align: left;
+    }
+    .vc-track-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(37, 35, 32, 0.04);
+    }
+    .vc-track-row.is-playing {
+      background: rgba(142, 168, 142, 0.22);
+      color: #1B2A1B;
+    }
+    .vc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .vc-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #2D2A24;
+      color: #F9E6AC;
+      cursor: pointer;
+    }
+    .vc-btn.is-ghost {
+      background: rgba(37, 35, 32, 0.08);
+      color: #2D2A24;
+    }
+    .vc-btn.is-active {
+      background: #4A6B46;
+      color: #FDFBF7;
+    }
+    .vc-note-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px dashed rgba(37, 35, 32, 0.2);
+      background: transparent;
+      font-size: 12px;
+      color: #252320;
+      padding: 4px 2px;
+      outline: none;
+    }
+
+    /* Desk READ Voice Capsule Edge Slip */
+    .desk-vc-slip {
+      position: fixed;
+      right: 16px;
+      bottom: 84px;
+      z-index: 4200;
+      max-width: min(88vw, 310px);
+      background: #F6F1E6;
+      color: #252320;
+      border: 1px solid rgba(37, 35, 32, 0.16);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transform: translateX(120%);
+      opacity: 0;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    .desk-vc-slip.is-open {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    /* Weekly Report Extra Cards (Step 5) */
+    .wkf-extra-stack {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wkf-habit-check {
+      background: rgba(37, 35, 32, 0.05);
+      border: 1px solid rgba(37, 35, 32, 0.1);
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: #2D2A24;
+    }
+    .wkf-habit-check-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .wkf-mini-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      background: #2D2A24;
+      color: #F9E6AC;
+      cursor: pointer;
+    }
+    .wkf-mini-pill.is-ghost {
+      background: rgba(37, 35, 32, 0.08);
+      color: #2D2A24;
+    }
   </style>
 </head>
 <body>
@@ -8397,6 +8782,7 @@
           <span id="ncsStatusText">OPENING</span>
           <span id="ncsStatusPct">00%</span>
         </div>
+        <div class="ncs-identity-line" id="ncsIdentityLine"></div>
       </div>
     </div>
   </section>
@@ -8495,7 +8881,12 @@
       </button>
 
       <div class="step-banner">
-        <span id="step-text" class="mono">TAP A 3D CASSETTE</span>
+        <span id="step-text" class="mono">点一下选中磁带</span>
+      </div>
+
+      <div class="home-habit-bar" id="homeHabitBar">
+        <button type="button" class="home-habit-go" id="btnHomeHabitGo">设置一个顺手暗号</button>
+        <button type="button" class="home-habit-edit-btn" id="btnHomeHabitEdit" title="编辑习惯暗号" aria-label="编辑习惯暗号">✎</button>
       </div>
     </section>
 
@@ -8691,6 +9082,17 @@
                 <div class="wkf-ks-note" id="wkfKsNoteText">安静走完这一周，本身就是很好的答案。</div>
                 <div class="wkf-ks-next" id="wkfKsNextBox" style="display:none;"></div>
               </div>
+              <div class="wkf-extra-stack" id="wkfExtraStack">
+                <div id="wkfBeforeAfterSlot"></div>
+                <div id="wkfVoiceCapsuleSlot"></div>
+                <div class="wkf-habit-check" id="wkfHabitCheckBox">
+                  <span id="wkfHabitCheckText">这周这个暗号顺手吗？</span>
+                  <div class="wkf-habit-check-btns">
+                    <button type="button" class="wkf-mini-pill" id="btnWkfHabitKeep">继续沿用</button>
+                    <button type="button" class="wkf-mini-pill is-ghost" id="btnWkfHabitEdit">微调一下</button>
+                  </div>
+                </div>
+              </div>
             </section>
           </main>
 
@@ -8825,6 +9227,7 @@
           <div>
             <div class="mono" style="font-size:9.5px;color:#6E695E;letter-spacing:0.12em;">CHALLENGE ARCHIVE</div>
             <div style="font-size:11px;color:#8D8779;" id="detailChallengeHint">Tap a lit circle to inspect record</div>
+            <div id="detailProgFoldWrap"></div>
           </div>
           <div class="detail-challenge-circles" id="detailChallengeCircles"></div>
         </div>
@@ -9152,6 +9555,14 @@
                   <img class="img-thumb" alt="Preview" />
                   <span class="img-clear" title="Remove">×</span>
                 </button>
+              </div>
+
+              <div class="card-row" id="lxKanaRow">
+                <div class="row-head-inline">
+                  <span class="field-tag mono">かな / 读音</span>
+                  <span class="opt-pill mono">OPTIONAL · JA</span>
+                </div>
+                <input id="lx-kana" type="text" class="clean-input" placeholder="よいん（日语选填，用于かな打字匹配）" autocomplete="off" />
               </div>
 
               <div class="card-row">
@@ -9746,8 +10157,9 @@
     (() => {
       const STORAGE_KEY = 'nene_3d_deck_v3';
       const DATA_VERSION_KEY = 'app_data_version';
-      const APP_VERSION = 'v3.2.1';
-      const CURRENT_DATA_VERSION = '3.2.0';
+      const APP_VERSION = 'v3.3.0';
+      const CURRENT_DATA_VERSION = '3.3.0';
+      const VOICE_COMPARE_MIN_DAYS = 3;
       const NENE_BADGE_ALBEDO_SRC = './assets/badges/badge.png';
       const NENE_BADGE_NORMAL_SRC = './assets/badges/badge_normal.png';
 
@@ -9771,7 +10183,7 @@
           ]
         },
         ja: {
-          lexicon: [{ id: 'ja-lx-1', date: 'DECEMBER, 14TH', word: '余韻', meaning: 'Lingering resonance after a sound or moment ends', context: 'コンサートの余韻に浸る。', notes: 'Used for music, films, and quiet aftertastes.', photo: '', tests: 0, lastRate: 0, clue: 'Two kanji: よ + いん (lingering echo).' }],
+          lexicon: [{ id: 'ja-lx-1', date: 'DECEMBER, 14TH', word: '余韻', kana: 'よいん', meaning: 'Lingering resonance after a sound or moment ends', context: 'コンサートの余韻に浸る。', notes: 'Used for music, films, and quiet aftertastes.', photo: '', tests: 0, lastRate: 0, clue: 'Two kanji: よ + いん (lingering echo).' }],
           scenario: [{ id: 'ja-sc-1', date: 'DECEMBER, 15TH', word: 'いらっしゃいませ。何かお探しですか？', meaning: '雨の夜に合うジャズを探しています。', context: '雨の夜に合うジャズを探しています。', notes: 'Soft polite request with 〜を探しています.', photo: '', tests: 0, lastRate: 0, r1Prompt: '店員：「いらっしゃいませ。何かお探しですか？」', r1Before: '雨の夜に合う一枚を', r1After: '。', r1Answer: '探しています', r2Prompt: '店員：「静かなピアノ系はいかがですか？」', r2Before: 'はい、少し', r2After: '試聴できますか？', r2Answer: 'だけ', r3Before: 'とてもいい', r3After: 'が残りますね。', r3Answer: '余韻' }]
         },
         ko: {
@@ -9796,7 +10208,15 @@
           deskActiveId: null,
           deskPrefs: { tool: 'hb', lighting: 'auto', camera: 'desk', ambience: false },
           apiConfig: { provider: 'gemini', baseUrl: '', model: 'gemini-2.5-flash', apiKey: '' },
-          ghTtsConfig: { repo: '', branch: 'main', token: '', lastHash: '' }
+          ghTtsConfig: { repo: '', branch: 'main', token: '', lastHash: '' },
+          habitAnchor: {
+            enabled: true,
+            when: '',
+            actionLabel: '',
+            targetAction: 'desk_read',
+            identityByLang: { en: '', ja: '', ko: '' },
+            updatedAt: 0
+          }
         };
         if (!rawState || typeof rawState !== 'object') return base;
         const s = Object.assign({}, base, rawState);
@@ -9865,6 +10285,46 @@
             kSc.context = kSc.meaning;
           }
         } catch {}
+        if (!s.habitAnchor || typeof s.habitAnchor !== 'object') {
+          s.habitAnchor = { enabled: true, when: '', actionLabel: '', targetAction: 'desk_read', identityByLang: { en: '', ja: '', ko: '' }, updatedAt: 0 };
+        }
+        if (typeof s.habitAnchor.enabled !== 'boolean') s.habitAnchor.enabled = true;
+        if (typeof s.habitAnchor.when !== 'string') s.habitAnchor.when = '';
+        if (typeof s.habitAnchor.actionLabel !== 'string') s.habitAnchor.actionLabel = '';
+        if (!['side_a', 'side_b', 'desk_read', 'vocab_review'].includes(s.habitAnchor.targetAction)) s.habitAnchor.targetAction = 'desk_read';
+        if (!s.habitAnchor.identityByLang || typeof s.habitAnchor.identityByLang !== 'object') {
+          s.habitAnchor.identityByLang = { en: '', ja: '', ko: '' };
+        }
+        ['en', 'ja', 'ko'].forEach((lng) => {
+          if (typeof s.habitAnchor.identityByLang[lng] !== 'string') s.habitAnchor.identityByLang[lng] = '';
+          const migrateCardList = (arr) => (arr || []).forEach((it) => {
+            if (!it || typeof it !== 'object') return;
+            if (typeof it.kana !== 'string') it.kana = (lng === 'ja' && it.word === '余韻') ? 'よいん' : '';
+            if (!Array.isArray(it.progressLog)) {
+              it.progressLog = [];
+              if (Array.isArray(it.attemptLogs) && it.attemptLogs.length) {
+                const ordered = [...it.attemptLogs].reverse();
+                ordered.forEach((lg, i) => {
+                  const txt = String(lg.userAnswer || it.meaning || it.word || '').trim();
+                  if (!txt) return;
+                  it.progressLog.push({
+                    id: `att_mig_${i}_${lg.ts || Date.now()}`,
+                    createdAt: Number(lg.ts) || Date.now(),
+                    mode: 'deep',
+                    userText: txt,
+                    hintUsed: false,
+                    stuckNote: String(lg.coreDiff || '').slice(0, 80),
+                    isBaseline: i === 0
+                  });
+                });
+              }
+            } else if (it.progressLog.length && !it.progressLog.some(e => e && e.isBaseline)) {
+              it.progressLog[0].isBaseline = true;
+            }
+          });
+          migrateCardList(s.archives[lng].lexicon);
+          migrateCardList(s.archives[lng].scenario);
+        });
         s.app_data_version = CURRENT_DATA_VERSION;
         return s;
       };
@@ -10568,6 +11028,22 @@
         const raycaster = new THREE.Raycaster();
         const mouseNDC = new THREE.Vector2();
 
+        const updateStepBannerGuide = (nextState) => {
+          if (!stepBanner || !stepText) return;
+          if (nextState === 'IDLE') {
+            stepText.textContent = '点一下选中磁带';
+            stepBanner.style.opacity = '1';
+          } else if (nextState === 'FLOATING') {
+            stepText.textContent = '再点放入卡座';
+            stepBanner.style.opacity = '1';
+          } else if (nextState === 'INSERTED_OPEN') {
+            stepText.textContent = '再点合盖播放';
+            stepBanner.style.opacity = '1';
+          } else {
+            stepBanner.style.opacity = '0';
+          }
+        };
+
         const selectOrAdvanceTape = (idx) => {
           const tapeObj = cassetteObjects[idx];
           playSfx('clack');
@@ -10578,7 +11054,7 @@
             tapeObj.targetPos.set(0, 1.55, 0.68);
             tapeObj.targetRot.set(0.32, -0.16, -0.08);
             targetLidAngle = 0.88;
-            if (stepBanner) stepBanner.style.opacity = '0';
+            updateStepBannerGuide('FLOATING');
             return;
           }
           if (appState === 'FLOATING' && selectedTapeIdx !== idx) {
@@ -10588,14 +11064,14 @@
             selectedTapeIdx = idx;
             tapeObj.targetPos.set(0, 1.55, 0.68);
             tapeObj.targetRot.set(0.32, -0.16, -0.08);
-            if (stepBanner) stepBanner.style.opacity = '0';
+            updateStepBannerGuide('FLOATING');
             return;
           }
           if (appState === 'FLOATING' && selectedTapeIdx === idx) {
             appState = 'INSERTED_OPEN';
             tapeObj.targetPos.set(0, 0.56, -1.10);
             tapeObj.targetRot.set(0, 0, 0);
-            if (stepBanner) stepBanner.style.opacity = '0';
+            updateStepBannerGuide('INSERTED_OPEN');
           }
         };
 
@@ -10644,8 +11120,7 @@
             setTimeout(() => { targetLidAngle = 0; }, 320);
             selectedTapeIdx = null;
             appState = 'IDLE';
-            stepText.textContent = 'TAP A 3D CASSETTE';
-            if (stepBanner) stepBanner.style.opacity = '1';
+            updateStepBannerGuide('IDLE');
           }, 300);
         };
 
@@ -10760,6 +11235,8 @@
       const panelScenario = document.getElementById('panel-scenario');
       const panelLexicon = document.getElementById('panel-lexicon');
       const lxWord = document.getElementById('lx-word');
+      const lxKana = document.getElementById('lx-kana');
+      const lxKanaRow = document.getElementById('lxKanaRow');
       const lxMeaning = document.getElementById('lx-meaning');
       const lxExample = document.getElementById('lx-example');
       const clozeHelper = document.getElementById('cloze-helper');
@@ -10923,6 +11400,8 @@
         scTheirs.value = ''; scTheirs.style.height = 'auto';
         scReply.value = ''; scReply.style.height = 'auto';
         lxWord.value = '';
+        if (lxKana) lxKana.value = '';
+        if (lxKanaRow) lxKanaRow.style.display = state.lang === 'ja' ? 'block' : 'none';
         lxMeaning.value = '';
         lxExample.value = ''; lxExample.style.height = 'auto';
         sharedDiary.value = '';
@@ -10974,6 +11453,8 @@
           scReply.value = item.meaning || item.context || '';
         } else {
           lxWord.value = item.word || '';
+          if (lxKana) lxKana.value = item.kana || '';
+          if (lxKanaRow) lxKanaRow.style.display = state.lang === 'ja' ? 'block' : 'none';
           lxMeaning.value = item.meaning || '';
           lxExample.value = item.context || '';
         }
@@ -11051,6 +11532,7 @@
           const existing = list.find((it) => it.id === editingCardRef.itemId);
           if (existing) {
             existing.word = mainVal;
+            if (editingCardRef.trackKey === 'lexicon' && lxKana) existing.kana = lxKana.value.trim();
             existing.meaning = meaningVal;
             existing.context = contextVal;
             existing.notes = diaryVal;
@@ -11083,7 +11565,9 @@
           createdAt: Date.now(),
           date: formatCardDate(new Date()),
           word: mainVal,
+          kana: (trackKey === 'lexicon' && lxKana) ? lxKana.value.trim() : '',
           meaning: meaningVal,
+          progressLog: [],
           context: contextVal,
           notes: diaryVal || 'Added to magnetic archive.',
           photo: attachedDataUrl || '',
@@ -11303,7 +11787,7 @@
             btnRunApi.textContent = '整理中…';
             try {
               const aiReply = await callUserAiApi(prompt);
-              pasteInput.value = aiReply;
+              pasteBox.value = aiReply;
               if (tryParseAndShow(aiReply, false)) {
                 playSfx('tick');
                 showOdToast('✨ AI 已整理完成');
@@ -11964,7 +12448,7 @@
               add(lang, it.context);
             }
           });
-          (bucket.scenarios || []).forEach((it) => {
+          (bucket.scenario || []).forEach((it) => {
             if (!it) return;
             add(lang, it.word);
             add(lang, it.meaning);
@@ -12194,14 +12678,124 @@
           return dbPromise;
         };
 
-        const putMemo = async (key, blob) => {
+        const getAllMemos = async () => {
+          try {
+            const db = await openDb();
+            return new Promise((resolve) => {
+              const tx = db.transaction(STORE, 'readonly');
+              const req = tx.objectStore(STORE).getAll();
+              req.onsuccess = () => resolve(req.result || []);
+              req.onerror = () => resolve([]);
+            });
+          } catch { return []; }
+        };
+
+        const putRawRecord = async (rec) => {
           const db = await openDb();
           return new Promise((resolve, reject) => {
             const tx = db.transaction(STORE, 'readwrite');
-            tx.objectStore(STORE).put({ key, blob, mime: blob.type || 'audio/mp4', size: blob.size || 0, updatedAt: Date.now() });
+            tx.objectStore(STORE).put(rec);
             tx.oncomplete = () => { refreshSettingsStats(); resolve(true); };
             tx.onerror = () => reject(tx.error);
           });
+        };
+
+        const putMemo = async (key, blob, meta = {}) => {
+          const now = Date.now();
+          const baseKey = `${key}::baseline`;
+          const existingBase = await getMemo(baseKey);
+          const existingCur = await getMemo(key);
+          const source = meta.source || (String(key).startsWith('desk:') ? 'desk_read' : 'detail_memo');
+          const durationMs = Number(meta.durationMs) || 0;
+
+          if (!existingBase) {
+            if (existingCur && existingCur.blob) {
+              await putRawRecord({
+                ...existingCur,
+                key: baseKey,
+                createdAt: existingCur.createdAt || existingCur.updatedAt || (now - 1000),
+                source: existingCur.source || source,
+                role: 'baseline',
+                durationMs: existingCur.durationMs || 0,
+                selfNote: existingCur.selfNote || ''
+              });
+            } else {
+              await putRawRecord({
+                key: baseKey,
+                blob,
+                mime: blob.type || 'audio/mp4',
+                size: blob.size || 0,
+                createdAt: now,
+                updatedAt: now,
+                source,
+                role: 'baseline',
+                durationMs,
+                selfNote: ''
+              });
+            }
+          }
+
+          await putRawRecord({
+            key,
+            blob,
+            mime: blob.type || 'audio/mp4',
+            size: blob.size || 0,
+            createdAt: now,
+            updatedAt: now,
+            source,
+            role: 'latest',
+            durationMs,
+            selfNote: (existingCur && existingCur.selfNote) ? existingCur.selfNote : ''
+          });
+          return true;
+        };
+
+        const getVoiceCapsule = async (key) => {
+          if (!key) return { baseline: null, latest: null, pinned: null, hasGap: false, gapDays: 0, hasAny: false, count: 0 };
+          const [latest, baseline, pinned] = await Promise.all([
+            getMemo(key),
+            getMemo(`${key}::baseline`),
+            getMemo(`${key}::pinned`)
+          ]);
+          const validBase = (baseline && baseline.blob) ? baseline : null;
+          const validLatest = (latest && latest.blob) ? latest : null;
+          const validPinned = (pinned && pinned.blob) ? pinned : null;
+          const baseTs = validBase ? (validBase.createdAt || validBase.updatedAt || 0) : 0;
+          const latestTs = validLatest ? (validLatest.createdAt || validLatest.updatedAt || 0) : 0;
+          const gapMs = (validBase && validLatest && latestTs > baseTs) ? (latestTs - baseTs) : 0;
+          const gapDays = Math.floor(gapMs / 86400000);
+          const hasGap = Boolean(validBase && validLatest && gapMs >= VOICE_COMPARE_MIN_DAYS * 86400000);
+          const count = (validBase ? 1 : 0) + (validLatest && latestTs !== baseTs ? 1 : 0);
+          return {
+            baseline: validBase,
+            latest: validLatest,
+            pinned: validPinned,
+            hasGap,
+            gapDays,
+            hasAny: Boolean(validBase || validLatest),
+            count
+          };
+        };
+
+        const updateMemoNote = async (key, selfNote) => {
+          const cur = await getMemo(key);
+          if (!cur) return false;
+          cur.selfNote = String(selfNote || '').slice(0, 120);
+          await putRawRecord(cur);
+          return true;
+        };
+
+        const togglePinMemo = async (key) => {
+          const pinKey = `${key}::pinned`;
+          const existingPin = await getMemo(pinKey);
+          if (existingPin) {
+            await deleteMemo(pinKey);
+            return false;
+          }
+          const latest = await getMemo(key);
+          if (!latest || !latest.blob) return false;
+          await putRawRecord({ ...latest, key: pinKey, role: 'pinned' });
+          return true;
         };
 
         const getMemo = async (key) => {
@@ -12423,10 +13017,11 @@
             }
             const finishedKey = recKey;
             const cb = recOnFinish;
+            const durationMs = recStartedAt ? Math.max(0, Date.now() - recStartedAt) : 0;
             mediaRecorder = null; recKey = null; recChunks = []; recOnFinish = null;
             try { if (typeof onRecStateChange === 'function') onRecStateChange(false); } catch {}
             if (blob.size > 0 && finishedKey) {
-              await putMemo(finishedKey, blob);
+              await putMemo(finishedKey, blob, { durationMs });
               if (typeof toast === 'function') toast('🎙 录音已保存');
             } else {
               if (typeof toast === 'function') toast('录音时间太短，请重试');
@@ -12451,9 +13046,51 @@
         };
 
         const toggleRate = () => {
-          playbackRate = playbackRate === 1.0 ? 0.8 : 1.0;
+          playbackRate = playbackRate === 1.0 ? 0.85 : 1.0;
           if (activeAudio) activeAudio.playbackRate = playbackRate;
           notify();
+        };
+
+        let capsuleTimer = null;
+        const playVoiceCapsuleAB = async (key, { onPhase, onDone } = {}) => {
+          stopPlayback();
+          if (capsuleTimer) { clearTimeout(capsuleTimer); capsuleTimer = null; }
+          const cap = await getVoiceCapsule(key);
+          if (!cap.baseline || !cap.latest) {
+            if (onDone) onDone(false);
+            return false;
+          }
+          const playOnce = (recKeyTarget, phaseName) => new Promise(async (resolve) => {
+            if (onPhase) onPhase(phaseName);
+            const memo = await getMemo(recKeyTarget);
+            if (!memo || !memo.blob) { resolve(false); return; }
+            const url = URL.createObjectURL(memo.blob);
+            const audio = new Audio(url);
+            audio.playbackRate = playbackRate;
+            activeAudio = audio;
+            activeAudioUrl = url;
+            playingKey = recKeyTarget;
+            isPaused = false;
+            notify();
+            audio.onended = () => {
+              if (activeAudio === audio) {
+                try { URL.revokeObjectURL(url); } catch {}
+                activeAudio = null; activeAudioUrl = ''; playingKey = null;
+              }
+              resolve(true);
+            };
+            audio.onerror = () => resolve(false);
+            try { await audio.play(); } catch { resolve(false); }
+          });
+          await playOnce(`${key}::baseline`, 'then');
+          if (onPhase) onPhase('gap');
+          await new Promise((res) => { capsuleTimer = setTimeout(res, 600); });
+          capsuleTimer = null;
+          await playOnce(key, 'now');
+          if (onPhase) onPhase('idle');
+          notify();
+          if (onDone) onDone(true);
+          return true;
         };
 
         const toggleLoop = () => {
@@ -12482,7 +13119,8 @@
         refreshSettingsStats();
 
         return {
-          getMemo, deleteMemo, clearAll, getStats, refreshSettingsStats,
+          getMemo, getAllMemos, deleteMemo, clearAll, getStats, refreshSettingsStats,
+          getVoiceCapsule, updateMemoNote, togglePinMemo, playVoiceCapsuleAB,
           startRecording, stopRecording, togglePauseOrPlay, playKey, playChain, stopPlayback,
           toggleRate, toggleLoop, subscribe, getElapsedStr,
           setRecStateHook: (fn) => { onRecStateChange = fn; },
@@ -12535,6 +13173,55 @@
           `;
         }
 
+        // Time-Gap Voice Capsule UI (Detail & inline strips)
+        const cap = isRecThis ? null : await NeneVoice.getVoiceCapsule(key);
+        if (cap && cap.hasGap && !isRecThis) {
+          const abBtn = document.createElement('button');
+          abBtn.type = 'button';
+          abBtn.className = 'vs-btn ' + (el.dataset.vcOpen === '1' ? 'is-active' : '');
+          abBtn.dataset.act = 'toggle-ab';
+          abBtn.textContent = 'A → B';
+          el.appendChild(abBtn);
+
+          if (el.dataset.vcOpen === '1') {
+            const fmtDur = (ms) => {
+              const s = Math.max(1, Math.round((ms || 0) / 1000));
+              return `0:${String(s).padStart(2, '0')}`;
+            };
+            const baseDays = Math.max(1, Math.floor((Date.now() - (cap.baseline.createdAt || cap.baseline.updatedAt || Date.now())) / 86400000));
+            const latestDays = Math.floor((Date.now() - (cap.latest.createdAt || cap.latest.updatedAt || Date.now())) / 86400000);
+            const panel = document.createElement('div');
+            panel.className = 'vc-panel';
+            panel.innerHTML = `
+              <div class="vc-track-row" data-vc-row="then">
+                <span><strong>Then</strong> · ${baseDays} 天前 · ${fmtDur(cap.baseline.durationMs)}</span>
+                <button type="button" class="vc-btn is-ghost" data-act="play-base">▶ 听旧声</button>
+              </div>
+              <div class="vc-track-row" data-vc-row="now">
+                <span><strong>Now</strong> · ${latestDays === 0 ? '今天' : `${latestDays} 天前`} · ${fmtDur(cap.latest.durationMs)}</span>
+                <button type="button" class="vc-btn is-ghost" data-act="play-now">▶ 听新声</button>
+              </div>
+              <div class="vc-controls">
+                <button type="button" class="vc-btn" data-act="play-ab">▶ 连播 A → B</button>
+                <button type="button" class="vc-btn is-ghost ${NeneVoice.getRate() === 0.85 ? 'is-active' : ''}" data-act="rate">${NeneVoice.getRate()}x</button>
+                <button type="button" class="vc-btn is-ghost ${cap.pinned ? 'is-active' : ''}" data-act="pin">${cap.pinned ? '📌 已钉住' : '📌 钉住'}</button>
+              </div>
+              <input type="text" class="vc-note-input" data-vc-note="1" value="${String(cap.latest.selfNote || '').replace(/"/g, '&quot;')}" placeholder="听后感（可选，如：尾音放松多了）…" />
+            `;
+            el.appendChild(panel);
+            const noteInp = panel.querySelector('[data-vc-note="1"]');
+            if (noteInp) {
+              noteInp.onclick = (ev) => ev.stopPropagation();
+              noteInp.onchange = () => { NeneVoice.updateMemoNote(key, noteInp.value.trim()); };
+            }
+          }
+        } else if (cap && cap.hasAny && !cap.hasGap && !isRecThis && el.classList.contains('is-detail')) {
+          const hint = document.createElement('div');
+          hint.className = 'vc-sub-hint';
+          hint.textContent = '已留存初声，隔几天再录一次就能听出变化';
+          el.appendChild(hint);
+        }
+
         el.querySelectorAll('[data-act]').forEach((btn) => {
           btn.onclick = async (e) => {
             e.stopPropagation();
@@ -12547,6 +13234,24 @@
               NeneVoice.stopRecording();
             } else if (act === 'play') {
               await NeneVoice.togglePauseOrPlay(key);
+            } else if (act === 'play-base') {
+              await NeneVoice.playKey(`${key}::baseline`, false);
+            } else if (act === 'play-now') {
+              await NeneVoice.playKey(key, false);
+            } else if (act === 'play-ab') {
+              await NeneVoice.playVoiceCapsuleAB(key, {
+                onPhase: (ph) => {
+                  el.querySelectorAll('[data-vc-row]').forEach(r => r.classList.remove('is-playing'));
+                  const targetRow = el.querySelector(`[data-vc-row="${ph}"]`);
+                  if (targetRow) targetRow.classList.add('is-playing');
+                }
+              });
+            } else if (act === 'toggle-ab') {
+              el.dataset.vcOpen = el.dataset.vcOpen === '1' ? '0' : '1';
+              renderVoiceStripInto(el, { key, label, recLabel, onAfterChange });
+            } else if (act === 'pin') {
+              await NeneVoice.togglePinMemo(key);
+              renderVoiceStripInto(el, { key, label, recLabel, onAfterChange });
             } else if (act === 'stop') {
               NeneVoice.stopPlayback();
             } else if (act === 'rate') {
@@ -12894,6 +13599,88 @@
       document.getElementById('btnTrackInspect').addEventListener('click', () => openDetailView());
       document.getElementById('btnTrackTest').addEventListener('click', () => startTestSession());
 
+
+      /* =======================================================================
+         MODULE 3: BEFORE / AFTER PROGRESS LOG & PAPER SLIP ENGINE
+         ======================================================================= */
+      const appendProgressEntry = (item, { mode = 'attempt', userText = '', hintUsed = false, stuckNote = '' } = {}) => {
+        if (!item) return null;
+        const txt = String(userText || '').trim();
+        if (!txt) return null;
+        if (!Array.isArray(item.progressLog)) item.progressLog = [];
+        const entry = {
+          id: `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          createdAt: Date.now(),
+          mode,
+          userText: txt,
+          hintUsed: Boolean(hintUsed),
+          stuckNote: String(stuckNote || '').trim().slice(0, 120),
+          isBaseline: item.progressLog.length === 0
+        };
+        item.progressLog.push(entry);
+        saveState();
+        return entry;
+      };
+
+      const buildBeforeAfterSlipHtml = (item, { light = false, baseIdx = null, nowIdx = null } = {}) => {
+        const log = (item && Array.isArray(item.progressLog)) ? item.progressLog : [];
+        if (log.length <= 1) {
+          return `<div class="ba-quiet-note ${light ? 'is-light' : ''}">已留存初稿，下次重温就能看到前后变化</div>`;
+        }
+        const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        let base = (baseIdx !== null && log[baseIdx]) ? log[baseIdx] : (log.find(e => e.isBaseline) || log[0]);
+        let now = (nowIdx !== null && log[nowIdx]) ? log[nowIdx] : log[log.length - 1];
+        if (base === now && log.length >= 2) { base = log[0]; now = log[log.length - 1]; }
+
+        const daysGap = Math.max(0, Math.floor(((now.createdAt || Date.now()) - (base.createdAt || Date.now())) / 86400000));
+        const thenLbl = daysGap > 0 ? `Then / 初稿 · ${daysGap} 天前` : 'Then / 初稿';
+        const nowLbl = 'Now / 本次';
+
+        // Highlight 1-2 genuinely changed tokens in Now
+        const bToks = new Set(String(base.userText || '').toLowerCase().split(/[\s,.;:!?。、！？]+/).filter(Boolean));
+        const nWords = String(now.userText || '').split(/(\s+)/);
+        let hlCount = 0;
+        const nowHtml = nWords.map((tok) => {
+          const clean = tok.toLowerCase().replace(/[,.;:!?。、！？]/g, '');
+          if (clean && !bToks.has(clean) && hlCount < 2) {
+            hlCount++;
+            return `<span class="ba-hl">${esc(tok)}</span>`;
+          }
+          return esc(tok);
+        }).join('');
+
+        let summary = '';
+        if (base.hintUsed && !now.hintUsed) {
+          summary = '这次未看提示独立完成';
+        } else if (!now.hintUsed && now.userText === base.userText) {
+          summary = daysGap > 0 ? `隔了 ${daysGap} 天依然准确脱稿写出` : '稳定复现了目标表达';
+        } else if (now.userText.length < base.userText.length && daysGap > 0) {
+          summary = `比 ${daysGap} 天前表达更精炼顺口`;
+        } else if (daysGap > 0) {
+          summary = `比 ${daysGap} 天前调整了 ${Math.max(1, hlCount)} 处用词表达`;
+        } else {
+          summary = now.stuckNote ? now.stuckNote : '已记录本次改顺后的表达';
+        }
+
+        return `
+          <div class="ba-slip">
+            <div class="ba-slip-head">
+              <span>BEFORE → AFTER · 卡点对照纸条</span>
+              <span>#${log.indexOf(base) + 1} → #${log.indexOf(now) + 1}</span>
+            </div>
+            <div class="ba-row is-then">
+              <span class="mono" style="font-size:8.5px;opacity:0.75;">${thenLbl}</span>
+              <div>${esc(base.userText)}</div>
+            </div>
+            <div class="ba-row is-now">
+              <span class="mono" style="font-size:8.5px;color:#4A6B46;">${nowLbl}</span>
+              <div>${nowHtml}</div>
+            </div>
+            <div class="ba-summary">✦ ${esc(summary)}</div>
+          </div>
+        `;
+      };
+
       const attemptLogModal = document.getElementById('attemptLogModal');
       const attemptLogSheet = document.getElementById('attemptLogSheet');
       const closeAttemptLogModal = () => {
@@ -12939,7 +13726,42 @@
             <div class="cel-hist-dim-pill"><span>语法流畅</span><span>${dims.grammar}%</span></div>
             <div class="cel-hist-dim-pill"><span>用词合理</span><span>${dims.wording}%</span></div>
           </div>
+          <div id="attemptProgCompareWrap" style="margin-top:8px;"></div>
         `;
+        const cmpWrap = document.getElementById('attemptProgCompareWrap');
+        const pLog = (item && Array.isArray(item.progressLog)) ? item.progressLog : [];
+        if (cmpWrap && pLog.length >= 1) {
+          let selA = Math.max(0, pLog.findIndex(e => e.isBaseline));
+          let selB = pLog.length - 1;
+          const renderCmp = () => {
+            const opts = pLog.map((e, i) => `<option value="${i}">#${i + 1}${e.isBaseline ? ' (初稿)' : ''} · ${new Date(e.createdAt || Date.now()).toLocaleDateString()}</option>`).join('');
+            cmpWrap.innerHTML = `
+              ${pLog.length >= 2 ? `
+                <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
+                  <select id="cmpSelA" style="flex:1;padding:5px 8px;border-radius:8px;background:#262522;color:#F6F4EF;border:1px solid rgba(255,255,255,0.14);font-size:11px;">${opts}</select>
+                  <span style="color:#FBF0BA;font-size:11px;">→</span>
+                  <select id="cmpSelB" style="flex:1;padding:5px 8px;border-radius:8px;background:#262522;color:#F6F4EF;border:1px solid rgba(255,255,255,0.14);font-size:11px;">${opts}</select>
+                  <button type="button" class="wkf-mini-pill" id="btnSetBaselineFromSel" style="font-size:10.5px;">设为初稿</button>
+                </div>
+              ` : ''}
+              ${buildBeforeAfterSlipHtml(item, { baseIdx: selA, nowIdx: selB })}
+            `;
+            const sA = document.getElementById('cmpSelA');
+            const sB = document.getElementById('cmpSelB');
+            if (sA) { sA.value = String(selA); sA.onchange = () => { selA = Number(sA.value); renderCmp(); }; }
+            if (sB) { sB.value = String(selB); sB.onchange = () => { selB = Number(sB.value); renderCmp(); }; }
+            const btnBase = document.getElementById('btnSetBaselineFromSel');
+            if (btnBase) {
+              btnBase.onclick = () => {
+                pLog.forEach((e, i) => { e.isBaseline = (i === selA); });
+                saveState();
+                renderDetailChallengeCircles(item);
+                renderCmp();
+              };
+            }
+          };
+          renderCmp();
+        }
         document.getElementById('btnCloseAttemptLog').addEventListener('click', closeAttemptLogModal);
         attemptLogModal.setAttribute('aria-hidden', 'false');
         attemptLogModal.classList.add('is-open');
@@ -12974,6 +13796,29 @@
             openAttemptLogRecord(item, log, idx + 1);
           });
         });
+        const foldWrap = document.getElementById('detailProgFoldWrap');
+        if (foldWrap) {
+          const pLog = Array.isArray(item.progressLog) ? item.progressLog : [];
+          if (pLog.length >= 2) {
+            foldWrap.innerHTML = `
+              <button type="button" class="detail-prog-fold-btn" id="detailProgCompareToggle">对比第 1 次 → 第 ${pLog.length} 次 ▾</button>
+              <div class="detail-prog-fold-body" id="detailProgFoldBody">${buildBeforeAfterSlipHtml(item, { light: true })}</div>
+            `;
+            const tgl = document.getElementById('detailProgCompareToggle');
+            const bd = document.getElementById('detailProgFoldBody');
+            if (tgl && bd) {
+              tgl.onclick = (ev) => {
+                ev.stopPropagation();
+                const open = bd.classList.toggle('is-open');
+                tgl.textContent = `对比第 1 次 → 第 ${pLog.length} 次 ${open ? '▴' : '▾'}`;
+              };
+            }
+          } else if (pLog.length === 1) {
+            foldWrap.innerHTML = `<div class="ba-quiet-note is-light" style="padding:4px 0 0;">已留存初稿，下次重温就能看到前后变化</div>`;
+          } else {
+            foldWrap.innerHTML = '';
+          }
+        }
       };
 
       const openDetailView = () => {
@@ -13452,14 +14297,46 @@
             }
           } else {
             setOrbitalDialVisible(false);
-            const cleanChars = item.word.replace(/\s+/g, '').slice(0, 7);
-            const slotsHtml = Array.from(cleanChars).map((ch) => `<input type="text" maxlength="1" class="letter-slot" data-ans="${ch.toLowerCase()}" />`).join('');
-            stage.innerHTML = `<div class="brass-noise-frame"><div class="brass-clue-text">${item.clue || item.meaning}</div></div><div class="letter-blanks-row">${slotsHtml}</div><button type="button" class="done-pill-btn" id="btnLexFinalDone">DONE</button>`;
+            const r3TargetWord = (state.lang === 'ja' && item.kana && item.kana.trim()) ? item.kana.trim() : item.word;
+            const cleanChars = Array.from(String(r3TargetWord || '').replace(/\s+/g, ''));
+            const isLongWord = cleanChars.length > 7;
+            const normR3 = (ch) => String(ch || '').normalize('NFC').replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).trim().toLowerCase();
+            const slotsHtml = cleanChars.map((ch) => `<input type="text" maxlength="2" class="letter-slot" data-ans="${normR3(ch)}" autocomplete="off" autocapitalize="off" />`).join('');
+            stage.innerHTML = `<div class="brass-noise-frame"><div class="brass-clue-text">${item.clue || item.meaning}</div></div><div class="letter-blanks-row ${isLongWord ? 'is-long-word' : ''}">${slotsHtml}</div><button type="button" class="done-pill-btn" id="btnLexFinalDone">DONE</button>`;
             const slots = stage.querySelectorAll('.letter-slot');
-            slots.forEach((inp, idx) => inp.addEventListener('input', () => { playSfx('tick'); if (inp.value && slots[idx + 1]) slots[idx + 1].focus(); }));
+            slots.forEach((inp, idx) => {
+              let slotComposing = false;
+              inp.addEventListener('compositionstart', () => { slotComposing = true; });
+              inp.addEventListener('compositionend', () => {
+                slotComposing = false;
+                setTimeout(() => {
+                  const arr = Array.from((inp.value || '').trim());
+                  if (arr.length > 1) inp.value = arr[arr.length - 1];
+                  playSfx('tick');
+                  if (inp.value && slots[idx + 1]) slots[idx + 1].focus();
+                }, 0);
+              });
+              inp.addEventListener('keydown', (ev) => {
+                if (ev.isComposing || ev.keyCode === 229) { slotComposing = true; return; }
+                if (ev.key === 'Backspace' && !inp.value && slots[idx - 1]) slots[idx - 1].focus();
+              });
+              inp.addEventListener('input', (ev) => {
+                if (slotComposing || (ev && (ev.isComposing || ev.inputType === 'insertCompositionText'))) return;
+                const arr = Array.from((inp.value || '').trim());
+                if (arr.length > 1) inp.value = arr[arr.length - 1];
+                playSfx('tick');
+                if (inp.value && slots[idx + 1]) slots[idx + 1].focus();
+              });
+            });
             document.getElementById('btnLexFinalDone').addEventListener('click', () => {
               let hits = 0;
-              slots.forEach(s => { if (s.value.trim().toLowerCase() === s.dataset.ans) hits++; });
+              let typedFull = '';
+              slots.forEach(s => {
+                const v = normR3(s.value);
+                typedFull += (s.value || '').trim();
+                if (v && v === s.dataset.ans) hits++;
+              });
+              appendProgressEntry(item, { mode: 'r3', userText: typedFull || item.word, hintUsed: false });
               testMetrics.recallScore = slots.length ? Math.max(45, Math.round((hits / slots.length) * 100)) : 85;
               triggerSolarAndResult();
             });
@@ -13933,6 +14810,7 @@
                 progressDelta: parsed.progressDelta,
                 prevRate: parsed.prevRate
               });
+              appendProgressEntry(item, { mode: 'deep', userText: scUserAttempt || item.meaning, hintUsed: false, stuckNote: (parsed.coreDiff || '').slice(0, 80) });
               recordDailyActivity('scenario', item.meaning || item.word);
               saveState();
 
@@ -14051,6 +14929,7 @@
                   <div class="sc-rev-tip-bar">
                     <strong style="color:#FBF0BA;">💡 下次微调：</strong>${escapeHtml((parsed.progressText.split(/[。！？]/).filter(Boolean).slice(-1)[0] || parsed.progressText).slice(0, 72))}
                   </div>
+                  ${buildBeforeAfterSlipHtml(item)}
 
                   ${parsed.canReplace ? `
                     <button type="button" class="sc-replace-btn" id="btnScReplaceTarget">✦ 你的回答同样自然地道 · 替换为标准答案</button>
@@ -14916,9 +15795,67 @@
           });
         };
 
-        const normalizeForCompare = (text) => String(text || '').normalize('NFC').replace(/\s+/g, ' ').trim();
-        const stripPunctAndSpace = (text) => normalizeForCompare(text).toLowerCase().replace(/[\s\u3000.,?!'"\-—:;。、！？「」（）()…’‘`“”]/g, '');
-        const normChar = (ch) => (ch || '').normalize('NFC').toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"');
+        const toHalfWidthAscii = (str) => String(str || '').replace(/[\uFF01-\uFF5E]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g, ' ');
+        const kataToHira = (str) => String(str || '').replace(/[\u30A1-\u30F6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+        const normalizeForCompare = (text) => toHalfWidthAscii(String(text || '').normalize('NFC')).replace(/\s+/g, ' ').trim();
+        const stripPunctAndSpace = (text) => normalizeForCompare(text).toLowerCase().replace(/[\s\u3000.,?!'"\-—:;。、！？「」『』（）()…’‘`“”・ー~～]/g, '');
+        const normJaCompare = (text) => kataToHira(stripPunctAndSpace(text));
+        const normChar = (ch) => {
+          const base = toHalfWidthAscii(String(ch || '').normalize('NFC')).toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"');
+          return (state.lang === 'ja' && kanaFlex) ? kataToHira(base) : base;
+        };
+
+        // Dual-path Japanese full-string aligner (Kanji path + Kana path, never flashes red mid-IME)
+        const alignJapaneseFullString = (rawInput, targetCharsArr, kanaAltStr = '') => {
+          const inpRaw = normJaCompare(rawInput);
+          const tgtSlots = [];
+          for (let i = 0; i < targetCharsArr.length; i++) {
+            const c = targetCharsArr[i];
+            if (!isSpaceChar(c) && !isSkippablePunct(c)) tgtSlots.push({ ch: c, rawIdx: i });
+          }
+          const kanjiFull = normJaCompare(tgtSlots.map(s => s.ch).join(''));
+          const kanaFull = kanaAltStr ? normJaCompare(kanaAltStr) : '';
+          const allowKana = Boolean(kanaFlex && kanaFull);
+
+          const isComplete = Boolean(inpRaw && (inpRaw === kanjiFull || (allowKana && inpRaw === kanaFull)));
+          if (isComplete) {
+            return { matchedCount: tgtSlots.length, cursorRawIdx: targetCharsArr.length, partialIdx: -1, wrongIdx: -1, isComplete: true };
+          }
+          if (!inpRaw) {
+            return { matchedCount: 0, cursorRawIdx: tgtSlots.length ? tgtSlots[0].rawIdx : 0, partialIdx: -1, wrongIdx: -1, isComplete: false };
+          }
+
+          // Check prefix match on kanji path
+          let kanjiMatch = 0;
+          const inpChars = Array.from(inpRaw);
+          for (let k = 0; k < Math.min(inpChars.length, tgtSlots.length); k++) {
+            if (kataToHira(toHalfWidthAscii(tgtSlots[k].ch).toLowerCase()) === inpChars[k]) kanjiMatch = k + 1;
+            else break;
+          }
+          const isKanjiPrefix = kanjiFull.startsWith(inpRaw);
+          const isKanaPrefix = allowKana && kanaFull.startsWith(inpRaw);
+          // Also tolerate trailing hiragana/romaji still being typed for an upcoming kanji in kanji mode
+          const hasPureKanaOrLatinTail = /^[\u3040-\u309F\u30A0-\u30FFa-z0-9]+$/.test(inpRaw.slice(kanjiMatch));
+
+          if (isKanaPrefix) {
+            const ratio = Math.min(0.99, inpRaw.length / Math.max(1, kanaFull.length));
+            const estMatched = Math.min(tgtSlots.length - 1, Math.floor(ratio * tgtSlots.length));
+            const curRaw = tgtSlots[estMatched] ? tgtSlots[estMatched].rawIdx : targetCharsArr.length;
+            return { matchedCount: estMatched, cursorRawIdx: curRaw, partialIdx: curRaw, wrongIdx: -1, isComplete: false };
+          }
+          if (isKanjiPrefix) {
+            const curRaw = kanjiMatch < tgtSlots.length ? tgtSlots[kanjiMatch].rawIdx : targetCharsArr.length;
+            return { matchedCount: kanjiMatch, cursorRawIdx: curRaw, partialIdx: -1, wrongIdx: -1, isComplete: false };
+          }
+          if (kanaFlex && hasPureKanaOrLatinTail && !kanaFull && kanjiMatch < tgtSlots.length && /[\u4E00-\u9FFF]/.test(tgtSlots[kanjiMatch].ch)) {
+            // User is typing hiragana reading before converting to kanji (even without explicit card.kana)
+            const curRaw = tgtSlots[kanjiMatch].rawIdx;
+            return { matchedCount: kanjiMatch, cursorRawIdx: curRaw, partialIdx: curRaw, wrongIdx: -1, isComplete: false };
+          }
+
+          const wrongRaw = kanjiMatch < tgtSlots.length ? tgtSlots[kanjiMatch].rawIdx : (tgtSlots.length ? tgtSlots[tgtSlots.length - 1].rawIdx : 0);
+          return { matchedCount: kanjiMatch, cursorRawIdx: wrongRaw, partialIdx: -1, wrongIdx: wrongRaw, isComplete: false };
+        };
         const isSpaceChar = (ch) => ch === ' ' || ch === '\u3000';
         const isSkippablePunct = (ch) => /[.,?!'"\-—:;。、！？「」（）()…]/.test(ch);
         const isAtSkippableBoundary = (arr, cur) => {
@@ -15103,18 +16040,26 @@
           }
         };
 
+        let lastKey229At = 0;
+        hiddenInput.addEventListener('keydown', (e) => {
+          if (e.isComposing || e.keyCode === 229) {
+            isComposing = true;
+            lastKey229At = Date.now();
+          }
+        });
+
         hiddenInput.addEventListener('compositionstart', () => {
           isComposing = true;
           imeHandledEnd = false;
         });
 
         hiddenInput.addEventListener('compositionupdate', (e) => {
-          // Native-keyboard-first: never mutate input.value; sync Korean smoothly in real time
+          // Native-keyboard-first: never mutate input.value or trigger red error during IME composition
           isComposing = true;
           const liveFull = (hiddenInput.value || '').normalize('NFC');
-          if (state.lang === 'ko' && typeof activeFullSyncHandler === 'function') {
+          if ((state.lang === 'ko' || state.lang === 'ja') && typeof activeFullSyncHandler === 'function') {
             activeFullSyncHandler(liveFull, true);
-            setImePreview(liveFull);
+            setImePreview(liveFull || (e.data || '').normalize('NFC'));
           } else {
             setImePreview((e.data || '').normalize('NFC'));
           }
@@ -15124,39 +16069,44 @@
         hiddenInput.addEventListener('compositionend', (e) => {
           isComposing = false;
           imeHandledEnd = true;
-          const fullVal = (hiddenInput.value || '').normalize('NFC');
-          if (state.lang === 'ko' && typeof activeFullSyncHandler === 'function') {
-            activeFullSyncHandler(fullVal, false);
-            setImePreview(fullVal ? fullVal : '');
-          } else {
-            setImePreview('');
-            if (fullVal) {
-              feedNewCommittedChars(fullVal, false);
-            } else if (e.data && activeCharHandler) {
-              for (const ch of Array.from(String(e.data).normalize('NFC'))) {
-                const expCh = (typeof activeExpectedCharGetter === 'function') ? activeExpectedCharGetter() : '';
-                if ((state.lang === 'ko' || isHangulSyllableOrJamo(expCh)) && (isBareHangulJamo(ch) || isHangulPartialMatch(ch, expCh))) {
-                  setImePreview(ch);
-                  continue;
+          const committedData = (e && e.data) ? String(e.data).normalize('NFC') : '';
+          // Defer 1 tick so iOS Safari / Android Japanese IME finishes committing into input.value
+          setTimeout(() => {
+            const fullVal = (hiddenInput.value || '').normalize('NFC');
+            if ((state.lang === 'ko' || state.lang === 'ja') && typeof activeFullSyncHandler === 'function') {
+              activeFullSyncHandler(fullVal, false);
+              setImePreview(fullVal ? fullVal : '');
+            } else {
+              setImePreview('');
+              if (fullVal) {
+                feedNewCommittedChars(fullVal, false);
+              } else if (committedData && activeCharHandler) {
+                for (const ch of Array.from(committedData)) {
+                  const expCh = (typeof activeExpectedCharGetter === 'function') ? activeExpectedCharGetter() : '';
+                  if ((state.lang === 'ko' || isHangulSyllableOrJamo(expCh)) && (isBareHangulJamo(ch) || isHangulPartialMatch(ch, expCh))) {
+                    setImePreview(ch);
+                    continue;
+                  }
+                  activeCharHandler(ch);
                 }
-                activeCharHandler(ch);
               }
             }
-          }
-          setTimeout(() => { imeHandledEnd = false; }, 0);
+            imeHandledEnd = false;
+          }, 0);
         });
 
         hiddenInput.addEventListener('input', (e) => {
           const fullVal = (hiddenInput.value || '').normalize('NFC');
-          if (state.lang === 'ko' && typeof activeFullSyncHandler === 'function') {
+          const composingFlag = Boolean(isComposing || (e && (e.isComposing || e.inputType === 'insertCompositionText')) || (Date.now() - lastKey229At < 120 && state.lang === 'ja' && e && e.inputType === 'insertCompositionText'));
+          if ((state.lang === 'ko' || state.lang === 'ja') && typeof activeFullSyncHandler === 'function') {
             if (!e || (e.inputType !== 'deleteContentBackward' && e.inputType !== 'deleteContentForward')) {
               playSfx('type_soft', 0.35);
             }
-            activeFullSyncHandler(fullVal, Boolean(isComposing || (e && e.isComposing)));
+            activeFullSyncHandler(fullVal, composingFlag);
             setImePreview(fullVal);
             return;
           }
-          if (isComposing || (e && (e.isComposing || e.inputType === 'insertCompositionText'))) {
+          if (composingFlag) {
             setImePreview((e && e.data ? e.data : '').normalize('NFC'));
             return;
           }
@@ -15198,7 +16148,8 @@
           vUsedHint = false;
           vCursor = 0;
 
-          const effectiveTarget = (state.lang === 'ja' && kanaFlex && JP_KANA_MAP[item.word]) ? JP_KANA_MAP[item.word] : item.word;
+          const jpKanaReading = (item.kana && item.kana.trim()) || JP_KANA_MAP[item.word] || '';
+          const effectiveTarget = item.word;
           vTargetChars = Array.from(normalizeForCompare(effectiveTarget));
           resetImeBufferForNewRound();
 
@@ -15329,6 +16280,7 @@
                 item.masteredAt = Date.now();
                 item.lastRate = Math.min(100, Math.max(88, (item.lastRate || 80) + 6));
                 item.tests = (item.tests || 0) + 1;
+                appendProgressEntry(item, { mode: 'blind', userText: item.word, hintUsed: vUsedHint });
                 recordDailyActivity('vocab', item.word);
                 playSfx('levelup');
                 banner.textContent = 'MASTERED ✓ · NEXT WORD';
@@ -15407,7 +16359,9 @@
           let vLastWrongIdx = -1;
           activeFullSyncHandler = (rawFullVal, composingNow) => {
             if (vCursor >= vTargetChars.length && !composingNow) return;
-            const res = alignKoreanFullString(rawFullVal, vTargetChars);
+            const res = (state.lang === 'ja')
+              ? alignJapaneseFullString(rawFullVal, vTargetChars, jpKanaReading)
+              : alignKoreanFullString(rawFullVal, vTargetChars);
             vCursor = res.cursorRawIdx;
             if (res.isComplete) {
               vLastWrongIdx = -1;
@@ -15432,9 +16386,10 @@
           };
           activeSubmitHandler = (rawNorm) => {
             if (vCursor >= vTargetChars.length) return;
-            const targetClean = stripPunctAndSpace(vTargetChars.join(''));
-            const inputClean = stripPunctAndSpace(rawNorm);
-            if (inputClean && targetClean && (inputClean === targetClean || inputClean.endsWith(targetClean))) {
+            const targetClean = state.lang === 'ja' ? normJaCompare(vTargetChars.join('')) : stripPunctAndSpace(vTargetChars.join(''));
+            const kanaClean = (state.lang === 'ja' && kanaFlex && jpKanaReading) ? normJaCompare(jpKanaReading) : '';
+            const inputClean = state.lang === 'ja' ? normJaCompare(rawNorm) : stripPunctAndSpace(rawNorm);
+            if (inputClean && ((targetClean && (inputClean === targetClean || inputClean.endsWith(targetClean))) || (kanaClean && (inputClean === kanaClean || inputClean.endsWith(kanaClean))))) {
               vCursor = vTargetChars.length;
               updateSlotsDom();
               finishVocabRound();
@@ -16169,7 +17124,7 @@
             };
             activeExpectedCharGetter = () => (cursor < chars.length ? chars[cursor] : '');
             activeFullSyncHandler = (rawFullVal, composingNow) => {
-              const res = alignKoreanFullString(rawFullVal, chars);
+              const res = (state.lang === 'ja') ? alignJapaneseFullString(rawFullVal, chars, (item.kana && item.kana.trim()) || JP_KANA_MAP[fullText] || '') : alignKoreanFullString(rawFullVal, chars);
               cursor = res.cursorRawIdx;
               updateTraceDom(false);
               if (res.isComplete) {
@@ -16518,6 +17473,7 @@
               isSent = true;
               activeCharHandler = null;
               scStampedExpressions.push(core);
+                appendProgressEntry(item, { mode: 'blind', userText: item.meaning, hintUsed: blindHintDepth > 0 || diaryShown });
               playSfx('done');
               spinMiniCassette(180, 'done');
               const tapArea = document.getElementById('blindTapArea');
@@ -16656,6 +17612,7 @@
                 <div class="mono" style="color:#7A6A3A;">NENE SCENARIO · ARCHIVED RECEIPT</div>
                 <div style="font-family:var(--font-display);font-size:24px;font-weight:700;">All Replies Stamped</div>
                 ${scStampedExpressions.map(exp => `<div class="receipt-item"><span>${exp}</span><span class="receipt-stamp-mini">SENT ✓</span></div>`).join('')}
+                ${scBlindOrder && scBlindOrder.length ? buildBeforeAfterSlipHtml(scBlindOrder[scBlindOrder.length - 1], { light: true }) : ''}
                 <button type="button" class="type-pill-btn is-primary" id="btnReceiptReplay" style="width:100%;background:#252420;color:#FBF0BA;padding:12px;">再轮训一轮（重新选卡/乱序）</button>
               </div>
             `;
@@ -16721,6 +17678,15 @@
         }, 720);
 
         setTimeout(() => {
+          const idEl = document.getElementById('ncsIdentityLine');
+          const idTxt = (state && state.habitAnchor && state.habitAnchor.identityByLang && state.habitAnchor.identityByLang[state.lang]) ? state.habitAnchor.identityByLang[state.lang].trim() : '';
+          if (idEl && idTxt) {
+            idEl.textContent = idTxt;
+            idEl.classList.add('is-show');
+          }
+        }, 1180);
+
+        setTimeout(() => {
           clearInterval(stepTimer);
           splash.classList.remove('phase-loop');
           splash.classList.add('phase-done');
@@ -16728,6 +17694,142 @@
           if (fill) fill.style.width = '100%';
           setTimeout(() => splash.classList.add('is-entered'), 220);
         }, 2150);
+      })();
+
+
+      /* =======================================================================
+         MODULE 2: HABIT ANCHOR + IDENTITY SENTENCE (1-TAP LAUNCH)
+         ======================================================================= */
+      const renderHomeHabitBar = () => {
+        const goBtn = document.getElementById('btnHomeHabitGo');
+        if (!goBtn || !state || !state.habitAnchor) return;
+        const h = state.habitAnchor;
+        const whenTxt = (h.when || '').trim();
+        const actTxt = (h.actionLabel || '').trim();
+        if (whenTxt && actTxt) {
+          goBtn.textContent = `${whenTxt} → ${actTxt}`;
+          goBtn.classList.remove('is-empty');
+        } else if (actTxt || whenTxt) {
+          goBtn.textContent = whenTxt || actTxt;
+          goBtn.classList.remove('is-empty');
+        } else {
+          goBtn.textContent = '设置一个顺手暗号';
+          goBtn.classList.add('is-empty');
+        }
+      };
+
+      const executeHabitTarget = (target) => {
+        playSfx('clack');
+        if (target === 'desk_read') {
+          if (typeof window.__openDeskInReadMode === 'function') {
+            window.__openDeskInReadMode();
+          } else {
+            const deskBtn = document.getElementById('btnTrackDesk');
+            if (deskBtn) deskBtn.click();
+          }
+          return;
+        }
+        if (target === 'side_a' || target === 'vocab_review') {
+          state.activeTrack = 'lexicon';
+          saveState();
+          renderTrackBrowser();
+          if (target === 'vocab_review') {
+            const tBtn = document.getElementById('btnTrackType');
+            if (tBtn) { tBtn.click(); return; }
+          }
+          switchView('viewTrack');
+          return;
+        }
+        if (target === 'side_b') {
+          state.activeTrack = 'scenario';
+          saveState();
+          renderTrackBrowser();
+          switchView('viewTrack');
+        }
+      };
+
+      const openHabitAnchorModal = () => {
+        const modal = document.getElementById('habitAnchorModal');
+        if (!modal) return;
+        const h = state.habitAnchor || { when: '', actionLabel: '', targetAction: 'desk_read', identityByLang: { en: '', ja: '', ko: '' } };
+        const whenInp = document.getElementById('habitWhenInput');
+        const actInp = document.getElementById('habitActionInput');
+        const idInp = document.getElementById('habitIdentityInput');
+        if (whenInp) whenInp.value = h.when || '';
+        if (actInp) actInp.value = h.actionLabel || '';
+        if (idInp) idInp.value = (h.identityByLang && h.identityByLang[state.lang]) || '';
+        let chosenTarget = h.targetAction || 'desk_read';
+        const syncPills = () => {
+          modal.querySelectorAll('.habit-target-pill').forEach((p) => {
+            p.classList.toggle('is-active', p.dataset.target === chosenTarget);
+          });
+        };
+        syncPills();
+        modal.querySelectorAll('.habit-target-pill').forEach((p) => {
+          p.onclick = () => { playSfx('tick'); chosenTarget = p.dataset.target; syncPills(); };
+        });
+        modal.querySelectorAll('.habit-preset-chip').forEach((c) => {
+          c.onclick = () => {
+            playSfx('tick');
+            if (whenInp) whenInp.value = c.dataset.when || '';
+            if (actInp) actInp.value = c.dataset.act || '';
+            chosenTarget = c.dataset.target || 'desk_read';
+            syncPills();
+          };
+        });
+        const closeM = () => {
+          modal.classList.remove('is-open');
+          modal.setAttribute('aria-hidden', 'true');
+        };
+        document.getElementById('btnCloseHabitModal').onclick = closeM;
+        modal.onclick = (e) => { if (e.target === modal) closeM(); };
+        document.getElementById('btnHabitClear').onclick = () => {
+          if (whenInp) whenInp.value = '';
+          if (actInp) actInp.value = '';
+          if (idInp) idInp.value = '';
+        };
+        document.getElementById('btnHabitSave').onclick = () => {
+          if (!state.habitAnchor) state.habitAnchor = { enabled: true, when: '', actionLabel: '', targetAction: 'desk_read', identityByLang: { en: '', ja: '', ko: '' }, updatedAt: 0 };
+          state.habitAnchor.when = (whenInp ? whenInp.value : '').trim();
+          state.habitAnchor.actionLabel = (actInp ? actInp.value : '').trim();
+          state.habitAnchor.targetAction = chosenTarget;
+          if (!state.habitAnchor.identityByLang) state.habitAnchor.identityByLang = { en: '', ja: '', ko: '' };
+          state.habitAnchor.identityByLang[state.lang] = (idInp ? idInp.value : '').trim();
+          state.habitAnchor.updatedAt = Date.now();
+          saveState();
+          renderHomeHabitBar();
+          playSfx('done');
+          closeM();
+        };
+        modal.setAttribute('aria-hidden', 'false');
+        modal.classList.add('is-open');
+      };
+
+      (() => {
+        renderHomeHabitBar();
+        const goBtn = document.getElementById('btnHomeHabitGo');
+        const editBtn = document.getElementById('btnHomeHabitEdit');
+        if (editBtn) editBtn.addEventListener('click', (e) => { e.stopPropagation(); openHabitAnchorModal(); });
+        if (goBtn) {
+          let lpTimer = null;
+          let longPressed = false;
+          goBtn.addEventListener('pointerdown', () => {
+            longPressed = false;
+            lpTimer = setTimeout(() => { longPressed = true; openHabitAnchorModal(); }, 520);
+          });
+          const clearLp = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } };
+          goBtn.addEventListener('pointerup', clearLp);
+          goBtn.addEventListener('pointercancel', clearLp);
+          goBtn.addEventListener('click', () => {
+            if (longPressed) return;
+            const h = state.habitAnchor;
+            if (!h || (!h.when && !h.actionLabel)) {
+              openHabitAnchorModal();
+              return;
+            }
+            executeHabitTarget(h.targetAction || 'desk_read');
+          });
+        }
       })();
 
       let _mountTimer = null;
@@ -19105,6 +20207,73 @@
           } else {
             nextBox.style.display = 'none';
           }
+
+          // Weekly Before/After Highlight Slip (largest time span or clearest progress this week)
+          const baSlot = document.getElementById('wkfBeforeAfterSlot');
+          if (baSlot) {
+            const weekStartMs = (weekInfo && weekInfo.startDate) ? new Date(weekInfo.startDate).getTime() : (Date.now() - 7 * 86400000);
+            let bestCard = null;
+            let bestSpan = -1;
+            ['en', 'ja', 'ko'].forEach((lng) => {
+              ['lexicon', 'scenario'].forEach((tr) => {
+                (state.archives?.[lng]?.[tr] || []).forEach((card) => {
+                  const pLog = Array.isArray(card.progressLog) ? card.progressLog : [];
+                  if (pLog.length < 2) return;
+                  const latest = pLog[pLog.length - 1];
+                  if ((latest.createdAt || 0) < weekStartMs) return;
+                  const base = pLog.find(e => e.isBaseline) || pLog[0];
+                  const span = (latest.createdAt || 0) - (base.createdAt || 0);
+                  if (span > bestSpan) { bestSpan = span; bestCard = card; }
+                });
+              });
+            });
+            baSlot.innerHTML = bestCard ? buildBeforeAfterSlipHtml(bestCard, { light: true }) : '';
+          }
+
+          // Weekly Voice Capsule Card (playable A -> B if any card re-recorded this week with >= 3 days gap)
+          const vcSlot = document.getElementById('wkfVoiceCapsuleSlot');
+          if (vcSlot && window.__NeneVoice && typeof window.__NeneVoice.getAllMemos === 'function') {
+            vcSlot.innerHTML = '';
+            const weekStartMs = (weekInfo && weekInfo.startDate) ? new Date(weekInfo.startDate).getTime() : (Date.now() - 7 * 86400000);
+            window.__NeneVoice.getAllMemos().then(async (rows) => {
+              const latestRows = rows.filter(r => r && r.key && !r.key.includes('::') && (r.createdAt || r.updatedAt || 0) >= weekStartMs);
+              for (const r of latestRows) {
+                const cap = await window.__NeneVoice.getVoiceCapsule(r.key);
+                if (cap && cap.hasGap) {
+                  vcSlot.innerHTML = `
+                    <div class="vc-panel" style="margin-top:0;">
+                      <div class="ba-slip-head">
+                        <span>🎙 本周声音胶囊 · VOICE CAPSULE</span>
+                        <span>隔了 ${cap.gapDays} 天</span>
+                      </div>
+                      <div style="font-size:12px;color:#4A463E;">点击直接连播 ${cap.gapDays} 天前的初声与本周新录音</div>
+                      <div class="vc-controls">
+                        <button type="button" class="vc-btn" id="btnWkfVcPlay">▶ 连播 A → B</button>
+                      </div>
+                    </div>
+                  `;
+                  const btn = document.getElementById('btnWkfVcPlay');
+                  if (btn) btn.onclick = () => window.__NeneVoice.playVoiceCapsuleAB(r.key);
+                  break;
+                }
+              }
+            }).catch(() => {});
+          }
+
+          // Weekly Habit Check buttons
+          const keepBtn = document.getElementById('btnWkfHabitKeep');
+          const editHabitBtn = document.getElementById('btnWkfHabitEdit');
+          if (keepBtn) {
+            keepBtn.onclick = () => {
+              if (state.habitAnchor) state.habitAnchor.updatedAt = Date.now();
+              saveState();
+              playSfx('tick');
+              keepBtn.textContent = '已继续沿用 ✓';
+            };
+          }
+          if (editHabitBtn) {
+            editHabitBtn.onclick = () => openHabitAnchorModal();
+          }
         };
 
         const downloadWkfPng = () => {
@@ -20729,7 +21898,34 @@
                 readBody.querySelectorAll('.desk-read-sent-block').forEach((el) => el.classList.remove('is-selected'));
                 block.classList.add('is-selected');
                 if (hasM) NeneVoice.togglePauseOrPlay(sKey);
-                else NeneVoice.startRecording(sKey, () => { updateReadVoiceBar(); renderReadSheet(); });
+                else NeneVoice.startRecording(sKey, async () => {
+                  updateReadVoiceBar();
+                  renderReadSheet();
+                  const cap = await NeneVoice.getVoiceCapsule(sKey);
+                  if (cap && cap.hasGap) {
+                    const slip = document.getElementById('deskVcSlip');
+                    const txt = document.getElementById('deskVcSlipText');
+                    const playBtn = document.getElementById('btnDeskVcPlay');
+                    const closeBtn = document.getElementById('btnDeskVcClose');
+                    const laterBtn = document.getElementById('btnDeskVcLater');
+                    if (slip && txt && playBtn) {
+                      txt.textContent = `要和 ${cap.gapDays} 天前的自己连听一遍吗？`;
+                      slip.setAttribute('aria-hidden', 'false');
+                      slip.classList.add('is-open');
+                      const hideSlip = () => { slip.classList.remove('is-open'); slip.setAttribute('aria-hidden', 'true'); };
+                      if (closeBtn) closeBtn.onclick = hideSlip;
+                      if (laterBtn) laterBtn.onclick = hideSlip;
+                      playBtn.onclick = async () => {
+                        if (ambGain && deskAudioCtx) ambGain.gain.setTargetAtTime(0.012, deskAudioCtx.currentTime, 0.08);
+                        await NeneVoice.playVoiceCapsuleAB(sKey, {
+                          onDone: () => {
+                            if (ambienceOn && ambGain && deskAudioCtx) ambGain.gain.setTargetAtTime(0.068, deskAudioCtx.currentTime, 0.2);
+                          }
+                        });
+                      };
+                    }
+                  }
+                });
               };
               head.appendChild(chip);
               block.appendChild(head);
@@ -21140,6 +22336,11 @@
           if (deskSetupCover) deskSetupCover.classList.add('is-open');
           handleResizeAndViewport();
           if (ambienceOn) startAmbienceAudio();
+        };
+        window.__openDeskInReadMode = () => {
+          openDeskStudio();
+          if (deskSetupCover) deskSetupCover.classList.remove('is-open');
+          if (btnModeRead) btnModeRead.click();
         };
 
         const closeDeskStudio = () => {
@@ -21680,5 +22881,55 @@
 
     })();
   </script>
+
+  <!-- HABIT ANCHOR SINGLE-LAYER MODAL -->
+  <div class="habit-modal-mask" id="habitAnchorModal" aria-hidden="true">
+    <div class="habit-modal-card" role="dialog" aria-label="习惯暗号设置">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="mono" style="color:#6B5C3E;letter-spacing:0.12em;">HABIT ANCHOR · 顺手暗号</span>
+        <button type="button" id="btnCloseHabitModal" style="font-size:16px;color:#7C776E;padding:4px 8px;">✕</button>
+      </div>
+      <div class="habit-presets-row" id="habitPresetsRow">
+        <button type="button" class="habit-preset-chip" data-when="通勤坐下戴上耳机" data-act="刷 2 张词汇卡" data-target="vocab_review">通勤</button>
+        <button type="button" class="habit-preset-chip" data-when="睡前放下手机前" data-act="听 1 组情景卡" data-target="side_b">睡前</button>
+        <button type="button" class="habit-preset-chip" data-when="晚上倒完水坐书桌前" data-act="在 READ 里录 1 句" data-target="desk_read">书桌前</button>
+      </div>
+      <div>
+        <label class="habit-field-lbl" for="habitWhenInput">什么时候</label>
+        <input id="habitWhenInput" type="text" class="habit-input" placeholder="例如：晚上倒完水坐书桌前" autocomplete="off" />
+      </div>
+      <div>
+        <label class="habit-field-lbl" for="habitActionInput">做哪件小事 & 点击直达</label>
+        <input id="habitActionInput" type="text" class="habit-input" placeholder="例如：在 READ 里录 1 句" autocomplete="off" />
+        <div class="habit-target-row" id="habitTargetRow">
+          <button type="button" class="habit-target-pill" data-target="desk_read">书桌 READ</button>
+          <button type="button" class="habit-target-pill" data-target="side_a">SIDE A 词汇</button>
+          <button type="button" class="habit-target-pill" data-target="side_b">SIDE B 情景</button>
+          <button type="button" class="habit-target-pill" data-target="vocab_review">词汇快练</button>
+        </div>
+      </div>
+      <div>
+        <label class="habit-field-lbl" for="habitIdentityInput">当前语言身份句（冷启动轻现，可选）</label>
+        <input id="habitIdentityInput" type="text" class="habit-input" placeholder="例如：正在用日语记下日常细节的人" autocomplete="off" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+        <button type="button" class="wkf-mini-pill is-ghost" id="btnHabitClear">清空</button>
+        <button type="button" class="wkf-mini-pill" id="btnHabitSave">保存暗号</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESK READ VOICE CAPSULE SLIP -->
+  <div class="desk-vc-slip" id="deskVcSlip" aria-hidden="true">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <span class="mono" style="font-size:9.5px;color:#6B5C3E;">VOICE CAPSULE · 声音胶囊</span>
+      <button type="button" id="btnDeskVcClose" style="font-size:13px;color:#7C776E;">✕</button>
+    </div>
+    <div id="deskVcSlipText" style="font-size:12.5px;line-height:1.45;">要和几天前的自己连听一遍吗？</div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="vc-btn" id="btnDeskVcPlay">▶ 连播 A → B</button>
+      <button type="button" class="vc-btn is-ghost" id="btnDeskVcLater">稍后</button>
+    </div>
+  </div>
 </body>
 </html>
