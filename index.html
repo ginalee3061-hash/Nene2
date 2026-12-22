@@ -8138,6 +8138,93 @@
       border-radius: 50% !important; font-size: 14px;
     }
 
+
+    /* === v3.2.0 DESK FREQ COLOR, SEQUENTIAL HIGHLIGHT, 04 REVIEW & DESKTOP === */
+    .desk-target-word.is-blur-2,
+    .desk-target-word.is-blur-3 {
+      filter: none !important;
+      opacity: 1 !important;
+    }
+    .desk-target-word.is-freq-2 {
+      color: #4A6B46 !important;
+      text-decoration: underline decoration-dotted;
+      text-underline-offset: 4px;
+    }
+    .desk-target-word.is-freq-3 {
+      color: #A65336 !important;
+      font-weight: 700;
+    }
+
+    /* Sequential highlighter sweep animation for Scenario overlap */
+    @keyframes scHlSweep {
+      0% { background-size: 0% 100%; color: inherit; }
+      100% { background-size: 100% 100%; color: #191815; }
+    }
+    .sc-match-hl {
+      background-image: linear-gradient(120deg, rgba(251, 240, 186, 0.88), rgba(242, 212, 114, 0.82));
+      background-repeat: no-repeat;
+      background-position: 0 50%;
+      background-size: 0% 100%;
+      border-radius: 4px;
+      padding: 0 2px;
+      color: #191815;
+      animation: scHlSweep 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--hl-i, 0) * 140ms);
+    }
+    .sc-match-hl.is-instant {
+      animation: none !important;
+      background-size: 100% 100% !important;
+    }
+
+    /* Raw Paste Preview box (no premature AI parsing) */
+    .sc-paste-raw-box {
+      max-height: 112px; overflow-y: auto; font-size: 11.5px; line-height: 1.5;
+      color: rgba(246,244,239,0.82); white-space: pre-wrap; word-break: break-word;
+      padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,0.22);
+    }
+
+    /* Redesigned clean 04 Review cards */
+    .sc-rev-grid {
+      display: grid; grid-template-columns: 1fr; gap: 10px;
+    }
+    .sc-rev-tile {
+      padding: 12px 14px; border-radius: 14px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .sc-rev-tile-head {
+      display: flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; color: #FBF0BA;
+    }
+    .sc-rev-bullets {
+      margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px;
+      font-size: 12.5px; line-height: 1.5; color: rgba(246,244,239,0.9);
+    }
+    .sc-rev-tip-bar {
+      padding: 11px 13px; border-radius: 13px;
+      background: rgba(142,184,124,0.14); border: 1px solid rgba(142,184,124,0.34);
+      font-size: 12.5px; line-height: 1.5; color: #DCEDC8;
+    }
+
+    /* Desktop responsive adaptation (>= 768px) */
+    @media (min-width: 768px) {
+      .desk-bottom-dock {
+        left: 50% !important; right: auto !important; transform: translateX(-50%) !important;
+        width: min(620px, 86vw) !important; border-radius: 20px !important;
+      }
+      #deskReadSheet {
+        left: 50% !important; right: auto !important; transform: translateX(-50%) !important;
+        width: min(720px, 88vw) !important; border-radius: 22px !important;
+      }
+      .desk-setup-card { max-width: 460px; padding: 24px; }
+      .sc-report-deck { max-width: 520px; }
+      .sc-rev-grid { grid-template-columns: 1fr 1fr; }
+      .typing-stage-body { max-width: 580px; margin: 0 auto; width: 100%; }
+      .detail-view { max-width: 560px; margin: 0 auto; left: 0; right: 0; border-left: 1px solid rgba(30,28,24,0.08); border-right: 1px solid rgba(30,28,24,0.08); }
+      .overdub-modal { max-width: 500px !important; }
+      .desk-hud-top { padding: 14px 24px !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -9377,9 +9464,13 @@
           <span>光影环境音</span>
           <span class="desk-menu-val" id="deskAmbienceVal">OFF</span>
         </button>
-        <button type="button" class="desk-menu-row" id="btnDeskMenuRefill">
-          <span>削笔 / 蘸墨</span>
-          <span class="desk-menu-val" id="deskMenuRefillVal">100%</span>
+        <button type="button" class="desk-menu-row" id="btnDeskRewritePage">
+          <span>重新抄写本页</span>
+          <span class="desk-menu-val">↺ PAGE</span>
+        </button>
+        <button type="button" class="desk-menu-row" id="btnDeskRewriteAll">
+          <span>从头重写本篇</span>
+          <span class="desk-menu-val">↺ ALL</span>
         </button>
         <div class="desk-menu-sep"></div>
         <button type="button" class="desk-menu-row" id="btnDeskPlayPage">
@@ -9522,8 +9613,8 @@
     (() => {
       const STORAGE_KEY = 'nene_3d_deck_v3';
       const DATA_VERSION_KEY = 'app_data_version';
-      const APP_VERSION = 'v3.1.1';
-      const CURRENT_DATA_VERSION = '3.1.1';
+      const APP_VERSION = 'v3.2.0';
+      const CURRENT_DATA_VERSION = '3.2.0';
       const NENE_BADGE_ALBEDO_SRC = './assets/badges/badge.png';
       const NENE_BADGE_NORMAL_SRC = './assets/badges/badge_normal.png';
 
@@ -9844,6 +9935,81 @@
         }
         return false;
       };
+      // Controlled stoppable SFX handles for stickerpress (hold duration) & wheelscroll (interaction sync)
+      let activePressSfx = null;
+      let activeWheelSfx = null;
+      let wheelIdleTimer = null;
+
+      const startHoldSfx = (key, volume = 0.28, loop = true) => {
+        if (!state.sound) return;
+        preloadCustomSfxBuffers();
+        if (key === 'stickerpress' && activePressSfx) return;
+        const buf = customSfxBuffers[key];
+        if (buf) {
+          try {
+            const ctx = ensureAudioCtx();
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.loop = loop;
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.001, ctx.currentTime);
+            g.gain.linearRampToValueAtTime(volume, ctx.currentTime + 0.04);
+            src.connect(g).connect(ctx.destination);
+            src.start(ctx.currentTime);
+            const handle = { src, g, ctx };
+            if (key === 'stickerpress') activePressSfx = handle;
+            else if (key === 'wheelscroll') activeWheelSfx = handle;
+            src.onended = () => {
+              if (activePressSfx === handle) activePressSfx = null;
+              if (activeWheelSfx === handle) activeWheelSfx = null;
+            };
+            return;
+          } catch {}
+        }
+        const entry = SFX_MAP[key];
+        const srcUri = entry && (entry.fallback || entry.url);
+        if (srcUri) {
+          try {
+            const a = new Audio(srcUri);
+            a.volume = Math.max(0, Math.min(1, volume));
+            a.loop = loop;
+            a.play().catch(() => {});
+            const handle = { audio: a };
+            if (key === 'stickerpress') activePressSfx = handle;
+            else if (key === 'wheelscroll') activeWheelSfx = handle;
+          } catch {}
+        }
+      };
+
+      const stopHoldSfx = (key) => {
+        const handle = key === 'stickerpress' ? activePressSfx : (key === 'wheelscroll' ? activeWheelSfx : null);
+        if (!handle) return;
+        if (key === 'stickerpress') activePressSfx = null;
+        if (key === 'wheelscroll') activeWheelSfx = null;
+        try {
+          if (handle.src && handle.g && handle.ctx) {
+            const now = handle.ctx.currentTime;
+            handle.g.gain.cancelScheduledValues(now);
+            handle.g.gain.setValueAtTime(Math.max(0.001, handle.g.gain.value || 0.2), now);
+            handle.g.gain.exponentialRampToValueAtTime(0.0005, now + 0.065);
+            setTimeout(() => { try { handle.src.stop(); handle.src.disconnect(); } catch {} }, 75);
+          } else if (handle.audio) {
+            handle.audio.pause();
+            handle.audio.currentTime = 0;
+          }
+        } catch {}
+      };
+
+      const playWheelTickSynced = (vol = 0.42, autoStopMs = 150) => {
+        if (!state.sound) return;
+        stopHoldSfx('wheelscroll');
+        startHoldSfx('wheelscroll', vol, false);
+        clearTimeout(wheelIdleTimer);
+        if (autoStopMs > 0) {
+          wheelIdleTimer = setTimeout(() => stopHoldSfx('wheelscroll'), autoStopMs);
+        }
+      };
+
       document.addEventListener('pointerdown', preloadCustomSfxBuffers, { once: true, passive: true });
       document.addEventListener('keydown', preloadCustomSfxBuffers, { once: true, passive: true });
 
@@ -9856,23 +10022,23 @@
           return;
         }
         if (type === 'wheel' || type === 'wheelscroll') {
-          const vol = typeof customVol === 'number' ? customVol : 0.72;
-          playCustomMp3('wheelscroll', vol, 0.96 + Math.random() * 0.08);
+          const vol = typeof customVol === 'number' ? Math.min(0.48, customVol) : 0.40;
+          playWheelTickSynced(vol, 145);
           return;
         }
         if (type === 'cardopen') {
-          const vol = typeof customVol === 'number' ? customVol : 0.82;
+          const vol = typeof customVol === 'number' ? customVol : 0.68;
           playCustomMp3('cardopen', vol, 1.0);
           return;
         }
         if (type === 'stickerpeel') {
-          const vol = typeof customVol === 'number' ? customVol : 0.86;
-          playCustomMp3('stickerpeel', vol, 0.98 + Math.random() * 0.05);
+          const vol = typeof customVol === 'number' ? customVol : 0.30;
+          playCustomMp3('stickerpeel', vol, 0.98 + Math.random() * 0.04);
           return;
         }
         if (type === 'stickerpress') {
-          const vol = typeof customVol === 'number' ? customVol : 0.85;
-          playCustomMp3('stickerpress', vol, 0.98 + Math.random() * 0.05);
+          const vol = typeof customVol === 'number' ? customVol : 0.28;
+          startHoldSfx('stickerpress', vol, true);
           return;
         }
         try {
@@ -12351,8 +12517,8 @@
             if (navigator.vibrate) { try { navigator.vibrate(4); } catch {} }
           }
         });
-        zoneEl.addEventListener('pointerup', () => { dragging = false; });
-        zoneEl.addEventListener('pointercancel', () => { dragging = false; });
+        zoneEl.addEventListener('pointerup', () => { dragging = false; stopHoldSfx('wheelscroll'); });
+        zoneEl.addEventListener('pointercancel', () => { dragging = false; stopHoldSfx('wheelscroll'); });
         updateFromAngle(54);
       };
 
@@ -12564,8 +12730,8 @@
             drawDrum();
           }
         });
-        zone.addEventListener('pointerup', () => { dragging = false; nudgeRuler(0, false); });
-        zone.addEventListener('pointercancel', () => { dragging = false; nudgeRuler(0, false); });
+        zone.addEventListener('pointerup', () => { dragging = false; stopHoldSfx('wheelscroll'); nudgeRuler(0, false); });
+        zone.addEventListener('pointercancel', () => { dragging = false; stopHoldSfx('wheelscroll'); nudgeRuler(0, false); });
         zone.addEventListener('wheel', (e) => {
           e.preventDefault();
           const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -13169,42 +13335,103 @@
 
           const escapeHtml = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
-          const buildOverlapPairHtml = (userTxt, targetTxt) => {
+          const buildOverlapPairHtml = (userTxt, targetTxt, instant = false) => {
             const u = String(userTxt || '');
             const t = (targetTxt || '').trim();
             if (!u.trim() || !t) return { userHtml: escapeHtml(u), targetHtml: escapeHtml(t), matchCount: 0 };
 
+            const cls = instant ? 'sc-match-hl is-instant' : 'sc-match-hl';
+            const mergeIntervals = (arr) => {
+              if (!arr.length) return [];
+              arr.sort((a, b) => a[0] - b[0]);
+              const out = [arr[0].slice()];
+              for (let i = 1; i < arr.length; i++) {
+                const prev = out[out.length - 1];
+                if (arr[i][0] <= prev[1]) prev[1] = Math.max(prev[1], arr[i][1]);
+                else out.push(arr[i].slice());
+              }
+              return out;
+            };
+            const renderIntervals = (str, intervals) => {
+              let htmlOut = '';
+              let pos = 0;
+              intervals.forEach(([s, e], idx) => {
+                if (s > pos) htmlOut += escapeHtml(str.slice(pos, s));
+                htmlOut += `<span class="${cls}" style="--hl-i:${idx};">${escapeHtml(str.slice(s, e))}</span>`;
+                pos = e;
+              });
+              if (pos < str.length) htmlOut += escapeHtml(str.slice(pos));
+              return htmlOut;
+            };
+
             const isCjk = /[\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/.test(t);
             if (isCjk) {
-              const matchedSub = new Set();
-              const cleanU = u.replace(/[\s.,?!。、！？'"—\-]/g, '');
-              const cleanT = t.replace(/[\s.,?!。、！？'"—\-]/g, '');
-              for (let len = Math.min(6, cleanT.length); len >= 2; len--) {
-                for (let i = 0; i <= cleanT.length - len; i++) {
-                  const sub = cleanT.slice(i, i + len);
-                  if (cleanU.includes(sub)) matchedSub.add(sub);
+              const isSkip = (ch) => /[\s.,?!。、！？'"“”‘’—\-()（）]/.test(ch);
+              const normSeq = (str) => {
+                const chars = [];
+                const mapIdx = [];
+                for (let i = 0; i < str.length; i++) {
+                  if (!isSkip(str[i])) {
+                    chars.push(str[i].toLowerCase());
+                    mapIdx.push(i);
+                  }
+                }
+                return { s: chars.join(''), mapIdx };
+              };
+              const nu = normSeq(u);
+              const nt = normSeq(t);
+              const uCover = new Array(nu.s.length).fill(false);
+              const tCover = new Array(nt.s.length).fill(false);
+              const uInts = [];
+              const tInts = [];
+              // Greedy longest common substring matching (length >= 2) with zero overlap corruption
+              const maxLen = Math.min(12, nu.s.length, nt.s.length);
+              for (let len = maxLen; len >= 2; len--) {
+                for (let ti = 0; ti <= nt.s.length - len; ti++) {
+                  let tBusy = false;
+                  for (let k = 0; k < len; k++) if (tCover[ti + k]) { tBusy = true; break; }
+                  if (tBusy) continue;
+                  const sub = nt.s.slice(ti, ti + len);
+                  let from = 0;
+                  while (from <= nu.s.length - len) {
+                    const ui = nu.s.indexOf(sub, from);
+                    if (ui === -1) break;
+                    let uBusy = false;
+                    for (let k = 0; k < len; k++) if (uCover[ui + k]) { uBusy = true; break; }
+                    if (!uBusy) {
+                      for (let k = 0; k < len; k++) { tCover[ti + k] = true; uCover[ui + k] = true; }
+                      tInts.push([nt.mapIdx[ti], nt.mapIdx[ti + len - 1] + 1]);
+                      uInts.push([nu.mapIdx[ui], nu.mapIdx[ui + len - 1] + 1]);
+                      break;
+                    }
+                    from = ui + 1;
+                  }
                 }
               }
-              const sorted = Array.from(matchedSub).sort((a, b) => b.length - a.length).slice(0, 8);
-              const markText = (src) => {
-                let out = escapeHtml(src);
-                sorted.forEach((sub) => {
-                  const esc = sub.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                  out = out.replace(new RegExp(`(${esc})`, 'g'), '<span class="sc-match-hl">$1</span>');
-                });
-                return out;
-              };
-              return { userHtml: markText(u), targetHtml: markText(t), matchCount: sorted.length };
+              const mu = mergeIntervals(uInts);
+              const mt = mergeIntervals(tInts);
+              return { userHtml: renderIntervals(u, mu), targetHtml: renderIntervals(t, mt), matchCount: mt.length };
             }
 
             const stop = new Set(['a','an','the','to','of','in','on','at','is','it','i']);
-            const uWords = new Set((u.toLowerCase().match(/[a-z0-9']+/g) || []).filter(w => w.length > 1 && !stop.has(w)));
-            const tWords = new Set((t.toLowerCase().match(/[a-z0-9']+/g) || []).filter(w => w.length > 1 && !stop.has(w)));
-            const shared = new Set([...uWords].filter(w => tWords.has(w)));
-            const markWords = (src) => escapeHtml(src).replace(/[A-Za-z0-9']+/g, (w) => {
-              return shared.has(w.toLowerCase()) ? `<span class="sc-match-hl">${w}</span>` : w;
-            });
-            return { userHtml: markWords(u), targetHtml: markWords(t), matchCount: shared.size };
+            const extractWords = (str) => {
+              const out = [];
+              const rx = /[A-Za-z0-9']+/g;
+              let m;
+              while ((m = rx.exec(str)) !== null) {
+                const lw = m[0].toLowerCase().replace(/^'+|'+$/g, '');
+                if (lw.length > 1 && !stop.has(lw)) out.push({ w: lw, s: m.index, e: m.index + m[0].length });
+              }
+              return out;
+            };
+            const uToks = extractWords(u);
+            const tToks = extractWords(t);
+            const uSet = new Set(uToks.map(x => x.w));
+            const tSet = new Set(tToks.map(x => x.w));
+            const shared = new Set([...uSet].filter(w => tSet.has(w)));
+            const uInts = mergeIntervals(uToks.filter(x => shared.has(x.w)).map(x => [x.s, x.e]));
+            const tInts = mergeIntervals(tToks.filter(x => shared.has(x.w)).map(x => [x.s, x.e]));
+            return { userHtml: renderIntervals(u, uInts), targetHtml: renderIntervals(t, tInts), matchCount: shared.size };
           };
 
           const parseStructuredAiReview = (raw, prevLog = null) => {
@@ -13393,7 +13620,7 @@
             const syncOverlapHighlights = () => {
               scUserAttempt = attemptInput.value;
               if (!scHintVisible) return;
-              const ov = buildOverlapPairHtml(scUserAttempt, item.meaning);
+              const ov = buildOverlapPairHtml(scUserAttempt, item.meaning, true);
               const active = Boolean(scUserAttempt.trim());
               replyWrap.classList.toggle('is-sync-active', active);
               attemptBackdrop.innerHTML = active ? `${ov.userHtml}
@@ -13494,23 +13721,12 @@
                 previewEl.innerHTML = '';
                 return;
               }
-              const prevParsed = parseStructuredAiReview(rawVal, prevLog);
-              const dList = [
-                { name: '理解', val: prevParsed.dims.understand },
-                { name: '情景', val: prevParsed.dims.context },
-                { name: '语法', val: prevParsed.dims.grammar },
-                { name: '用词', val: prevParsed.dims.wording }
-              ];
-              const topV = Math.max(...dList.map(d => d.val));
               previewEl.innerHTML = `
                 <div class="sc-paste-preview-top">
-                  <span class="mono" style="font-size:9.5px;color:#B8E0A8;">✓ 已解析预览</span>
-                  <span class="sc-paste-preview-score">${prevParsed.totalScore.toFixed(1)}%</span>
+                  <span class="mono" style="font-size:9.5px;color:#B8E0A8;">✓ 已粘贴内容预览</span>
+                  <span class="mono" style="font-size:9.5px;color:rgba(246,244,239,0.62);">${rawVal.length} 字</span>
                 </div>
-                <div class="sc-paste-preview-dims">
-                  ${dList.map(d => `<span class="sc-paste-preview-pill ${d.val === topV ? 'is-top' : ''}">${d.val === topV ? '★ ' : ''}${d.name} ${d.val}</span>`).join('')}
-                </div>
-                <div style="font-size:11.5px;color:rgba(246,244,239,0.82);line-height:1.45;">${escapeHtml(prevParsed.nativeOs.slice(0, 80))}${prevParsed.nativeOs.length > 80 ? '…' : ''}</div>
+                <div class="sc-paste-raw-box">${escapeHtml(rawVal.slice(0, 420))}${rawVal.length > 420 ? '\n…' : ''}</div>
               `;
               previewEl.classList.add('is-visible');
             };
@@ -13666,29 +13882,37 @@
                   </button>
                 </div>
 
-                <!-- Step 4: Core Diff, Progress & Finish -->
+                <!-- Step 4: Clean Scannable Review Cards -->
                 <div class="sc-rstep-pane" data-rp="3">
-                  <div class="sc-mono-card">
-                    <div class="mono" style="font-size:9px;color:#FBF0BA;">CORE DIFF · 核心差异与表达点</div>
-                    <div style="font-size:12.5px;line-height:1.6;color:rgba(246,244,239,0.9);">${escapeHtml(parsed.coreDiff)}</div>
-                    <div style="font-size:12px;line-height:1.55;color:rgba(246,244,239,0.75);border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;margin-top:4px;">
-                      <strong style="color:#8EB87C;">对方理解：</strong>${escapeHtml(parsed.listenerUnderstanding)}
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:2px 2px 0;">
+                    <div class="mono" style="font-size:9.5px;color:rgba(246,244,239,0.62);">REVIEW TAKEAWAYS · 本轮复盘</div>
+                    ${parsed.prevRate === null
+                      ? `<span class="sc-prog-pill is-first">✦ 首次基准</span>`
+                      : parsed.progressDelta > 0.5
+                        ? `<span class="sc-prog-pill is-up">↑ +${parsed.progressDelta.toFixed(1)}%</span>`
+                        : parsed.progressDelta >= -0.5
+                          ? `<span class="sc-prog-pill is-flat">→ 持平</span>`
+                          : `<span class="sc-prog-pill is-down">↓ ${parsed.progressDelta.toFixed(1)}%</span>`
+                    }
+                  </div>
+
+                  <div class="sc-rev-grid">
+                    <div class="sc-rev-tile">
+                      <div class="sc-rev-tile-head"><span>🎯</span><span>核心差异</span></div>
+                      <ul class="sc-rev-bullets">
+                        ${(parsed.coreDiff.split(/[。；;！!]/).map(s => s.trim()).filter(Boolean).slice(0, 2).map(s => `<li>${escapeHtml(s)}</li>`).join('')) || `<li>${escapeHtml(parsed.coreDiff)}</li>`}
+                      </ul>
+                    </div>
+                    <div class="sc-rev-tile">
+                      <div class="sc-rev-tile-head" style="color:#B8E0A8;"><span>👂</span><span>对方听感</span></div>
+                      <div style="font-size:12.5px;line-height:1.5;color:rgba(246,244,239,0.88);">
+                        ${escapeHtml((parsed.listenerUnderstanding.split(/[。！？]/).filter(Boolean)[0] || parsed.listenerUnderstanding).slice(0, 64))}
+                      </div>
                     </div>
                   </div>
 
-                  <div class="sc-mono-card">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                      <div class="mono" style="font-size:9px;color:#FBF0BA;">PROGRESS · 对比上次进步</div>
-                      ${parsed.prevRate === null
-                        ? `<span class="sc-prog-pill is-first">✦ 首次基准记录</span>`
-                        : parsed.progressDelta > 0.5
-                          ? `<span class="sc-prog-pill is-up">↑ +${parsed.progressDelta.toFixed(1)}% · ${parsed.prevRate.toFixed(1)}% → ${targetRate.toFixed(1)}%</span>`
-                          : parsed.progressDelta >= -0.5
-                            ? `<span class="sc-prog-pill is-flat">→ 持平 · ${parsed.prevRate.toFixed(1)}% → ${targetRate.toFixed(1)}%</span>`
-                            : `<span class="sc-prog-pill is-down">↓ ${parsed.progressDelta.toFixed(1)}% · ${parsed.prevRate.toFixed(1)}% → ${targetRate.toFixed(1)}%</span>`
-                      }
-                    </div>
-                    <div style="font-size:12.5px;line-height:1.55;color:rgba(246,244,239,0.88);">${escapeHtml(parsed.progressText)}</div>
+                  <div class="sc-rev-tip-bar">
+                    <strong style="color:#FBF0BA;">💡 下次微调：</strong>${escapeHtml((parsed.progressText.split(/[。！？]/).filter(Boolean).slice(-1)[0] || parsed.progressText).slice(0, 72))}
                   </div>
 
                   ${parsed.canReplace ? `
@@ -16646,10 +16870,9 @@
           return buf;
         };
 
-        let lastPressMp3At = 0;
         const wkSfx = {
           fold(opening) {
-            if (playCustomMp3('cardopen', opening ? 0.88 : 0.72, opening ? 1.0 : 0.9)) return;
+            if (playCustomMp3('cardopen', opening ? 0.68 : 0.56, opening ? 1.0 : 0.92)) return;
             const ctx = getWkAudio();
             if (!ctx) return;
             const t = ctx.currentTime;
@@ -16669,7 +16892,7 @@
             src.stop(t + 0.36);
           },
           peel() {
-            if (playCustomMp3('stickerpeel', 0.88, 0.98 + Math.random() * 0.05)) return;
+            if (playCustomMp3('stickerpeel', 0.30, 0.98 + Math.random() * 0.04)) return;
             const ctx = getWkAudio();
             if (!ctx) return;
             const t = ctx.currentTime;
@@ -16703,7 +16926,8 @@
             snap.stop(t + 0.065);
           },
           release() {
-            if (playCustomMp3('stickerpress', 0.82, 1.0)) { lastPressMp3At = performance.now(); return; }
+            stopHoldSfx('stickerpress');
+            if (playCustomMp3('cardopen', 0.24, 1.15)) return;
             const ctx = getWkAudio();
             if (!ctx) return;
             const t = ctx.currentTime;
@@ -16724,15 +16948,9 @@
             src.stop(t + 0.14);
           },
           rub() {
-            const now = performance.now();
-            if (now - lastRubAt < 46) return;
-            lastRubAt = now;
-            if (now - lastPressMp3At > 1100) {
-              lastPressMp3At = now;
-              if (playCustomMp3('stickerpress', 0.76, 0.97 + Math.random() * 0.06)) return;
-            } else {
-              return;
-            }
+            // Play stickerpress continuously while finger is pressing/rubbing, stopped immediately on release or seal!
+            startHoldSfx('stickerpress', 0.28, true);
+            return;
             const ctx = getWkAudio();
             if (!ctx) return;
             const t = ctx.currentTime;
@@ -16957,9 +17175,20 @@
             const py = ((-slot.y) / CARD_H) * c.height;
             const r = (STICKER_R / CARD_W) * c.width * 1.04;
             const isToday = idx === weekInfo.todayIdx;
+            const isFuture = idx > weekInfo.todayIdx;
             const isSealed = Boolean(state.weeklyCheckin.days[idx] && state.weeklyCheckin.days[idx].sealed);
-            const isLastEmpty = onlyOneLeft && unsealedIndices[0] === idx;
+            const isLastEmpty = !isFuture && onlyOneLeft && unsealedIndices[0] === idx;
             const highlightGold = isToday || isLastEmpty;
+            if (isFuture) {
+              ctx.save();
+              ctx.globalAlpha = 0.35;
+              ctx.strokeStyle = 'rgba(147,140,130,0.48)';
+              ctx.setLineDash([5, 6]);
+              ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.restore();
+            }
 
             if (highlightGold && !isSealed) {
               const pulse = 0.55 + 0.45 * Math.sin(timeSec * 3.0);
@@ -17683,6 +17912,7 @@
                 spawnSealBurst(dayIdx);
 
                 const sealedN = countSealed();
+                stopHoldSfx('stickerpress');
                 wkSfx.sealChord(sealedN === 7);
                 lastMagicPhrase = MAGIC_QUOTES[(sealedN + dayIdx) % MAGIC_QUOTES.length];
                 targetMagicReveal = 1;
@@ -17869,19 +18099,28 @@
             wkPointer.down = false;
             rubbingDayIdx = -1;
             peelingPlaced = null;
+            stopHoldSfx('stickerpress');
             if (dragStickerMesh) {
               // Raycast onto bottom inner page to see if dropped in an empty day slot
               wkRaycaster.setFromCamera(new THREE.Vector2(wkPointer.ndcX, wkPointer.ndcY), wkCamera);
               const bHits = wkRaycaster.intersectObject(bottomPageMesh);
               let landedDay = -1;
               let dropLocal = null;
+              let triedFutureDay = false;
               if (bHits.length) {
                 dropLocal = bottomPageMesh.worldToLocal(bHits[0].point.clone());
                 let bestDist = 0.42;
                 DAY_SLOTS.forEach((slot, idx) => {
                   if (!state.weeklyCheckin.days[idx].placed) {
                     const d = Math.hypot(dropLocal.x - slot.x, dropLocal.y - slot.y);
-                    if (d < bestDist) { bestDist = d; landedDay = idx; }
+                    if (d < bestDist) {
+                      if (idx > weekInfo.todayIdx) {
+                        triedFutureDay = true;
+                      } else {
+                        bestDist = d;
+                        landedDay = idx;
+                      }
+                    }
                   }
                 });
               }
@@ -17908,7 +18147,6 @@
                 // 贴纸落位后，3D 相机平滑 Zoom In 聚焦至当前圆圈特写
                 clearTimeout(zoomOutTimer);
                 focusedDayIdx = landedDay;
-                wkSfx.rub();
                 wkPressBarWrap.classList.add('is-visible');
                 wkPressFill.style.width = '0%';
                 wkPressPct.textContent = '0%';
@@ -17923,6 +18161,9 @@
                   progress: 0
                 });
                 wkSfx.release();
+                if (triedFutureDay && typeof toast === 'function') {
+                  toast('未来的日子还没到哦，只能贴今天和之前');
+                }
               }
             }
           };
@@ -19609,16 +19850,16 @@
           let cursorNormY = 0.25;
           let nibWritingNow = false;
 
-          const drawStrokeText = (textStr, tx, ty, clipW, isWetTip) => {
+          const drawStrokeText = (textStr, tx, ty, clipW, isWetTip, repeatCount = 1) => {
             ctx.save();
             if (clipW != null) {
               ctx.beginPath();
               ctx.rect(tx - 6, ty - fontSize * 1.05, Math.max(0, clipW + 6), fontSize * 1.45);
               ctx.clip();
             }
+            const freqColor = repeatCount >= 3 ? '#A65336' : (repeatCount === 2 ? '#4A6B46' : null);
             if (activeTool === 'fp') {
-              // Deep archival blue-black fountain pen ink with subtle wet ink glow at nib tip
-              ctx.fillStyle = '#172A45';
+              ctx.fillStyle = freqColor || '#172A45';
               ctx.fillText(textStr, tx, ty);
               if (isWetTip && clipW != null) {
                 const tipX = tx + clipW;
@@ -19629,8 +19870,8 @@
                 ctx.fillRect(tipX - 28, ty - fontSize, 56, fontSize * 1.25);
               }
             } else {
-              // Layered graphite pencil texture (2B richer charcoal, HB finer lead)
-              ctx.fillStyle = activeTool === '2b' ? 'rgba(26, 25, 23, 0.94)' : 'rgba(64, 60, 54, 0.86)';
+              // Layered graphite pencil texture (high-frequency words get clean color tint instead of blur!)
+              ctx.fillStyle = freqColor || (activeTool === '2b' ? 'rgba(26, 25, 23, 0.94)' : 'rgba(64, 60, 54, 0.86)');
               ctx.fillText(textStr, tx, ty);
               ctx.globalAlpha = activeTool === '2b' ? 0.24 : 0.14;
               ctx.fillText(textStr, tx + 0.9, ty + 0.6);
@@ -19683,28 +19924,27 @@
               }
             }
 
+            const ghostStyle = tok.repeatCount >= 3
+              ? 'rgba(166, 83, 54, 0.30)'
+              : (tok.repeatCount === 2 ? 'rgba(74, 107, 70, 0.28)' : 'rgba(116, 108, 96, 0.24)');
             if (isTyped) {
-              drawStrokeText(tok.text, x, y, null, false);
+              drawStrokeText(tok.text, x, y, null, false, tok.repeatCount);
             } else if (isAnimatingStroke) {
-              // Ghost guide underneath + real-time progressive stroke reveal synced with 3D nib
-              const ghostAlpha = tok.repeatCount >= 3 ? 0.08 : (tok.repeatCount === 2 ? 0.14 : 0.24);
-              ctx.fillStyle = `rgba(116, 108, 96, ${ghostAlpha})`;
+              ctx.fillStyle = ghostStyle;
               ctx.fillText(tok.text, x, y);
               const revealW = w * strokeAnim.progress;
-              drawStrokeText(tok.text, x, y, revealW, true);
+              drawStrokeText(tok.text, x, y, revealW, true, tok.repeatCount);
               cursorNormX = (x + revealW) / W;
               cursorNormY = (y - fontSize * 0.16) / H;
               nibWritingNow = true;
             } else {
-              const ghostAlpha = tok.repeatCount >= 3 ? 0.08 : (tok.repeatCount === 2 ? 0.14 : 0.24);
-              ctx.fillStyle = `rgba(116, 108, 96, ${ghostAlpha})`;
+              ctx.fillStyle = ghostStyle;
               ctx.fillText(tok.text, x, y);
-              // Live ink/graphite preview for matching typed prefix on current word
               if (isCurrent && liveTypedPrefix) {
                 const matchLen = Math.min(tok.text.length, liveTypedPrefix.length);
                 if (tok.text.slice(0, matchLen).toLowerCase() === liveTypedPrefix.slice(0, matchLen).toLowerCase()) {
                   const pw = ctx.measureText(tok.text.slice(0, matchLen)).width;
-                  drawStrokeText(tok.text, x, y, pw, true);
+                  drawStrokeText(tok.text, x, y, pw, true, tok.repeatCount);
                 }
               }
             }
@@ -19736,10 +19976,10 @@
           }
           const tok = tokens[wordIdx];
           targetWordEl.textContent = tok.text;
-          targetWordEl.classList.remove('is-blur-2', 'is-blur-3', 'is-peeked');
+          targetWordEl.classList.remove('is-blur-2', 'is-blur-3', 'is-peeked', 'is-freq-2', 'is-freq-3');
           if (typeof window.__refreshDeskVoiceStrip === 'function') window.__refreshDeskVoiceStrip();
-          if (tok.repeatCount >= 3) targetWordEl.classList.add('is-blur-3');
-          else if (tok.repeatCount === 2) targetWordEl.classList.add('is-blur-2');
+          if (tok.repeatCount >= 3) targetWordEl.classList.add('is-freq-3');
+          else if (tok.repeatCount === 2) targetWordEl.classList.add('is-freq-2');
           progressMetaEl.textContent = `P.${tok.page + 1}/${totalPages} · ${wordIdx}/${tokens.length}`;
         };
 
@@ -19827,10 +20067,12 @@
           camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 60);
 
           renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
           renderer.setSize(w, h);
           renderer.shadowMap.enabled = true;
-          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          renderer.shadowMap.type = THREE.BasicShadowMap;
+          renderer.shadowMap.autoUpdate = false;
+          renderer.shadowMap.needsUpdate = true;
           canvasWrap.innerHTML = '';
           canvasWrap.appendChild(renderer.domElement);
 
@@ -19841,7 +20083,7 @@
           dirLight = new THREE.DirectionalLight(0xFFE4B8, 0.82);
           dirLight.position.set(4, 7, 4);
           dirLight.castShadow = true;
-          dirLight.shadow.mapSize.set(1024, 1024);
+          dirLight.shadow.mapSize.set(512, 512);
           scene.add(dirLight);
 
           lampLight = new THREE.PointLight(0xFFB866, 0.2, 14, 1.5);
@@ -19987,22 +20229,28 @@
           updateArchiveStackVisual();
           redrawPaperCanvas();
 
+          let lastPaperDrawMs = 0;
           const animate = () => {
             if (!isOpen || !renderer) return;
             rafId = requestAnimationFrame(animate);
             deskTime += 0.016;
 
-            // Advance fluid time-based calligraphic stroke reveal across completed word
+            // Advance fluid time-based calligraphic stroke reveal (throttled ~30fps canvas upload for silky mobile FPS)
             let strokeEase = 1;
             if (strokeAnim.active) {
-              const rawT = Math.min(1, (performance.now() - strokeAnim.startMs) / strokeAnim.durationMs);
+              const nowMs = performance.now();
+              const rawT = Math.min(1, (nowMs - strokeAnim.startMs) / strokeAnim.durationMs);
               strokeEase = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
               strokeAnim.progress = strokeEase;
               if (rawT >= 1) {
                 strokeAnim.progress = 1;
                 strokeAnim.active = false;
+                redrawPaperCanvas();
+                lastPaperDrawMs = nowMs;
+              } else if (nowMs - lastPaperDrawMs >= 32) {
+                redrawPaperCanvas();
+                lastPaperDrawMs = nowMs;
               }
-              redrawPaperCanvas();
             }
 
             // Target nib position on 3D paper
@@ -20046,26 +20294,37 @@
             toolGroup.position.y += (targetY - toolGroup.position.y) * 0.18;
             toolGroup.position.z += (targetZ - toolGroup.position.z) * followSpeed;
 
-            // Calm, rock-solid camera framing (never twitches left-right per word!)
+            // Focus camera accurately on current writing position (MACRO zooms in close on active word!)
             const vw = canvasWrap.clientWidth || window.innerWidth;
             const vh = canvasWrap.clientHeight || window.innerHeight;
             const isPortrait = vw < vh;
             const kbOpen = overlay.classList.contains('is-kb-open');
-            const lineZ = THREE.MathUtils.clamp(paperMesh.position.z + cy * 3.08, -0.95, 1.05);
-            let camX = 0.25 + orbitDrag.yaw * 1.4;
-            let camY = kbOpen ? 3.25 : (camMode === 'macro' ? (isPortrait ? 3.5 : 2.75) : (isPortrait ? 5.45 : 4.2));
-            let camZ = kbOpen ? 2.45 : (camMode === 'macro' ? (isPortrait ? 2.4 : 1.95) : (isPortrait ? 4.15 : 3.2));
-            let lookX = 0.22;
-            let lookZ = kbOpen
-              ? THREE.MathUtils.clamp(lineZ + 0.1, -0.95, 1.1)
-              : ((camMode === 'macro' ? lineZ : 0.22) + (isPortrait ? 0.28 : 0.08));
+            const wordWorldX = THREE.MathUtils.clamp(paperMesh.position.x + cx * 4.4, -1.75, 2.15);
+            const wordWorldZ = THREE.MathUtils.clamp(paperMesh.position.z + cy * 3.08, -1.25, 1.25);
 
-            camera.position.x += (camX - camera.position.x) * 0.045;
-            camera.position.y += (camY - camera.position.y) * 0.045;
-            camera.position.z += (camZ - camera.position.z) * 0.045;
+            let lookX, lookZ, camX, camY, camZ;
+            if (camMode === 'macro') {
+              // Tight close-up centered directly on where the user is writing
+              lookX = wordWorldX;
+              lookZ = wordWorldZ + (kbOpen ? 0.06 : 0.04);
+              camX = lookX + orbitDrag.yaw * 0.7;
+              camY = kbOpen ? 2.05 : (isPortrait ? 2.35 : 1.90);
+              camZ = lookZ + (kbOpen ? 1.30 : (isPortrait ? 1.55 : 1.32));
+            } else {
+              // Full desk view that still gently centers around the active writing spot
+              lookX = THREE.MathUtils.lerp(0.25, wordWorldX, 0.42);
+              lookZ = THREE.MathUtils.clamp(wordWorldZ * 0.68 + (isPortrait ? 0.14 : 0.06), -0.95, 1.05);
+              camX = lookX + orbitDrag.yaw * 1.1;
+              camY = kbOpen ? 3.10 : (isPortrait ? 4.85 : 3.85);
+              camZ = lookZ + (kbOpen ? 2.15 : (isPortrait ? 3.45 : 2.75));
+            }
+
+            camera.position.x += (camX - camera.position.x) * 0.06;
+            camera.position.y += (camY - camera.position.y) * 0.06;
+            camera.position.z += (camZ - camera.position.z) * 0.06;
             if (!camera._smoothLook) camera._smoothLook = new THREE.Vector3(lookX, 0.05, lookZ);
-            camera._smoothLook.x += (lookX - camera._smoothLook.x) * 0.045;
-            camera._smoothLook.z += (lookZ - camera._smoothLook.z) * 0.045;
+            camera._smoothLook.x += (lookX - camera._smoothLook.x) * 0.06;
+            camera._smoothLook.z += (lookZ - camera._smoothLook.z) * 0.06;
             camera.lookAt(camera._smoothLook.x, 0.05, camera._smoothLook.z);
 
             renderer.render(scene, camera);
@@ -20104,7 +20363,7 @@
           Object.entries(toolMeshes).forEach(([k, mesh]) => {
             if (mesh) mesh.visible = (k === activeTool);
           });
-          if (inkwellGroup) inkwellGroup.visible = (activeTool === 'fp');
+          if (inkwellGroup) inkwellGroup.visible = false;
           toolBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.deskTool === activeTool));
           updateWearUI();
         };
@@ -20140,6 +20399,11 @@
           }
         };
 
+        const stripDeskPunct = (s) => String(s || '')
+          .normalize('NFC')
+          .toLowerCase()
+          .replace(/[\s\u3000"'“”‘’`´「」『』《》〈〉()（）\[\]{}.,!?;:。、！？，；：…—\-·•~]/g, '');
+
         const submitCurrentToken = () => {
           if (!tokens.length || wordIdx >= tokens.length) return;
           const rawVal = (typeInput.value || '').normalize('NFC').trim();
@@ -20147,7 +20411,9 @@
 
           const tok = tokens[wordIdx];
           const cleanTyped = rawVal.replace(/^["'“”‘’([{\s]+|["'“”‘’)\].,!?;:。、！？\s]+$/g, '').toLowerCase();
-          const exactMatch = rawVal === tok.text || cleanTyped === tok.clean;
+          const strippedTyped = stripDeskPunct(rawVal);
+          const strippedTarget = stripDeskPunct(tok.text);
+          const exactMatch = rawVal === tok.text || cleanTyped === tok.clean || (strippedTarget.length > 0 && strippedTyped === strippedTarget);
 
           if (exactMatch) {
             const prevPage = tok.page;
@@ -20165,9 +20431,7 @@
               durationMs: strokeDurMs,
               waves: strokeWaves
             };
-            toolWear = Math.max(0, toolWear - (activeTool === 'fp' ? 3.5 : 2.5));
             playDeskSfx('scratch', strokeDurMs / 1000);
-            updateWearUI();
 
             if (currentPassage) {
               currentPassage.wordIdx = wordIdx;
@@ -20187,10 +20451,7 @@
               showDeskToast(`✦ 第 ${prevPage + 1} 页已归档至左侧镇纸下`);
             }
 
-            if (deskMenuRefillVal) deskMenuRefillVal.textContent = `${Math.round(toolWear)}%`;
-            if (toolWear <= 10) {
-              showDeskToast(activeTool === 'fp' ? '🖋 钢笔快没墨了，点右下角「蘸墨」' : '✏ 笔尖磨钝了，点右下角「削笔」');
-            }
+            // Sharpen & inkwell wear disabled in v3.2.0
 
             saveState();
             updateTargetStrip();
@@ -20627,8 +20888,8 @@
         const btnDeskSetupStart = document.getElementById('btnDeskSetupStart');
         const btnDeskSetupClose = document.getElementById('btnDeskSetupClose');
         const btnDeskSetupImport = document.getElementById('btnDeskSetupImport');
-        const btnDeskMenuRefill = document.getElementById('btnDeskMenuRefill');
-        const deskMenuRefillVal = document.getElementById('deskMenuRefillVal');
+        const btnDeskRewritePage = document.getElementById('btnDeskRewritePage');
+        const btnDeskRewriteAll = document.getElementById('btnDeskRewriteAll');
 
         const renderDeskSetupCover = () => {
           if (!deskSetupPassageList) return;
@@ -20687,11 +20948,36 @@
             shelfModal.classList.add('is-open');
           });
         }
-        if (btnDeskMenuRefill) {
-          btnDeskMenuRefill.addEventListener('click', () => {
-            if (btnRefill) btnRefill.click();
-            if (deskMenuRefillVal) deskMenuRefillVal.textContent = '100%';
+        if (btnDeskRewritePage) {
+          btnDeskRewritePage.addEventListener('click', () => {
+            if (!tokens.length) return;
+            const curPage = getCurrentPageIndex();
+            const firstIdx = tokens.findIndex((t) => t.page === curPage);
+            wordIdx = firstIdx >= 0 ? firstIdx : 0;
+            if (currentPassage) { currentPassage.wordIdx = wordIdx; currentPassage.updatedAt = Date.now(); }
+            typeInput.value = '';
+            liveTypedPrefix = '';
+            strokeAnim.active = false;
+            saveState();
+            updateTargetStrip();
+            redrawPaperCanvas();
             if (menuPopover) menuPopover.classList.remove('is-open');
+            showDeskToast(`↺ 已清空第 ${curPage + 1} 页，重新抄写`);
+          });
+        }
+        if (btnDeskRewriteAll) {
+          btnDeskRewriteAll.addEventListener('click', () => {
+            if (!tokens.length) return;
+            wordIdx = 0;
+            if (currentPassage) { currentPassage.wordIdx = 0; currentPassage.updatedAt = Date.now(); }
+            typeInput.value = '';
+            liveTypedPrefix = '';
+            strokeAnim.active = false;
+            saveState();
+            updateTargetStrip();
+            redrawPaperCanvas();
+            if (menuPopover) menuPopover.classList.remove('is-open');
+            showDeskToast('↺ 已重置本篇，从第 1 词重新抄写');
           });
         }
 
@@ -20709,7 +20995,7 @@
           if (menuPopover) menuPopover.classList.remove('is-open');
           if (ambienceValEl) ambienceValEl.textContent = ambienceOn ? 'ON' : 'OFF';
           if (camValEl) camValEl.textContent = camMode === 'macro' ? 'MACRO' : 'DESK';
-          if (deskMenuRefillVal) deskMenuRefillVal.textContent = `${Math.round(toolWear)}%`;
+          
 
           buildDeskScene();
           loadPassage(pickPassageForLang(deskLang));
@@ -20977,6 +21263,8 @@
             ${isPlayThis ? `<button type="button" class="vs-btn is-stop" data-cmode="stop" title="停止">■</button>` : `<button type="button" class="vs-btn" data-cmode="play-now" title="播这句录音">▶</button>`}
           `;
           deskVoiceStripEl.querySelectorAll('[data-cmode]').forEach((btn) => {
+            btn.onpointerdown = (e) => { e.preventDefault(); };
+            btn.onmousedown = (e) => { e.preventDefault(); };
             btn.onclick = (e) => {
               e.stopPropagation();
               const m = btn.dataset.cmode;
@@ -21067,6 +21355,8 @@
           });
         }
 
+        btnSpeak.addEventListener('pointerdown', (e) => { e.preventDefault(); });
+        btnSpeak.addEventListener('mousedown', (e) => { e.preventDefault(); });
         btnSpeak.addEventListener('click', () => {
           if (!tokens.length || wordIdx >= tokens.length) return;
           NeneVoice.stopPlayback();
@@ -21080,7 +21370,9 @@
           if (!val) return;
           const tok = tokens[wordIdx];
           const cleanTyped = val.replace(/^["'“”‘’([{\s]+|["'“”‘’)\].,!?;:。、！？\s]+$/g, '').toLowerCase();
-          if (val === tok.text || cleanTyped === tok.clean) {
+          const stTyped = stripDeskPunct(val);
+          const stTarget = stripDeskPunct(tok.text);
+          if (val === tok.text || cleanTyped === tok.clean || (stTarget.length > 0 && stTyped === stTarget)) {
             submitCurrentToken();
           }
         };
@@ -21196,6 +21488,58 @@
           setTimeout(handleResizeAndViewport, 160);
         });
       })();
+
+
+      /* === v3.2.0 DESKTOP KEYBOARD SHORTCUTS === */
+      window.addEventListener('keydown', (e) => {
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        const inInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+        // Desk open: auto-focus typing input when pressing printable keys on desktop
+        const deskOv = document.getElementById('deskStudioOverlay');
+        if (deskOv && deskOv.classList.contains('is-open')) {
+          const setupCv = document.getElementById('deskSetupCover');
+          if (e.key === 'Escape') {
+            if (setupCv && setupCv.classList.contains('is-open')) setupCv.classList.remove('is-open');
+            else document.getElementById('btnDeskExit')?.click();
+            return;
+          }
+          if (!inInput && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.length === 1) {
+            const inp = document.getElementById('deskTypeInput');
+            if (inp && deskOv.querySelector('#deskBottomDock')?.style.display !== 'none') {
+              inp.focus();
+            }
+          }
+          return;
+        }
+
+        if (inInput) return;
+        const trackView = document.getElementById('viewTrack');
+        if (trackView && trackView.classList.contains('is-active')) {
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            const list = getCurrentItems();
+            if (!list.length) return;
+            const dir = e.key === 'ArrowRight' ? 1 : -1;
+            const next = Math.max(0, Math.min(list.length - 1, (state.selectedIdx[state.activeTrack] || 0) + dir));
+            if (next !== state.selectedIdx[state.activeTrack]) {
+              state.selectedIdx[state.activeTrack] = next;
+              playSfx('wheel', 0.42);
+              renderTrackBrowser();
+            }
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            openDetailView();
+          } else if (e.key === 'Escape') {
+            document.getElementById('btnTrackEject')?.click();
+          }
+        } else if (e.key === 'Escape') {
+          const detailView = document.getElementById('viewDetail');
+          if (detailView && detailView.classList.contains('is-active')) {
+            document.getElementById('btnDetailBack')?.click();
+          }
+        }
+      });
 
     })();
   </script>
