@@ -7688,6 +7688,214 @@
       color: #8A2F24;
     }
 
+
+    /* =========================================================================
+       v3.0.0 — READ MODE SENTENCE RECORDING STUDIO + COPY AUDIO MODE TOGGLE
+       ========================================================================= */
+    .read-studio-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      border-bottom: 1px solid rgba(38, 35, 31, 0.08);
+      background: rgba(250, 246, 236, 0.72);
+      flex-shrink: 0;
+    }
+    .read-view-seg {
+      display: inline-flex;
+      background: rgba(38, 35, 31, 0.07);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .read-seg-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: #6B6359;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .read-seg-btn.is-active {
+      background: #FCF9F3;
+      color: #252320;
+      box-shadow: 0 2px 6px rgba(38, 35, 31, 0.12);
+    }
+    .desk-read-sent-block {
+      position: relative;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .desk-read-sent-block.is-selected {
+      background: rgba(255, 252, 244, 0.92);
+      border-color: rgba(71, 82, 50, 0.34);
+      box-shadow: 0 4px 14px rgba(38, 35, 31, 0.06);
+    }
+    .desk-read-sent-block.is-playing-sent {
+      border-color: rgba(212, 138, 36, 0.55);
+      background: rgba(255, 248, 224, 0.85);
+    }
+    .desk-read-sent-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .desk-sent-chip {
+      appearance: none;
+      border: 1px solid rgba(38, 35, 31, 0.12);
+      background: rgba(38, 35, 31, 0.05);
+      color: #5C554B;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .desk-sent-chip.has-memo {
+      background: rgba(71, 82, 50, 0.13);
+      border-color: rgba(71, 82, 50, 0.28);
+      color: #364521;
+    }
+    .desk-sent-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4F6B36;
+      display: inline-block;
+    }
+    .desk-read-single-wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 46vh;
+      gap: 18px;
+    }
+    .desk-read-single-text {
+      font-size: 20px;
+      line-height: 1.75;
+      color: #24211D;
+      text-align: left;
+    }
+    .desk-read-single-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .desk-read-voice-footer {
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(38, 35, 31, 0.09);
+      background: rgba(252, 249, 242, 0.96);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .voice-strip.is-read-footer {
+      width: 100%;
+      justify-content: center;
+      height: 36px;
+      background: rgba(46, 43, 39, 0.045);
+      box-shadow: none;
+    }
+
+
+    /* =========================================================================
+       v3.0.1 — UNIVERSAL MOBILE KEYBOARD LIFT (visualViewport)
+       ========================================================================= */
+    :root {
+      --vvh: 100dvh;
+      --kb-inset: 0px;
+    }
+
+    /* Main Typing View (Vocab & Scenario): lifts entire active area above mobile keyboard */
+    html.has-kb-open #viewTyping {
+      height: var(--vvh) !important;
+      max-height: var(--vvh) !important;
+      bottom: auto !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 14px !important;
+    }
+    html.has-kb-open #viewTyping .mini-cassette-bar {
+      padding-top: 6px !important;
+      padding-bottom: 6px !important;
+      flex-shrink: 0;
+    }
+    html.has-kb-open #viewTyping .typing-body,
+    html.has-kb-open #viewTyping #typingBody {
+      gap: 8px !important;
+      padding-top: 6px !important;
+      padding-bottom: 12px !important;
+      justify-content: flex-start !important;
+    }
+    html.has-kb-open #viewTyping .vocab-paper-card {
+      padding: 12px 14px !important;
+      margin-top: 2px !important;
+      margin-bottom: 2px !important;
+    }
+    html.has-kb-open #viewTyping .type-controls-row {
+      position: sticky;
+      bottom: 0;
+      z-index: 6;
+      padding: 8px 0 4px !important;
+      background: linear-gradient(180deg, rgba(244, 239, 229, 0) 0%, rgba(244, 239, 229, 0.96) 28%, rgba(244, 239, 229, 0.98) 100%);
+    }
+    html.has-kb-open #viewTyping .ime-composing-pill.is-active {
+      margin-top: 2px !important;
+      margin-bottom: 2px !important;
+    }
+
+    /* Detail View, Modals, Sheets & Popovers stay clear above keyboard */
+    html.has-kb-open .detail-view {
+      height: var(--vvh) !important;
+      max-height: var(--vvh) !important;
+      overflow-y: auto !important;
+      padding-bottom: 24px !important;
+    }
+    html.has-kb-open #deskWordPopover.is-open {
+      bottom: calc(var(--kb-inset) + 10px) !important;
+      max-height: calc(var(--vvh) - 24px) !important;
+      overflow-y: auto !important;
+    }
+    html.has-kb-open #deskShelfModal.is-open .desk-shelf-card,
+    html.has-kb-open #settingsModal.is-open .set-card,
+    html.has-kb-open .modal-card,
+    html.has-kb-open .sheet-card {
+      max-height: calc(var(--vvh) - 24px) !important;
+      overflow-y: auto !important;
+    }
+    /* Keep Desk voice toggle super sleek when phone keyboard is open */
+    #deskStudioOverlay.is-kb-open #deskVoiceStrip {
+      height: 26px !important;
+      margin-bottom: 4px !important;
+      padding: 0 6px !important;
+    }
+    #deskStudioOverlay.is-kb-open #deskVoiceStrip .vs-btn {
+      height: 20px !important;
+      font-size: 9px !important;
+      padding: 0 6px !important;
+    }
+    /* Smooth scroll clearance for any focused field inside scrollable drawers/views */
+    input, textarea, [contenteditable="true"] {
+      scroll-margin-top: 84px;
+      scroll-margin-bottom: 120px;
+    }
+
   </style>
 </head>
 <body>
@@ -8941,13 +9149,26 @@
         </div>
       </div>
 
-      <!-- Read Mode Overlay -->
+      <!-- Read Mode Overlay (v3.0.0: Sentence Recording Studio) -->
       <div id="deskReadSheet">
         <div class="desk-read-head">
-          <span>READ MODE · 点词朗读 / 高亮 / 收入主词库</span>
+          <span>READ · 点句子录音 · 点单词查词</span>
           <span id="deskReadPageInfo">PAGE 1</span>
         </div>
+        <div class="read-studio-toolbar">
+          <div class="read-view-seg" role="tablist">
+            <button type="button" class="read-seg-btn is-active" id="btnReadViewFull">全文</button>
+            <button type="button" class="read-seg-btn" id="btnReadViewSingle">单句</button>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="vs-btn" id="btnReadPlayAll">▶ 连播本页</button>
+            <button type="button" class="vs-btn is-stop" id="btnReadStopAll" style="display:none;">■ 停止</button>
+          </div>
+        </div>
         <div class="desk-read-body" id="deskReadBody"></div>
+        <div class="desk-read-voice-footer">
+          <div class="voice-strip is-read-footer" id="deskReadVoiceBar"></div>
+        </div>
       </div>
 
       <!-- Word Popover for Read Mode -->
@@ -9017,8 +9238,8 @@
     (() => {
       const STORAGE_KEY = 'nene_3d_deck_v3';
       const DATA_VERSION_KEY = 'app_data_version';
-      const APP_VERSION = 'v2.9.0';
-      const CURRENT_DATA_VERSION = '2.9.0';
+      const APP_VERSION = 'v3.0.1';
+      const CURRENT_DATA_VERSION = '3.0.1';
       const NENE_BADGE_ALBEDO_SRC = './assets/badges/badge.png';
       const NENE_BADGE_NORMAL_SRC = './assets/badges/badge_normal.png';
 
@@ -9208,6 +9429,52 @@
           }
         } catch {}
       };
+
+
+      /* =======================================================================
+         v3.0.1 — GLOBAL MOBILE KEYBOARD LIFT CONTROLLER
+         ======================================================================= */
+      (() => {
+        const root = document.documentElement;
+        const applyViewportVars = () => {
+          const vv = window.visualViewport;
+          const fullH = window.innerHeight || document.documentElement.clientHeight || 800;
+          const vvh = vv ? Math.round(vv.height) : fullH;
+          const offsetTop = vv ? Math.round(vv.offsetTop || 0) : 0;
+          const kbInset = Math.max(0, fullH - vvh - offsetTop);
+          const kbOpen = kbInset > 90;
+
+          root.style.setProperty('--vvh', `${vvh}px`);
+          root.style.setProperty('--kb-inset', `${kbInset}px`);
+          root.classList.toggle('has-kb-open', kbOpen);
+        };
+
+        applyViewportVars();
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', applyViewportVars);
+          window.visualViewport.addEventListener('scroll', applyViewportVars);
+        }
+        window.addEventListener('resize', applyViewportVars);
+        window.addEventListener('orientationchange', () => setTimeout(applyViewportVars, 220));
+
+        // Gently lift whichever input the user taps so the native keyboard never covers it
+        document.addEventListener('focusin', (e) => {
+          const el = e.target;
+          if (!el || el.id === 'typingHiddenInput') return;
+          const tag = (el.tagName || '').toUpperCase();
+          if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !el.isContentEditable) return;
+          setTimeout(() => {
+            applyViewportVars();
+            try {
+              el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+            } catch {}
+          }, 220);
+        });
+
+        document.addEventListener('focusout', () => {
+          setTimeout(applyViewportVars, 160);
+        });
+      })();
 
       /* Embedded User Custom MP3 SFX (Base64 inlined — ZERO fetch, ZERO old fallback!) */
       let audioCtx = null;
@@ -19390,30 +19657,146 @@
           }
         };
 
-        const renderReadSheet = () => {
+        const renderReadSheet = async () => {
           const curPage = getCurrentPageIndex();
           const totalPages = Math.max(1, Math.ceil(tokens.length / WORDS_PER_PAGE));
           readPageInfo.textContent = `PAGE ${curPage + 1} / ${totalPages}`;
           const hlSet = new Set((currentPassage && currentPassage.highlights) || []);
           readBody.innerHTML = '';
 
+          // Group tokens by sentence index
+          const allGroups = [];
+          const groupMap = new Map();
           tokens.forEach((tok, idx) => {
-            if (tok.page !== curPage) return;
-            const span = document.createElement('span');
-            span.className = 'desk-read-token ' + (idx < wordIdx ? 'is-typed' : 'is-untyped') + (hlSet.has(tok.clean) ? ' is-highlighted' : '');
-            span.textContent = tok.text;
-            span.addEventListener('click', () => {
-              selectedReadTokenIdx = idx;
-              wpWord.textContent = tok.text;
-              wpCtx.textContent = tok.sentence;
-              wpMeaning.value = '';
-              wordPopover.classList.add('is-open');
-              // Synchronous iOS Safari-safe natural TTS on tap
-              speakNatural(tok.text, span);
-            });
-            readBody.appendChild(span);
-            if (deskLang !== 'ja') readBody.appendChild(document.createTextNode(' '));
+            const sIdx = typeof tok.sentIdx === 'number' ? tok.sentIdx : 0;
+            if (!groupMap.has(sIdx)) {
+              const g = { sIdx, items: [], onCurPage: false };
+              groupMap.set(sIdx, g);
+              allGroups.push(g);
+            }
+            const g = groupMap.get(sIdx);
+            g.items.push({ tok, idx });
+            if (tok.page === curPage) g.onCurPage = true;
           });
+
+          const totalSents = allGroups.length;
+          if (selectedReadSentIdx >= totalSents) selectedReadSentIdx = Math.max(0, totalSents - 1);
+
+          // Check which sentences already have recordings in IndexedDB
+          const memoExists = new Map();
+          if (currentPassage) {
+            for (const g of allGroups) {
+              if (readViewMode === 'single' && g.sIdx !== selectedReadSentIdx) continue;
+              if (readViewMode === 'full' && !g.onCurPage) continue;
+              const m = await NeneVoice.getMemo(`desk:${currentPassage.id}:s${g.sIdx}`);
+              memoExists.set(g.sIdx, Boolean(m && m.blob));
+            }
+          }
+
+          const buildSentenceTokens = (container, items) => {
+            items.forEach(({ tok, idx }) => {
+              const span = document.createElement('span');
+              span.className = 'desk-read-token ' + (idx < wordIdx ? 'is-typed' : 'is-untyped') + (hlSet.has(tok.clean) ? ' is-highlighted' : '');
+              span.textContent = tok.text;
+              span.addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectedReadSentIdx = typeof tok.sentIdx === 'number' ? tok.sentIdx : 0;
+                updateReadVoiceBar();
+                selectedReadTokenIdx = idx;
+                wpWord.textContent = tok.text;
+                wpCtx.textContent = tok.sentence;
+                wpMeaning.value = '';
+                wordPopover.classList.add('is-open');
+                speakNatural(tok.text, span);
+              });
+              container.appendChild(span);
+              if (deskLang !== 'ja') container.appendChild(document.createTextNode(' '));
+            });
+          };
+
+          if (readViewMode === 'single') {
+            const g = allGroups[selectedReadSentIdx] || allGroups[0];
+            if (!g) return;
+            const wrap = document.createElement('div');
+            wrap.className = 'desk-read-single-wrap';
+
+            const head = document.createElement('div');
+            head.className = 'desk-read-sent-head';
+            const hasM = memoExists.get(g.sIdx);
+            head.innerHTML = `<span class="desk-sent-chip ${hasM ? 'has-memo' : ''}">${hasM ? '<span class="desk-sent-dot"></span>已录' : '未录'} · S${g.sIdx + 1} / ${totalSents}</span>`;
+            wrap.appendChild(head);
+
+            const txtBox = document.createElement('div');
+            txtBox.className = 'desk-read-single-text';
+            buildSentenceTokens(txtBox, g.items);
+            wrap.appendChild(txtBox);
+
+            const nav = document.createElement('div');
+            nav.className = 'desk-read-single-nav';
+            const prevBtn = document.createElement('button');
+            prevBtn.type = 'button';
+            prevBtn.className = 'vs-btn';
+            prevBtn.style.height = '30px';
+            prevBtn.style.padding = '0 14px';
+            prevBtn.textContent = '‹ 上一句';
+            prevBtn.disabled = selectedReadSentIdx <= 0;
+            prevBtn.onclick = () => { selectedReadSentIdx = Math.max(0, selectedReadSentIdx - 1); updateReadVoiceBar(); renderReadSheet(); };
+
+            const nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'vs-btn';
+            nextBtn.style.height = '30px';
+            nextBtn.style.padding = '0 14px';
+            nextBtn.textContent = '下一句 ›';
+            nextBtn.disabled = selectedReadSentIdx >= totalSents - 1;
+            nextBtn.onclick = () => { selectedReadSentIdx = Math.min(totalSents - 1, selectedReadSentIdx + 1); updateReadVoiceBar(); renderReadSheet(); };
+
+            nav.appendChild(prevBtn);
+            nav.appendChild(nextBtn);
+            wrap.appendChild(nav);
+            readBody.appendChild(wrap);
+          } else {
+            const pageGroups = allGroups.filter((g) => g.onCurPage);
+            const activeKey = NeneVoice.getPlayingKey();
+            pageGroups.forEach((g) => {
+              const sKey = currentPassage ? `desk:${currentPassage.id}:s${g.sIdx}` : '';
+              const hasM = memoExists.get(g.sIdx);
+              const block = document.createElement('div');
+              block.className = 'desk-read-sent-block'
+                + (g.sIdx === selectedReadSentIdx ? ' is-selected' : '')
+                + (activeKey && activeKey === sKey ? ' is-playing-sent' : '');
+              block.onclick = () => {
+                selectedReadSentIdx = g.sIdx;
+                updateReadVoiceBar();
+                readBody.querySelectorAll('.desk-read-sent-block').forEach((el) => el.classList.remove('is-selected'));
+                block.classList.add('is-selected');
+              };
+
+              const head = document.createElement('div');
+              head.className = 'desk-read-sent-head';
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = 'desk-sent-chip' + (hasM ? ' has-memo' : '');
+              chip.innerHTML = hasM ? `<span class="desk-sent-dot"></span>S${g.sIdx + 1} · 已录` : `🎙 S${g.sIdx + 1} · 点录`;
+              chip.onclick = (e) => {
+                e.stopPropagation();
+                selectedReadSentIdx = g.sIdx;
+                updateReadVoiceBar();
+                readBody.querySelectorAll('.desk-read-sent-block').forEach((el) => el.classList.remove('is-selected'));
+                block.classList.add('is-selected');
+                if (hasM) NeneVoice.togglePauseOrPlay(sKey);
+                else NeneVoice.startRecording(sKey, () => { updateReadVoiceBar(); renderReadSheet(); });
+              };
+              head.appendChild(chip);
+              block.appendChild(head);
+
+              const textWrap = document.createElement('div');
+              buildSentenceTokens(textWrap, g.items);
+              block.appendChild(textWrap);
+              readBody.appendChild(block);
+            });
+          }
+          updateReadVoiceBar();
         };
 
         const renderShelfList = () => {
@@ -19891,11 +20274,20 @@
         });
 
         // Synchronous iOS Safari-safe natural voice TTS
-        // Desk Sentence-by-Sentence Voice Strip (v2.9.0)
+        // Desk v3.0.0: Recording lives in READ studio; COPY mode gets clean [跟听录音 | 安静模式] toggle!
         const deskVoiceStripEl = document.getElementById('deskVoiceStrip');
         const btnDeskPlayPage = document.getElementById('btnDeskPlayPage');
         const deskPlayPageVal = document.getElementById('deskPlayPageVal');
+        const readVoiceBarEl = document.getElementById('deskReadVoiceBar');
+        const btnReadViewFull = document.getElementById('btnReadViewFull');
+        const btnReadViewSingle = document.getElementById('btnReadViewSingle');
+        const btnReadPlayAll = document.getElementById('btnReadPlayAll');
+        const btnReadStopAll = document.getElementById('btnReadStopAll');
+
+        let readViewMode = 'full'; // 'full' | 'single'
+        let selectedReadSentIdx = 0;
         let lastDeskVoiceSentIdx = -1;
+        let copyAudioMode = (state.deskPrefs && state.deskPrefs.copyAudioMode === 'quiet') ? 'quiet' : 'auto'; // 'auto' | 'quiet'
 
         const getDeskSentenceInfo = () => {
           if (!tokens.length || !currentPassage) return null;
@@ -19910,28 +20302,117 @@
           };
         };
 
+        const getTotalSentences = () => {
+          if (!tokens.length) return 0;
+          return Math.max(...tokens.map((t) => (typeof t.sentIdx === 'number' ? t.sentIdx : 0))) + 1;
+        };
+
+        const updateReadVoiceBar = () => {
+          if (!readVoiceBarEl || !currentPassage || !tokens.length) return;
+          const totalSents = getTotalSentences();
+          const sIdx = Math.max(0, Math.min(selectedReadSentIdx, totalSents - 1));
+          selectedReadSentIdx = sIdx;
+          const key = `desk:${currentPassage.id}:s${sIdx}`;
+          renderVoiceStripInto(readVoiceBarEl, {
+            key,
+            label: `S${sIdx + 1}/${totalSents}`,
+            recLabel: '录这句',
+            onAfterChange: () => {
+              updateReadVoiceBar();
+              if (typeof renderReadSheet === 'function' && readSheet && readSheet.classList.contains('is-open')) {
+                renderReadSheet();
+              }
+            }
+          });
+          const chainOn = NeneVoice.isChainActive();
+          if (btnReadPlayAll) btnReadPlayAll.style.display = chainOn ? 'none' : 'inline-flex';
+          if (btnReadStopAll) btnReadStopAll.style.display = chainOn ? 'inline-flex' : 'none';
+          if (deskPlayPageVal) deskPlayPageVal.textContent = chainOn ? '■ STOP' : '▶';
+        };
+
         const updateDeskVoiceStrip = () => {
+          updateReadVoiceBar();
           if (!deskVoiceStripEl) return;
           const info = getDeskSentenceInfo();
           if (!info) { deskVoiceStripEl.style.display = 'none'; return; }
           deskVoiceStripEl.style.display = 'flex';
-          // Stop looping previous sentence automatically when moving to a new sentence
-          if (lastDeskVoiceSentIdx !== -1 && info.sentIdx !== lastDeskVoiceSentIdx) {
-            if (NeneVoice.isLoop() && NeneVoice.getPlayingKey() && NeneVoice.getPlayingKey().startsWith('desk:')) {
+
+          const sentChanged = (lastDeskVoiceSentIdx !== -1 && info.sentIdx !== lastDeskVoiceSentIdx);
+          lastDeskVoiceSentIdx = info.sentIdx;
+          if (sentChanged) {
+            selectedReadSentIdx = info.sentIdx;
+            if (copyAudioMode === 'auto' && !overlay.classList.contains('is-read-mode') && !NeneVoice.isRecording()) {
+              NeneVoice.playKey(info.key, false);
+            } else if (NeneVoice.isLoop() && NeneVoice.getPlayingKey() && NeneVoice.getPlayingKey().startsWith('desk:')) {
               NeneVoice.stopPlayback();
             }
           }
-          lastDeskVoiceSentIdx = info.sentIdx;
-          renderVoiceStripInto(deskVoiceStripEl, {
-            key: info.key,
-            label: `S${info.sentIdx + 1}/${info.totalSents}`,
-            recLabel: '录这句',
-            onAfterChange: updateDeskVoiceStrip
+
+          const isPlayThis = NeneVoice.getPlayingKey() === info.key && !NeneVoice.isPaused();
+          deskVoiceStripEl.innerHTML = `
+            <span class="vs-badge">S${info.sentIdx + 1}/${info.totalSents}</span>
+            <button type="button" class="vs-btn ${copyAudioMode === 'auto' ? 'is-active' : ''}" data-cmode="auto">🎧 跟听录音</button>
+            <button type="button" class="vs-btn ${copyAudioMode === 'quiet' ? 'is-active' : ''}" data-cmode="quiet">🤫 安静模式</button>
+            ${isPlayThis ? `<button type="button" class="vs-btn is-stop" data-cmode="stop">■ 停止</button>` : `<button type="button" class="vs-btn" data-cmode="play-now" title="播这句录音">▶</button>`}
+          `;
+          deskVoiceStripEl.querySelectorAll('[data-cmode]').forEach((btn) => {
+            btn.onclick = (e) => {
+              e.stopPropagation();
+              const m = btn.dataset.cmode;
+              if (m === 'auto') {
+                copyAudioMode = 'auto';
+                state.deskPrefs = { ...(state.deskPrefs || {}), copyAudioMode: 'auto' };
+                saveState();
+                NeneVoice.playKey(info.key, false);
+                updateDeskVoiceStrip();
+              } else if (m === 'quiet') {
+                copyAudioMode = 'quiet';
+                state.deskPrefs = { ...(state.deskPrefs || {}), copyAudioMode: 'quiet' };
+                saveState();
+                NeneVoice.stopPlayback();
+                updateDeskVoiceStrip();
+              } else if (m === 'stop') {
+                NeneVoice.stopPlayback();
+              } else if (m === 'play-now') {
+                NeneVoice.playKey(info.key, false).then((ok) => {
+                  if (!ok) showDeskToast('这句还没录音，点右上 READ 去录吧');
+                });
+              }
+            };
           });
-          if (deskPlayPageVal) {
-            deskPlayPageVal.textContent = NeneVoice.isChainActive() ? '■ STOP' : '▶';
-          }
         };
+
+        if (btnReadViewFull && btnReadViewSingle) {
+          btnReadViewFull.addEventListener('click', () => {
+            readViewMode = 'full';
+            btnReadViewFull.classList.add('is-active');
+            btnReadViewSingle.classList.remove('is-active');
+            renderReadSheet();
+          });
+          btnReadViewSingle.addEventListener('click', () => {
+            readViewMode = 'single';
+            btnReadViewSingle.classList.add('is-active');
+            btnReadViewFull.classList.remove('is-active');
+            renderReadSheet();
+          });
+        }
+        if (btnReadPlayAll) {
+          btnReadPlayAll.addEventListener('click', async () => {
+            if (!tokens.length || !currentPassage) return;
+            const curPage = getCurrentPageIndex();
+            const sentSet = new Set();
+            tokens.forEach((t) => {
+              if (t.page === curPage && typeof t.sentIdx === 'number') sentSet.add(t.sentIdx);
+            });
+            const keys = Array.from(sentSet).sort((a, b) => a - b).map((si) => `desk:${currentPassage.id}:s${si}`);
+            const ok = await NeneVoice.playChain(keys);
+            if (!ok) showDeskToast('这一页还没有录过句子，先点一句录吧');
+            else showDeskToast('▶ 正在连播本页录音');
+          });
+        }
+        if (btnReadStopAll) {
+          btnReadStopAll.addEventListener('click', () => NeneVoice.stopPlayback());
+        }
         NeneVoice.subscribe(updateDeskVoiceStrip);
         NeneVoice.setRecStateHook((recording) => {
           // Auto-mute Desk ambience while recording so mic captures clean voice
