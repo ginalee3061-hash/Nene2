@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v3.0.1';
+const CACHE_VERSION = 'v3.1.1';
 const CACHE_NAME = `nene-acoustic-deck-${CACHE_VERSION}`;
 const AUDIO_CACHE = 'nene-acoustic-audio-v1';
 
@@ -6,8 +6,12 @@ const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './type.mp3',
-  './write.mp3',
+  './assets/sfx/type.mp3',
+  './assets/sfx/write.mp3',
+  './assets/sfx/cardopen.mp3',
+  './assets/sfx/stickerpeel.mp3',
+  './assets/sfx/stickerpress.mp3',
+  './assets/sfx/wheelscroll.mp3',
   './icon.png',
   './assets/badges/badge.png',
   './assets/badges/badge_normal.png'
