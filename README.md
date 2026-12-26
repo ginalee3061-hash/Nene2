@@ -1,7 +1,17 @@
-# Nene · 3D Acoustic Deck (`v3.0.1`)
+# Nene · 3D Acoustic Deck (`v4.2.0`)
 
-## 更新内容（v3.0.1）
-- **全局手机键盘弹出自动上移适配（`visualViewport` 驱动）**：
-  - **打字模式（词汇 / 情景跟打）**：打开手机原生键盘时，页面高度自动贴合可见区域，卡片、`IME` 预览胶囊、`HINT / 提交 / NEXT` 按钮全部自动上移并保持在键盘上方，不被遮挡。
-  - **Desk 模式**：进一步压缩键盘弹出时的录音状态胶囊，让 3D 纸面、笔、目标词和输入框同时保持可见。
-  - **卡片详情、查词弹窗、书架与设置面板**：点击任意输入框/文本框后自动留出安全边距并平滑滚到键盘上方居中位置。
+A zero-backend, local-first PWA for language retrieval practice, scenario cards, thermal-receipt daily summaries, and tactile spike archiving.
+
+## Deploy & Update on GitHub Pages (Preserves Local Word Library)
+
+1. Push the contents of this folder to your GitHub repository (`main` branch, root directory).
+2. In **Settings → Pages**, set **Source** to `Deploy from a branch` → `main` / `/ (root)`.
+3. **Updating without deleting user data**:
+   - Simply replace `index.html`, `sw.js`, `manifest.json`, and `assets/` with newer versions and push.
+   - `sw.js` uses **network-first** for `index.html` and deletes **only** old `nene-acoustic-deck-*` shell caches.
+   - All user word libraries, ring progress, spike-archived receipts, and voice memos remain intact inside `localStorage` (`nene_3d_deck_v3`, `nene_spike_stack_v1`) and `IndexedDB` (`nene_voice_memos_v1`).
+
+## Background Notifications Note
+
+- This release wires `push` and `notificationclick` listeners inside `sw.js`, plus optional local reminders when granted.
+- **Browser limitation**: A pure static GitHub Pages PWA cannot deliver true server-pushed notifications while the browser/app is completely closed without a Web Push backend (e.g., Cloudflare Workers + VAPID / Firebase Cloud Messaging). When you later connect a free push endpoint, `sw.js` is already ready to receive and display those alerts.

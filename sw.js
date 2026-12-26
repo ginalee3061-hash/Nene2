@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v3.3.0';
+const CACHE_VERSION = 'v4.2.0';
 const CACHE_NAME = `nene-acoustic-deck-${CACHE_VERSION}`;
 const AUDIO_CACHE = 'nene-acoustic-audio-v1';
 
@@ -102,6 +102,29 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => cached);
       return cached || networkFetch;
+    })
+  );
+});
+
+
+self.addEventListener('push', (event) => {
+  const data = event.data ? (event.data.json ? event.data.json() : { body: event.data.text() }) : {};
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'Nene Deck', {
+      body: data.body || '你是不是忘了什么… 今天的小票还没打印呢。',
+      icon: './icon.png',
+      badge: './icon.png',
+      tag: 'nene-daily-reminder',
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      if (list.length > 0) return list[0].focus();
+      return self.clients.openWindow('./');
     })
   );
 });
