@@ -13431,6 +13431,7 @@
         title,
         lineA,
         origReply,
+        kana: (c.item.kana || '').trim(),
         targetPattern: (c.item.targetPattern || c.item.pattern || '').trim(),
         lastPracticed: c.item.lastPracticed || '',
         hint,
@@ -13682,6 +13683,7 @@
     const completedIdx = mission.currentIdx;
     task.done = true;
     persistTaskCompletion(task);
+    recordCompletedTaskToLedger(task);
     if (typeof window.__neneSaveStruckId === 'function' && typeof window.__neneTaskStrikeId === 'function') {
       window.__neneSaveStruckId(window.__neneTaskStrikeId(task, completedIdx));
     }
@@ -14079,6 +14081,7 @@
         }
       }, () => {
         // Exit cleanly back to track carousel while preserving progress
+        flushMissionElapsed();
         window.__neneMissionApi && window.__neneMissionApi.saveCheckpoint();
         mission.active = false;
         mission.suppressNextPopup = true;
@@ -14123,6 +14126,66 @@
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   }
+  const DAILY_LEDGER_KEY = 'nene_daily_progress_v1';
+  let lastSessionTickAt = 0;
+  function readDailyLedger() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(DAILY_LEDGER_KEY) || '{}');
+      if (raw && raw.dateKey === getTodayKey()) {
+        return {
+          dateKey: raw.dateKey,
+          elapsedSec: Math.max(0, Number(raw.elapsedSec || 0)),
+          tasks: Array.isArray(raw.tasks) ? raw.tasks : [],
+          updatedAt: Number(raw.updatedAt || 0)
+        };
+      }
+    } catch {}
+    return { dateKey: getTodayKey(), elapsedSec: 0, tasks: [], updatedAt: Date.now() };
+  }
+  function saveDailyLedger(ledger) {
+    try {
+      ledger.dateKey = getTodayKey();
+      ledger.updatedAt = Date.now();
+      localStorage.setItem(DAILY_LEDGER_KEY, JSON.stringify(ledger));
+    } catch {}
+  }
+  function flushMissionElapsed() {
+    const now = Date.now();
+    const base = lastSessionTickAt || mission.startedAt || 0;
+    if (!base) return 0;
+    const deltaSec = Math.max(0, Math.min(3600, Math.round((now - base) / 1000)));
+    lastSessionTickAt = now;
+    if (deltaSec > 0) {
+      const ledger = readDailyLedger();
+      ledger.elapsedSec += deltaSec;
+      saveDailyLedger(ledger);
+    }
+    return deltaSec;
+  }
+  function recordCompletedTaskToLedger(task) {
+    const deltaSec = flushMissionElapsed();
+    const ledger = readDailyLedger();
+    const tid = String((task && (task.id || task.title)) || Date.now());
+    const entry = {
+      id: tid,
+      title: (task && task.title) || 'Practice task',
+      stageCode: (task && task.stageCode) || '',
+      stageName: (task && task.stageName) || '',
+      accuracy: (task && typeof task.accuracy === 'number' && isFinite(task.accuracy)) ? Math.round(task.accuracy) : null,
+      rate: (task && typeof task.accuracy === 'number' && isFinite(task.accuracy)) ? Math.round(task.accuracy) : null,
+      userAnswer: (task && task.userAnswer) || '',
+      aiReply: (task && task.aiReply) || '',
+      elapsedSec: deltaSec,
+      completedAt: Date.now()
+    };
+    const idx = ledger.tasks.findIndex(x => String(x.id) === tid);
+    if (idx >= 0) ledger.tasks[idx] = entry;
+    else ledger.tasks.push(entry);
+    saveDailyLedger(ledger);
+  }
+  window.__neneReadDailyLedger = readDailyLedger;
+  window.__neneFlushMissionElapsed = flushMissionElapsed;
+
   function showMissionReport(aiOverride) {
     if (!aiOverride && typeof window.__v4150OpenFinalSummary === 'function') {
       const _elSec = Math.max(1, Math.round((Date.now() - (mission.startedAt || Date.now())) / 1000));
@@ -14218,6 +14281,7 @@
     mission.active = true;
     mission.currentIdx = 0;
     mission.startedAt = Date.now();
+    lastSessionTickAt = mission.startedAt;
     // Strictly restore ONLY matching lang + track + date checkpoint, keeping JS state in sync!
     try {
       const key = `nene_active_mission_v1_${mission.lang}_${mission.trackKey}`;
@@ -14250,6 +14314,7 @@
   });
   document.getElementById('vmBtnStudioExit').addEventListener('click', () => {
     if (mission.isRecording) stopActiveRecording(null);
+    flushMissionElapsed();
     window.__neneMissionApi && window.__neneMissionApi.saveCheckpoint();
     mission.active = false;
     studioEl.classList.remove('is-open');
@@ -16457,7 +16522,7 @@
     return String(c || '').toLowerCase().normalize('NFC');
   }
   function isSkipCh(c) {
-    return /[\s.,!?;:'"’“”()—–\-…]/.test(c);
+    return /[\s\u3000.,!?;:'"’“”()—–\-…、。！？「」『』・〜～，．：；]/.test(c);
   }
   function setStep(idx) {
     panes.forEach((p, i) => p.classList.toggle('is-active', i === idx));
@@ -16684,31 +16749,67 @@
     }
   }
 
-  document.getElementById('v460TraceTap').addEventListener('click', () => traceInput.focus());
+  const traceTapEl = document.getElementById('v460TraceTap');
+  let traceEchoEl = document.getElementById('v460TraceEcho');
+  if (!traceEchoEl && traceTapEl) {
+    traceEchoEl = document.createElement('div');
+    traceEchoEl.id = 'v460TraceEcho';
+    traceEchoEl.className = 'v460-trace-echo';
+    traceEchoEl.setAttribute('aria-live', 'polite');
+    traceTapEl.appendChild(traceEchoEl);
+  }
+  let taskKanaText = '';
+  let traceMistakes = 0;
+  let traceLastWrongKey = '';
+
+  traceTapEl.addEventListener('click', () => traceInput.focus());
   let traceIsComposing = false;
   const TRACE_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
   const TRACE_JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
   const TRACE_JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
   function normTraceChar(ch) {
     return String(ch || '').normalize('NFC')
       .replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
       .replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60))
       .toLowerCase();
   }
-  function traceHangulJamo(str) {
+  function traceHangulJamo(str, loose = false) {
     let out = '';
     for (const ch of Array.from(String(str || '').normalize('NFC'))) {
       const code = ch.charCodeAt(0);
       if (code >= 0xAC00 && code <= 0xD7A3) {
         const idx = code - 0xAC00;
-        out += TRACE_CHO[Math.floor(idx / 588)] + TRACE_JUNG[Math.floor((idx % 588) / 28)] + TRACE_JONG[idx % 28];
+        const cho = TRACE_CHO[Math.floor(idx / 588)];
+        const jung = TRACE_JUNG[Math.floor((idx % 588) / 28)];
+        const jong = TRACE_JONG[idx % 28];
+        if (!loose || cho !== 'ㅇ') out += cho;
+        out += jung;
+        if (jong) out += jong;
       } else {
         out += normTraceChar(ch);
       }
     }
     return out;
   }
-  function syncTraceFromFullInput() {
+  function isHangulPartialSyl(uCh, tCh) {
+    const uc = String(uCh || '').charCodeAt(0);
+    const tc = String(tCh || '').charCodeAt(0);
+    if (tc < 0xAC00 || tc > 0xD7A3) return false;
+    const tIdx = tc - 0xAC00;
+    const tCho = TRACE_CHO[Math.floor(tIdx / 588)];
+    const tJung = TRACE_JUNG[Math.floor((tIdx % 588) / 28)];
+    if (uc >= 0x3131 && uc <= 0x314E) return uCh === tCho;
+    if (uc >= 0xAC00 && uc <= 0xD7A3) {
+      const uIdx = uc - 0xAC00;
+      const uCho = TRACE_CHO[Math.floor(uIdx / 588)];
+      const uJung = TRACE_JUNG[Math.floor((uIdx % 588) / 28)];
+      const uJong = TRACE_JONG[uIdx % 28];
+      return uCho === tCho && uJung === tJung && (uJong === '' || TRACE_JONG[tIdx % 28].startsWith(uJong));
+    }
+    return false;
+  }
+  function syncTraceFromFullInput(composingNow = false) {
     const raw = String(traceInput.value || '').normalize('NFC');
     const typedClean = Array.from(raw).filter(c => !isSkipCh(c));
     const targetSlots = [];
@@ -16719,38 +16820,77 @@
 
     const tgtStr = targetSlots.map(s => normTraceChar(s.ch)).join('');
     const inpStr = typedClean.map(c => normTraceChar(c)).join('');
+    const kanaAlt = taskKanaText ? Array.from(String(taskKanaText).normalize('NFC')).filter(c => !isSkipCh(c)).map(c => normTraceChar(c)).join('') : '';
     const hasHangul = /[\uAC00-\uD7A3\u3131-\u318E]/.test(tgtStr);
     const hasJa = /[\u3040-\u30FF\u4E00-\u9FFF]/.test(tgtStr);
 
     let matched = 0;
+    let isMismatch = false;
+    let partialAt = -1;
+
     for (let k = 0; k < Math.min(typedClean.length, targetSlots.length); k++) {
-      if (normTraceChar(typedClean[k]) === normTraceChar(targetSlots[k].ch)) {
+      const uCh = normTraceChar(typedClean[k]);
+      const tCh = normTraceChar(targetSlots[k].ch);
+      if (uCh === tCh) {
         matched = k + 1;
+      } else if (hasHangul && k === typedClean.length - 1 && isHangulPartialSyl(uCh, tCh)) {
+        partialAt = k;
+        break;
       } else {
+        isMismatch = true;
         break;
       }
     }
 
     let isDone = (inpStr.length > 0 && inpStr === tgtStr);
-    if (!isDone && hasJa && typeof window.__neneJpKanaMatch === 'function') {
-      isDone = window.__neneJpKanaMatch(inpStr, targetText);
+    if (!isDone && hasJa && kanaAlt && inpStr === kanaAlt) {
+      isDone = true;
     }
     if (!isDone && hasHangul && inpStr.length > 0) {
-      const tgtJamo = traceHangulJamo(tgtStr);
-      const inpJamo = traceHangulJamo(inpStr);
+      const tgtJamo = traceHangulJamo(tgtStr, false);
+      const inpJamo = traceHangulJamo(inpStr, false);
+      const tgtLoose = traceHangulJamo(tgtStr, true);
+      const inpLoose = traceHangulJamo(inpStr, true);
       if (inpJamo === tgtJamo) {
         isDone = true;
-      } else if (tgtJamo.startsWith(inpJamo) && inpJamo.length > 0) {
+      } else if (tgtJamo.startsWith(inpJamo) || tgtLoose.startsWith(inpLoose)) {
+        isMismatch = false;
         const ratio = Math.min(0.99, inpJamo.length / Math.max(1, tgtJamo.length));
         matched = Math.max(matched, Math.floor(ratio * targetSlots.length));
       }
     }
-    if (!isDone && hasJa && inpStr.length > 0 && !inpStr.startsWith(tgtStr.slice(0, inpStr.length))) {
-      // Allow kana-only typing progress without wiping user's buffer during Japanese IME conversion
-      const onlyKana = /^[\u3040-\u309F\u30A0-\u30FFー・]+$/.test(inpStr);
-      if (onlyKana) {
-        const ratio = Math.min(0.95, inpStr.length / Math.max(1, targetSlots.length));
+    if (!isDone && hasJa && inpStr.length > 0) {
+      if (kanaAlt && kanaAlt.startsWith(inpStr)) {
+        isMismatch = false;
+        const ratio = Math.min(0.99, inpStr.length / Math.max(1, kanaAlt.length));
         matched = Math.max(matched, Math.floor(ratio * targetSlots.length));
+      } else if (tgtStr.startsWith(inpStr)) {
+        isMismatch = false;
+      } else {
+        const tail = inpStr.slice(matched);
+        if (/^[\u3040-\u309F\u30A0-\u30FFa-z0-9ー・]+$/i.test(tail)) {
+          // User is typing kana/romaji before converting to kanji
+          isMismatch = false;
+        }
+      }
+    }
+
+    if (!composingNow && isMismatch && partialAt === -1) {
+      const wrongKey = `${matched}:${inpStr.slice(0, matched + 1)}`;
+      if (wrongKey !== traceLastWrongKey) {
+        traceLastWrongKey = wrongKey;
+        traceMistakes++;
+      }
+    }
+
+    if (traceEchoEl) {
+      if (!raw) {
+        traceEchoEl.textContent = '';
+        traceEchoEl.classList.remove('has-text', 'is-warn');
+      } else {
+        traceEchoEl.textContent = raw;
+        traceEchoEl.classList.add('has-text');
+        traceEchoEl.classList.toggle('is-warn', Boolean(!composingNow && isMismatch && !isDone));
       }
     }
 
@@ -16759,16 +16899,24 @@
       : (matched < targetSlots.length ? targetSlots[matched].rawIdx : traceChars.length);
     renderTrace();
     if (isDone) {
-      setTimeout(() => { traceInput.value = ''; }, 0);
+      const totalUnits = Math.max(1, targetSlots.length);
+      const acc = Math.max(40, Math.min(100, Math.round(((totalUnits - Math.min(traceMistakes, totalUnits * 0.6)) / totalUnits) * 100)));
+      window.__v460LastTraceAccuracy = acc;
+      setTimeout(() => { traceInput.value = ''; if (traceEchoEl) traceEchoEl.textContent = ''; }, 0);
     }
   }
+
   traceInput.addEventListener('compositionstart', () => { traceIsComposing = true; });
+  traceInput.addEventListener('compositionupdate', () => {
+    traceIsComposing = true;
+    syncTraceFromFullInput(true);
+  });
   traceInput.addEventListener('compositionend', () => {
     traceIsComposing = false;
-    setTimeout(syncTraceFromFullInput, 0);
+    setTimeout(() => syncTraceFromFullInput(false), 0);
   });
-  traceInput.addEventListener('input', () => {
-    syncTraceFromFullInput();
+  traceInput.addEventListener('input', (e) => {
+    syncTraceFromFullInput(Boolean(traceIsComposing || (e && e.isComposing)));
   });
 
   function getBlindWordUnits(txt) {
@@ -16855,6 +17003,11 @@
     onExitCb = onExit;
     lineAText = (task && task.lineA) ? String(task.lineA).trim() : '...';
     targetText = (task && task.origReply) ? String(task.origReply).trim() : lineAText;
+    taskKanaText = (task && task.kana) ? String(task.kana).trim() : '';
+    traceMistakes = 0;
+    traceLastWrongKey = '';
+    window.__v460LastTraceAccuracy = null;
+    if (traceEchoEl) { traceEchoEl.textContent = ''; traceEchoEl.classList.remove('has-text', 'is-warn'); }
 
     blockPrompt.textContent = `“${lineAText}”`;
     correctWords = splitTokens(targetText);
@@ -18586,19 +18739,46 @@
     const streakEl = document.getElementById('v480OvStreakSub');
     if (streakEl) streakEl.textContent = `STREAK · ${streak}D`;
 
-    // ---- 01. TODAY RECAP ----
-    const repItems = (Array.isArray(rep.items) && rep.items.length)
-      ? rep.items
-      : (Array.isArray(rep.tasks) ? rep.tasks : []);
+    // ---- 01. TODAY RECAP (merges live daily ledger + today's report) ----
+    const tKeyNow = todayKey(now);
+    const ledger = (typeof window.__neneReadDailyLedger === 'function')
+      ? window.__neneReadDailyLedger()
+      : (() => {
+          try {
+            const raw = JSON.parse(localStorage.getItem('nene_daily_progress_v1') || '{}');
+            if (raw && raw.dateKey === tKeyNow) return raw;
+          } catch {}
+          return { dateKey: tKeyNow, elapsedSec: 0, tasks: [] };
+        })();
+    const isRepToday = Boolean(rep && rep.dateKey === tKeyNow);
+    const repItemsRaw = isRepToday
+      ? ((Array.isArray(rep.items) && rep.items.length) ? rep.items : (Array.isArray(rep.tasks) ? rep.tasks : []))
+      : [];
+    const ledgerTasks = Array.isArray(ledger.tasks) ? ledger.tasks : [];
+    // Merge unique tasks completed today
+    const mergedMap = new Map();
+    ledgerTasks.forEach(it => { mergedMap.set(String(it.id || it.title), it); });
+    repItemsRaw.forEach(it => {
+      const k = String(it.id || it.title || it.word || '');
+      if (k && !mergedMap.has(k)) mergedMap.set(k, it);
+    });
+    const repItems = Array.from(mergedMap.values());
     const todayCards = cards.filter(({ item }) => {
       const ts = Number(item.lastPracticedAt || (item.lastPracticed ? Date.parse(item.lastPracticed) : 0) || 0);
-      return ts && todayKey(new Date(ts)) === todayKey(now);
+      return ts && todayKey(new Date(ts)) === tKeyNow;
     });
-    const doneCount = repItems.length || Number(rep.completedCount || 0) || todayCards.length;
+    const struckTodayCount = (() => {
+      try {
+        const s = JSON.parse(localStorage.getItem('nene_daily_struck_v1') || '{}');
+        if (s && s.date === tKeyNow && Array.isArray(s.ids)) return s.ids.length;
+      } catch {}
+      return 0;
+    })();
+    const doneCount = Math.max(repItems.length, struckTodayCount, isRepToday ? Number(rep.completedCount || 0) : 0, todayCards.length);
     const rates = repItems
       .map(it => (typeof it.rate === 'number' ? it.rate : (typeof it.accuracy === 'number' ? it.accuracy : null)))
       .filter(v => v !== null && !isNaN(v));
-    const avgAcc = rates.length ? `${Math.round(rates.reduce((a, b) => a + b, 0) / rates.length)}%` : (doneCount > 0 ? '完成' : '—');
+    const avgAcc = rates.length ? `${Math.round(rates.reduce((a, b) => a + b, 0) / rates.length)}%` : '—';
 
     function animateNumEl(el, targetVal, fmtFn, dur = 680) {
       if (!el) return;
@@ -18617,7 +18797,8 @@
       };
       requestAnimationFrame(tick);
     }
-    const elapsedTotal = Number(rep.elapsedSec || rep.durationSec || 0);
+    const repElapsed = isRepToday ? Number(rep.elapsedSec || rep.durationSec || 0) : 0;
+    const elapsedTotal = Math.max(Number(ledger.elapsedSec || 0), repElapsed);
     const avgAccNum = rates.length ? Math.round(rates.reduce((a, b) => a + b, 0) / rates.length) : null;
     animateNumEl(document.getElementById('v4120KpiCount'), doneCount, v => String(Math.round(v)), 580);
     animateNumEl(document.getElementById('v4120KpiTime'), elapsedTotal, v => formatSec(v), 720);
@@ -18686,18 +18867,22 @@
     // ---- 03. THIS WEEK VS LAST WEEK & FASTEST 5-RING CARD ----
     let thisWk = 0, lastWk = 0;
     cards.forEach(({ item }) => {
-      const ts = Number(item.lastPracticedAt || item.updatedAt || item.createdAt || (item.lastPracticed ? Date.parse(item.lastPracticed) : 0) || 0);
+      // Only count cards actually practiced (never count unpracticed seed createdAt/updatedAt!)
+      const ts = Number(item.lastPracticedAt || (item.lastPracticed ? Date.parse(item.lastPracticed) : 0) || 0);
       if (ts >= weekStart) thisWk++;
       else if (ts >= prevWeekStart && ts < weekStart) lastWk++;
     });
-    const deltaPct = lastWk > 0
-      ? ((thisWk - lastWk) / lastWk) * 100
-      : (thisWk > 0 ? Math.min(99.9, thisWk * 12.5) : 0);
-    const sign = deltaPct >= 0 ? '+' : '';
-    animateNumEl(document.getElementById('v4120WkDelta'), Math.abs(deltaPct), v => `${sign}${Math.round(v)}%`, 780);
+    const wkDeltaEl = document.getElementById('v4120WkDelta');
+    if (lastWk > 0) {
+      const deltaPct = ((thisWk - lastWk) / lastWk) * 100;
+      const sign = deltaPct >= 0 ? '+' : '';
+      animateNumEl(wkDeltaEl, Math.abs(deltaPct), v => `${sign}${Math.round(v)}%`, 780);
+    } else if (wkDeltaEl) {
+      wkDeltaEl.textContent = thisWk > 0 ? '基准周' : '—';
+    }
     document.getElementById('v4120WkDesc').textContent = lastWk > 0
       ? `本周 ${thisWk} 张 · 上周 ${lastWk} 张`
-      : `本周已累计 ${thisWk} 张（正在建立基准周）`;
+      : (thisWk > 0 ? `本周已练 ${thisWk} 张（上周无记录，正在建立基准周）` : '本周尚未开始练习');
 
     const sumSplit = Math.max(1, thisWk + lastWk);
     const aPct = Math.round((thisWk / sumSplit) * 100);
