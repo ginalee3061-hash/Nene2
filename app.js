@@ -9700,25 +9700,8 @@
         if (btnHomeOpen) btnHomeOpen.addEventListener('click', () => { playSfx('clack'); openWeeklyView(); });
         btnWkHome.addEventListener('click', () => { playSfx('clack'); closeWeeklyView(); });
 
-        // Home right-swipe gesture -> opens Weekly 3D Cotton Folio (capture phase so 3D canvas never swallows it)
-        let homeSwipeStart = null;
-        viewHome.addEventListener('pointerdown', (e) => {
-          if (!viewHome.classList.contains('is-active') || wkActive) return;
-          if (e.target.closest('button') || e.target.tagName === 'CANVAS') return;
-          if (e.clientX > 36) return;
-          homeSwipeStart = { x: e.clientX, y: e.clientY, t: Date.now() };
-        }, { capture: true, passive: true });
-        window.addEventListener('pointerup', (e) => {
-          if (!homeSwipeStart) return;
-          const dx = e.clientX - homeSwipeStart.x;
-          const dy = e.clientY - homeSwipeStart.y;
-          const dt = Date.now() - homeSwipeStart.t;
-          homeSwipeStart = null;
-          if (viewHome.classList.contains('is-active') && !wkActive && dx > 56 && Math.abs(dx) > Math.abs(dy) * 1.25 && dt < 750 && appState === 'IDLE') {
-            playSfx('clack');
-            openWeeklyView();
-          }
-        }, { passive: true });
+        // Edge-swipe-to-Weekly disabled to prevent accidental jumps when tapping/swiping Scenario cassettes.
+        // Weekly is opened explicitly via #btnHomeOpenWeekly (and Overview menu / greeting shortcut).
 
         // Swipe left on Weekly topbar -> returns to Home
         let wkSwipeStart = null;
@@ -15388,7 +15371,8 @@
     viewHome.addEventListener('touchstart', (e) => {
       const t = e.touches[0];
       hsx = t.clientX; hsy = t.clientY;
-      hsEdgeValid = (e.target.tagName !== 'CANVAS') && (hsx <= 36 || hsx >= window.innerWidth - 36);
+      // Only allow left-edge right-swipe to Overview; never hijack Scenario/cassette gestures into Weekly
+      hsEdgeValid = (e.target.tagName !== 'CANVAS') && (!e.target.closest || !e.target.closest('button')) && (hsx <= 24);
     }, { passive: true });
     viewHome.addEventListener('touchend', (e) => {
       if (!hsEdgeValid) return;
@@ -15396,8 +15380,7 @@
       const dx = e.changedTouches[0].clientX - hsx;
       const dy = Math.abs(e.changedTouches[0].clientY - hsy);
       if (dy > 52) return;
-      if (hsx >= window.innerWidth - 36 && dx < -72) document.getElementById('btnHomeOpenWeekly')?.click(); // 右边缘左滑 Weekly
-      else if (hsx <= 36 && dx > 72) openOverviewDrawer(); // 左边缘右滑 今日概览
+      if (hsx <= 24 && dx > 84) openOverviewDrawer(); // 左边缘右滑 今日概览
     }, { passive: true });
   }
 
@@ -19170,8 +19153,10 @@
 
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     let cssW = 1, cssH = 1;
+    let cachedRect = null;
     const resizeCanvas = () => {
       const rect = targetRow.getBoundingClientRect();
+      cachedRect = rect;
       cssW = Math.max(1, rect.width);
       cssH = Math.max(1, rect.height);
       canvas.width = Math.round(cssW * dpr);
@@ -19224,9 +19209,8 @@
       const spd = Math.min(1.6, Math.max(0.05, p1.spd || 0.35));
       // Slower drag = richer, denser wax; faster drag = drier paper-tooth texture
       const density = Math.max(0.55, 1.0 - spd * 0.24);
-      const steps = Math.max(1, Math.ceil(dist / 2.2));
+      const steps = Math.max(1, Math.min(18, Math.ceil(dist / 3.6)));
 
-      ctx.save();
       for (let i = 0; i <= steps; i++) {
         const t = i / steps;
         const bx = p0.x + dx * t;
@@ -19266,7 +19250,6 @@
           ctx.fillRect(bx + nx * flakeOff, by + ny * flakeOff, 1.35, 1.35);
         }
       }
-      ctx.restore();
     }
 
     function drawSparkleBurst(cx, cy) {
@@ -19283,9 +19266,15 @@
           color: i % 2 === 0 ? '#FFE24A' : '#8AF000'
         });
       }
+      const snap = document.createElement('canvas');
+      snap.width = canvas.width;
+      snap.height = canvas.height;
+      const sctx = snap.getContext('2d');
+      if (sctx) sctx.drawImage(canvas, 0, 0);
       const tick = () => {
         let alive = false;
-        redrawAll();
+        ctx.clearRect(0, 0, cssW, cssH);
+        ctx.drawImage(snap, 0, 0, cssW, cssH);
         ctx.save();
         for (const p of particles) {
           p.life++;
@@ -19320,7 +19309,8 @@
     }
 
     function getLocalPos(e) {
-      const rect = canvas.getBoundingClientRect();
+      const rect = cachedRect || canvas.getBoundingClientRect();
+      cachedRect = rect;
       return {
         x: Math.max(0, Math.min(rect.width, e.clientX - rect.left)),
         y: Math.max(0, Math.min(rect.height, e.clientY - rect.top))
@@ -19385,6 +19375,7 @@
       e.preventDefault();
       try { canvas.setPointerCapture(e.pointerId); } catch {}
       isDrawing = true;
+      cachedRect = canvas.getBoundingClientRect();
       const raw = getLocalPos(e);
       smoothPos = { x: raw.x, y: raw.y, spd: 0.25 };
       lastTime = performance.now();
@@ -19481,10 +19472,13 @@
       onMove({ preventDefault: () => e.preventDefault(), clientX: e.touches[0].clientX, clientY: e.touches[0].clientY });
     };
     const onTouchEnd = () => onUp({ pointerId: -1 });
-    canvas.addEventListener('touchstart', onTouchStart, { passive: false });
-    canvas.addEventListener('touchmove', onTouchMove, { passive: false });
-    canvas.addEventListener('touchend', onTouchEnd);
-    canvas.addEventListener('touchcancel', onTouchEnd);
+    const useTouchFallback = !window.PointerEvent;
+    if (useTouchFallback) {
+      canvas.addEventListener('touchstart', onTouchStart, { passive: false });
+      canvas.addEventListener('touchmove', onTouchMove, { passive: false });
+      canvas.addEventListener('touchend', onTouchEnd);
+      canvas.addEventListener('touchcancel', onTouchEnd);
+    }
 
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v4.12.0';
+const CACHE_VERSION = 'v4.12.2';
 const CACHE_NAME = `nene-acoustic-deck-${CACHE_VERSION}`;
 const AUDIO_CACHE = 'nene-acoustic-audio-v1';
 
