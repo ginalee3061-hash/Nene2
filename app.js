@@ -4312,48 +4312,84 @@
           } else {
             setOrbitalDialVisible(false);
             const r3TargetWord = (state.lang === 'ja' && item.kana && item.kana.trim()) ? item.kana.trim() : item.word;
-            const cleanChars = Array.from(String(r3TargetWord || '').replace(/\s+/g, ''));
-            const isLongWord = cleanChars.length > 7;
-            const normR3 = (ch) => String(ch || '').normalize('NFC').replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).trim().toLowerCase();
-            const slotsHtml = cleanChars.map((ch) => `<input type="text" maxlength="2" class="letter-slot" data-ans="${normR3(ch)}" autocomplete="off" autocapitalize="off" />`).join('');
-            stage.innerHTML = `<div class="brass-noise-frame"><div class="brass-clue-text">${item.clue || item.meaning}</div></div><div class="letter-blanks-row ${isLongWord ? 'is-long-word' : ''}">${slotsHtml}</div><button type="button" class="done-pill-btn" id="btnLexFinalDone">DONE</button>`;
-            const slots = stage.querySelectorAll('.letter-slot');
-            slots.forEach((inp, idx) => {
-              let slotComposing = false;
-              inp.addEventListener('compositionstart', () => { slotComposing = true; });
-              inp.addEventListener('compositionend', () => {
-                slotComposing = false;
-                setTimeout(() => {
+            const normR3 = (ch) => String(ch || '').normalize('NFC').replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/\s+/g, '').trim().toLowerCase();
+            if (state.lang === 'ko' || state.lang === 'ja') {
+              const targetKanji = normR3(item.word || '');
+              const targetKana = normR3(r3TargetWord || '');
+              const placeholderTxt = state.lang === 'ja' ? 'ひらがな / 漢字で入力…' : '한국어로 입력…';
+              stage.innerHTML = `<div class="brass-noise-frame"><div class="brass-clue-text">${item.clue || item.meaning}</div></div><div class="letter-blanks-row is-ime-single"><input type="text" id="r3ImeWordInput" class="letter-slot is-ime-word" placeholder="${placeholderTxt}" autocomplete="off" autocapitalize="off" spellcheck="false" /></div><button type="button" class="done-pill-btn" id="btnLexFinalDone">DONE</button>`;
+              const imeInp = document.getElementById('r3ImeWordInput');
+              if (imeInp) {
+                imeInp.addEventListener('input', () => playSfx('tick'));
+                imeInp.addEventListener('keydown', (ev) => {
+                  if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229) {
+                    ev.preventDefault();
+                    document.getElementById('btnLexFinalDone')?.click();
+                  }
+                });
+              }
+              document.getElementById('btnLexFinalDone').addEventListener('click', () => {
+                const typedRaw = (imeInp ? imeInp.value : '').normalize('NFC').trim();
+                const typedNorm = normR3(typedRaw);
+                const exactOk = Boolean(typedNorm && (typedNorm === targetKanji || typedNorm === targetKana));
+                let score = exactOk ? 100 : 45;
+                if (!exactOk && typedNorm) {
+                  const ref = targetKana || targetKanji;
+                  const refArr = Array.from(ref);
+                  const typArr = Array.from(typedNorm);
+                  let common = 0;
+                  for (let i = 0; i < Math.min(refArr.length, typArr.length); i++) {
+                    if (refArr[i] === typArr[i]) common++;
+                  }
+                  score = refArr.length ? Math.max(45, Math.round((common / refArr.length) * 100)) : 50;
+                }
+                appendProgressEntry(item, { mode: 'r3', userText: typedRaw || item.word, hintUsed: false });
+                testMetrics.recallScore = score;
+                triggerSolarAndResult();
+              });
+            } else {
+              const cleanChars = Array.from(String(r3TargetWord || '').replace(/\s+/g, ''));
+              const isLongWord = cleanChars.length > 7;
+              const slotsHtml = cleanChars.map((ch) => `<input type="text" maxlength="2" class="letter-slot" data-ans="${normR3(ch)}" autocomplete="off" autocapitalize="off" />`).join('');
+              stage.innerHTML = `<div class="brass-noise-frame"><div class="brass-clue-text">${item.clue || item.meaning}</div></div><div class="letter-blanks-row ${isLongWord ? 'is-long-word' : ''}">${slotsHtml}</div><button type="button" class="done-pill-btn" id="btnLexFinalDone">DONE</button>`;
+              const slots = stage.querySelectorAll('.letter-slot');
+              slots.forEach((inp, idx) => {
+                let slotComposing = false;
+                inp.addEventListener('compositionstart', () => { slotComposing = true; });
+                inp.addEventListener('compositionend', () => {
+                  slotComposing = false;
+                  setTimeout(() => {
+                    const arr = Array.from((inp.value || '').trim());
+                    if (arr.length > 1) inp.value = arr[arr.length - 1];
+                    playSfx('tick');
+                    if (inp.value && slots[idx + 1]) slots[idx + 1].focus();
+                  }, 0);
+                });
+                inp.addEventListener('keydown', (ev) => {
+                  if (ev.isComposing || ev.keyCode === 229) { slotComposing = true; return; }
+                  if (ev.key === 'Backspace' && !inp.value && slots[idx - 1]) slots[idx - 1].focus();
+                });
+                inp.addEventListener('input', (ev) => {
+                  if (slotComposing || (ev && (ev.isComposing || ev.inputType === 'insertCompositionText'))) return;
                   const arr = Array.from((inp.value || '').trim());
                   if (arr.length > 1) inp.value = arr[arr.length - 1];
                   playSfx('tick');
                   if (inp.value && slots[idx + 1]) slots[idx + 1].focus();
-                }, 0);
+                });
               });
-              inp.addEventListener('keydown', (ev) => {
-                if (ev.isComposing || ev.keyCode === 229) { slotComposing = true; return; }
-                if (ev.key === 'Backspace' && !inp.value && slots[idx - 1]) slots[idx - 1].focus();
+              document.getElementById('btnLexFinalDone').addEventListener('click', () => {
+                let hits = 0;
+                let typedFull = '';
+                slots.forEach(s => {
+                  const v = normR3(s.value);
+                  typedFull += (s.value || '').trim();
+                  if (v && v === s.dataset.ans) hits++;
+                });
+                appendProgressEntry(item, { mode: 'r3', userText: typedFull || item.word, hintUsed: false });
+                testMetrics.recallScore = slots.length ? Math.max(45, Math.round((hits / slots.length) * 100)) : 85;
+                triggerSolarAndResult();
               });
-              inp.addEventListener('input', (ev) => {
-                if (slotComposing || (ev && (ev.isComposing || ev.inputType === 'insertCompositionText'))) return;
-                const arr = Array.from((inp.value || '').trim());
-                if (arr.length > 1) inp.value = arr[arr.length - 1];
-                playSfx('tick');
-                if (inp.value && slots[idx + 1]) slots[idx + 1].focus();
-              });
-            });
-            document.getElementById('btnLexFinalDone').addEventListener('click', () => {
-              let hits = 0;
-              let typedFull = '';
-              slots.forEach(s => {
-                const v = normR3(s.value);
-                typedFull += (s.value || '').trim();
-                if (v && v === s.dataset.ans) hits++;
-              });
-              appendProgressEntry(item, { mode: 'r3', userText: typedFull || item.word, hintUsed: false });
-              testMetrics.recallScore = slots.length ? Math.max(45, Math.round((hits / slots.length) * 100)) : 85;
-              triggerSolarAndResult();
-            });
+            }
           }
         } else {
           /* ================= SCENARIO: NO RAIL, NO STAR, NO QUIZ ================= */
@@ -7201,6 +7237,7 @@
             document.getElementById('scTraceCard').addEventListener('click', () => focusHiddenInput(false));
             focusHiddenInput(true);
           } else if (scStep === 'blind') {
+            activeFullSyncHandler = null;
             const item = scBlindOrder[scBlindIdx];
             const fullSentence = normalizeForCompare(item.meaning || '');
             const fullChars = Array.from(fullSentence);
@@ -12724,15 +12761,21 @@
         });
 
         // Typing input with Korean/Japanese IME safe auto-write (no manual commit button needed)
+        const normDeskIme = (s) => String(s || '').normalize('NFC')
+          .replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+          .replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60))
+          .replace(/^["'“”‘’([{\s]+|["'“”‘’)\].,!?;:。、！？\s]+$/g, '')
+          .toLowerCase();
         const checkAutoWriteDesk = () => {
           if (!tokens.length || wordIdx >= tokens.length) return;
           const val = (typeInput.value || '').normalize('NFC').trim();
           if (!val) return;
           const tok = tokens[wordIdx];
-          const cleanTyped = val.replace(/^["'“”‘’([{\s]+|["'“”‘’)\].,!?;:。、！？\s]+$/g, '').toLowerCase();
-          const stTyped = stripDeskPunct(val);
-          const stTarget = stripDeskPunct(tok.text);
-          if (val === tok.text || cleanTyped === tok.clean || (stTarget.length > 0 && stTyped === stTarget)) {
+          const cleanTyped = normDeskIme(val);
+          const cleanTarget = normDeskIme(tok.text || tok.clean);
+          const stTyped = normDeskIme(stripDeskPunct(val));
+          const stTarget = normDeskIme(stripDeskPunct(tok.text));
+          if (val === tok.text || cleanTyped === tok.clean || cleanTyped === cleanTarget || (stTarget.length > 0 && stTyped === stTarget)) {
             submitCurrentToken();
           }
         };
@@ -13332,10 +13375,36 @@
     });
     indexed.sort((a, b) => a.prio - b.prio || a.count - b.count || a.idx - b.idx);
 
-    const chosen = indexed.slice(0, 3);
     mission.lang = lang;
     mission.trackKey = trackKey;
-    return chosen.map((c) => {
+
+    let chosen = [];
+    let savedCp = null;
+    try {
+      const rawCp = localStorage.getItem(`nene_active_mission_v1_${lang}_${trackKey}`);
+      if (rawCp) {
+        const parsed = JSON.parse(rawCp);
+        if (parsed && parsed.dateKey === getTodayKey() && parsed.lang === lang && parsed.trackKey === trackKey && Array.isArray(parsed.taskIds) && parsed.taskIds.length) {
+          savedCp = parsed;
+        }
+      }
+    } catch {}
+
+    if (savedCp) {
+      const byId = new Map(indexed.map((x) => [String(x.item.id || x.idx), x]));
+      savedCp.taskIds.forEach((tid) => {
+        const hit = byId.get(String(tid));
+        if (hit && !chosen.includes(hit)) chosen.push(hit);
+      });
+      for (const cand of indexed) {
+        if (chosen.length >= 3) break;
+        if (!chosen.includes(cand)) chosen.push(cand);
+      }
+    } else {
+      chosen = indexed.slice(0, 3);
+    }
+
+    return chosen.map((c, orderIdx) => {
       const m = STAGE_META[c.nextStageIdx];
       // Verified schema for scenario cards:
       //   item.word    = 对方台词 A (theirs / incoming line)
@@ -13372,7 +13441,7 @@
         stageZh: m.zh,
         stageHint: m.hint,
         prevCount: c.count,
-        done: false,
+        done: Boolean(savedCp && Array.isArray(savedCp.doneFlags) && savedCp.doneFlags[orderIdx]),
         userAnswer: '',
         aiReply: '',
         trf: { s1: '', s2: '', s1Done: false, s2Done: false, activeTab: 0 },
@@ -13428,22 +13497,38 @@
     const tasks = pickThreeTasks();
     if (!tasks.length) return;
     mission.tasks = tasks;
+    const struckSet = (typeof window.__neneReadStruckSet === 'function') ? window.__neneReadStruckSet() : new Set();
+    const getStrikeId = (t, i) => (typeof window.__neneTaskStrikeId === 'function') ? window.__neneTaskStrikeId(t, i) : String(t.id || i);
+    const persistedLineSvg = '<svg class="v4190-persisted-strike" viewBox="0 0 320 28" preserveAspectRatio="none" aria-hidden="true"><path d="M6 15 C 88 12, 224 17, 314 13" fill="none" stroke="#D96B43" stroke-width="3.6" stroke-linecap="round" opacity="0.82"/><path d="M10 17 C 96 15, 212 19, 308 15" fill="none" stroke="#E99672" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/></svg>';
+    const checkSvg = '<path class="v450-ring-check" d="M12.5 18.5L16.3 22.3L24 13.8" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>';
+    let doneCount = 0;
     const RING_C = 2 * Math.PI * 14; // 87.96
-    todoListBox.innerHTML = tasks.map((t) => {
-      const ratio = Math.max(0, Math.min(1, (t.prevCount || 0) / 5));
+    todoListBox.innerHTML = tasks.map((t, i) => {
+      const sid = getStrikeId(t, i);
+      const isStruckDone = Boolean(t.done || struckSet.has(sid));
+      if (isStruckDone) { t.done = true; doneCount++; }
+      const ratio = isStruckDone ? 1 : Math.max(0, Math.min(1, (t.prevCount || 0) / 5));
       const dashOff = (RING_C * (1 - ratio)).toFixed(2);
       return `
-      <div class="vm-todo-item v450-todo-row">
+      <div class="vm-todo-item v450-todo-row${isStruckDone ? ' is-struck-done' : ''}">
         <svg class="vm-stroke-circle v450-ring-svg" viewBox="0 0 36 36" aria-hidden="true">
           <circle class="v450-ring-base" cx="18" cy="18" r="14"></circle>
           <circle class="v450-ring-prog" cx="18" cy="18" r="14" style="--ring-len:${RING_C.toFixed(2)};--ring-off:${dashOff};"></circle>
+          ${isStruckDone ? checkSvg : ''}
         </svg>
         <div class="vm-todo-copy v450-todo-copy">
           <div class="v450-todo-title">${escapeHtml(t.title)}</div>
-          <div class="v450-todo-sub">${escapeHtml(t.stageName)}</div>
+          <div class="v450-todo-sub">${escapeHtml(t.stageName)}${isStruckDone ? ' · DONE' : ''}</div>
         </div>
+        ${isStruckDone ? persistedLineSvg : ''}
       </div>`;
     }).join('');
+    const acceptBtn = document.getElementById('vmBtnAccept');
+    if (acceptBtn) {
+      acceptBtn.textContent = doneCount > 0 && doneCount < tasks.length
+        ? `CONTINUE (${doneCount}/${tasks.length})`
+        : 'ACCEPT';
+    }
     popupEl.classList.add('is-open');
   }
 
@@ -13597,11 +13682,14 @@
     const completedIdx = mission.currentIdx;
     task.done = true;
     persistTaskCompletion(task);
-    window.__neneMissionApi && window.__neneMissionApi.saveCheckpoint();
-    playChime('pop');
-
+    if (typeof window.__neneSaveStruckId === 'function' && typeof window.__neneTaskStrikeId === 'function') {
+      window.__neneSaveStruckId(window.__neneTaskStrikeId(task, completedIdx));
+    }
     const nextIdx = completedIdx + 1;
     const isFinalTask = nextIdx >= mission.tasks.length;
+    if (!isFinalTask) mission.currentIdx = nextIdx;
+    window.__neneMissionApi && window.__neneMissionApi.saveCheckpoint();
+    playChime('pop');
     const proceed = () => {
       if (isFinalTask) {
         showMissionReport();
@@ -13990,7 +14078,8 @@
           advanceTask(task);
         }
       }, () => {
-        // Exit cleanly back to track carousel
+        // Exit cleanly back to track carousel while preserving progress
+        window.__neneMissionApi && window.__neneMissionApi.saveCheckpoint();
         mission.active = false;
         mission.suppressNextPopup = true;
         studioEl.classList.remove('is-open');
@@ -14103,14 +14192,21 @@
     getKey: () => `nene_active_mission_v1_${mission.lang}_${mission.trackKey}`,
     saveCheckpoint: () => {
       try {
+        if (!mission.tasks || !mission.tasks.length) return;
         const key = `nene_active_mission_v1_${mission.lang}_${mission.trackKey}`;
-        const allDone = mission.tasks.length && mission.tasks.every(t => t.done);
-        if (allDone) localStorage.removeItem(key);
-        else localStorage.setItem(key, JSON.stringify({
+        const allDone = mission.tasks.every(t => t.done);
+        if (allDone) {
+          localStorage.removeItem(key);
+          return;
+        }
+        const firstPending = mission.tasks.findIndex(t => !t.done);
+        localStorage.setItem(key, JSON.stringify({
           dateKey: getTodayKey(),
           lang: mission.lang,
           trackKey: mission.trackKey,
-          currentIdx: mission.currentIdx,
+          currentIdx: firstPending >= 0 ? firstPending : mission.currentIdx,
+          taskIds: mission.tasks.map(t => String(t.id)),
+          stageKeys: mission.tasks.map(t => String(t.stageKey || '')),
           doneFlags: mission.tasks.map(t => Boolean(t.done)),
           savedAt: Date.now()
         }));
@@ -14129,7 +14225,14 @@
       if (raw) {
         const cp = JSON.parse(raw);
         if (cp && cp.dateKey === getTodayKey() && cp.lang === mission.lang && cp.trackKey === mission.trackKey && Array.isArray(cp.doneFlags)) {
-          mission.tasks.forEach((t, i) => { t.done = Boolean(cp.doneFlags[i]); });
+          if (Array.isArray(cp.taskIds)) {
+            const doneMap = new Map(cp.taskIds.map((id, i) => [String(id), Boolean(cp.doneFlags[i])]));
+            mission.tasks.forEach((t) => {
+              if (doneMap.has(String(t.id))) t.done = doneMap.get(String(t.id));
+            });
+          } else {
+            mission.tasks.forEach((t, i) => { t.done = Boolean(cp.doneFlags[i]); });
+          }
           const nextPending = mission.tasks.findIndex(t => !t.done);
           mission.currentIdx = nextPending >= 0 ? nextPending : 0;
         }
@@ -14147,6 +14250,7 @@
   });
   document.getElementById('vmBtnStudioExit').addEventListener('click', () => {
     if (mission.isRecording) stopActiveRecording(null);
+    window.__neneMissionApi && window.__neneMissionApi.saveCheckpoint();
     mission.active = false;
     studioEl.classList.remove('is-open');
     studioEl.setAttribute('aria-hidden', 'true');
@@ -16582,32 +16686,89 @@
 
   document.getElementById('v460TraceTap').addEventListener('click', () => traceInput.focus());
   let traceIsComposing = false;
-  function consumeTraceText(raw) {
-    const txt = String(raw || '').normalize('NFC');
-    if (!txt) return;
-    let advanced = false;
-    for (const ch of Array.from(txt)) {
-      skipTraceNoise();
-      if (traceIdx < traceChars.length && normCh(ch) === normCh(traceChars[traceIdx].normalize('NFC'))) {
-        traceIdx++;
-        advanced = true;
+  const TRACE_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  const TRACE_JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+  const TRACE_JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  function normTraceChar(ch) {
+    return String(ch || '').normalize('NFC')
+      .replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+      .replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60))
+      .toLowerCase();
+  }
+  function traceHangulJamo(str) {
+    let out = '';
+    for (const ch of Array.from(String(str || '').normalize('NFC'))) {
+      const code = ch.charCodeAt(0);
+      if (code >= 0xAC00 && code <= 0xD7A3) {
+        const idx = code - 0xAC00;
+        out += TRACE_CHO[Math.floor(idx / 588)] + TRACE_JUNG[Math.floor((idx % 588) / 28)] + TRACE_JONG[idx % 28];
+      } else {
+        out += normTraceChar(ch);
       }
     }
-    if (advanced) renderTrace();
+    return out;
+  }
+  function syncTraceFromFullInput() {
+    const raw = String(traceInput.value || '').normalize('NFC');
+    const typedClean = Array.from(raw).filter(c => !isSkipCh(c));
+    const targetSlots = [];
+    for (let i = 0; i < traceChars.length; i++) {
+      if (!isSkipCh(traceChars[i])) targetSlots.push({ ch: traceChars[i], rawIdx: i });
+    }
+    if (!targetSlots.length) { traceIdx = traceChars.length; renderTrace(); return; }
+
+    const tgtStr = targetSlots.map(s => normTraceChar(s.ch)).join('');
+    const inpStr = typedClean.map(c => normTraceChar(c)).join('');
+    const hasHangul = /[\uAC00-\uD7A3\u3131-\u318E]/.test(tgtStr);
+    const hasJa = /[\u3040-\u30FF\u4E00-\u9FFF]/.test(tgtStr);
+
+    let matched = 0;
+    for (let k = 0; k < Math.min(typedClean.length, targetSlots.length); k++) {
+      if (normTraceChar(typedClean[k]) === normTraceChar(targetSlots[k].ch)) {
+        matched = k + 1;
+      } else {
+        break;
+      }
+    }
+
+    let isDone = (inpStr.length > 0 && inpStr === tgtStr);
+    if (!isDone && hasJa && typeof window.__neneJpKanaMatch === 'function') {
+      isDone = window.__neneJpKanaMatch(inpStr, targetText);
+    }
+    if (!isDone && hasHangul && inpStr.length > 0) {
+      const tgtJamo = traceHangulJamo(tgtStr);
+      const inpJamo = traceHangulJamo(inpStr);
+      if (inpJamo === tgtJamo) {
+        isDone = true;
+      } else if (tgtJamo.startsWith(inpJamo) && inpJamo.length > 0) {
+        const ratio = Math.min(0.99, inpJamo.length / Math.max(1, tgtJamo.length));
+        matched = Math.max(matched, Math.floor(ratio * targetSlots.length));
+      }
+    }
+    if (!isDone && hasJa && inpStr.length > 0 && !inpStr.startsWith(tgtStr.slice(0, inpStr.length))) {
+      // Allow kana-only typing progress without wiping user's buffer during Japanese IME conversion
+      const onlyKana = /^[\u3040-\u309F\u30A0-\u30FFー・]+$/.test(inpStr);
+      if (onlyKana) {
+        const ratio = Math.min(0.95, inpStr.length / Math.max(1, targetSlots.length));
+        matched = Math.max(matched, Math.floor(ratio * targetSlots.length));
+      }
+    }
+
+    traceIdx = isDone
+      ? traceChars.length
+      : (matched < targetSlots.length ? targetSlots[matched].rawIdx : traceChars.length);
+    renderTrace();
+    if (isDone) {
+      setTimeout(() => { traceInput.value = ''; }, 0);
+    }
   }
   traceInput.addEventListener('compositionstart', () => { traceIsComposing = true; });
-  traceInput.addEventListener('compositionend', (e) => {
+  traceInput.addEventListener('compositionend', () => {
     traceIsComposing = false;
-    const committed = e.data || traceInput.value || '';
-    consumeTraceText(committed);
-    traceInput.value = '';
+    setTimeout(syncTraceFromFullInput, 0);
   });
-  traceInput.addEventListener('input', (e) => {
-    if (traceIsComposing || (e && e.isComposing)) return;
-    const val = traceInput.value;
-    if (!val) return;
-    consumeTraceText(val);
-    traceInput.value = '';
+  traceInput.addEventListener('input', () => {
+    syncTraceFromFullInput();
   });
 
   function getBlindWordUnits(txt) {
@@ -16706,6 +16867,7 @@
 
     traceChars = Array.from(targetText);
     traceIdx = 0;
+    traceInput.value = '';
     renderTrace();
 
     bubbleA.textContent = lineAText;
@@ -19097,6 +19259,9 @@
       localStorage.setItem(STRUCK_KEY, JSON.stringify({ date: getTodayStr(), ids: Array.from(set) }));
     } catch {}
   }
+  window.__neneReadStruckSet = readStruckSet;
+  window.__neneSaveStruckId = saveStruckId;
+  window.__neneTaskStrikeId = taskStrikeId;
 
   window.__v4100OpenTaskStrike = (tasks, completedIdx, isFinalTask, onProceed) => {
     if (activeCleanup) { activeCleanup(); activeCleanup = null; }
