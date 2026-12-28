@@ -6420,19 +6420,9 @@
               finishVocabRound();
               return;
             }
-            const showSoftWrong = (!composingNow && res.wrongIdx >= 0);
+            // Do not mark mid-typing typos as errors / needing consolidation; evaluate on full submission only.
             updateSlotsDom(false);
-            if (showSoftWrong) {
-              const rec = document.getElementById('vocabClozeRecess');
-              const wrongEl = rec && rec.querySelector(`.t-char[data-i="${res.wrongIdx}"]`);
-              if (wrongEl) wrongEl.classList.add('is-wrong');
-              if (res.wrongIdx !== vLastWrongIdx) {
-                vLastWrongIdx = res.wrongIdx;
-                vWrongTotal++;
-              }
-            } else {
-              vLastWrongIdx = -1;
-            }
+            vLastWrongIdx = -1;
           };
           activeSubmitHandler = (rawNorm) => {
             if (vCursor >= vTargetChars.length) return;
@@ -7194,19 +7184,7 @@
                 }, 850);
                 return;
               }
-              if (!composingNow && res.wrongIdx >= 0) {
-                const wrap = document.getElementById('scTraceWrap');
-                const els = wrap ? wrap.querySelectorAll('.t-char') : [];
-                let compactIdx = 0;
-                for (let i = 0; i < chars.length; i++) {
-                  if (chars[i] === ' ') continue;
-                  if (i === res.wrongIdx && els[compactIdx]) {
-                    els[compactIdx].classList.add('is-wrong');
-                    break;
-                  }
-                  compactIdx++;
-                }
-              }
+              // Defer judgment until whole sentence completes; never flash error mid-typing.
             };
 
             activeSubmitHandler = (rawNorm) => {
@@ -13692,6 +13670,7 @@
     if (!isFinalTask) mission.currentIdx = nextIdx;
     window.__neneMissionApi && window.__neneMissionApi.saveCheckpoint();
     playChime('pop');
+    if (typeof window.__nenePlayCelebrateBadge === 'function') window.__nenePlayCelebrateBadge();
     const proceed = () => {
       if (isFinalTask) {
         showMissionReport();
@@ -14169,6 +14148,8 @@
     const entry = {
       id: tid,
       title: (task && task.title) || 'Practice task',
+      trackKey: (task && task.trackKey) || mission.trackKey || 'scenario',
+      trackLabel: ((task && task.trackKey) || mission.trackKey) === 'lexicon' ? 'VOCAB' : (((task && task.trackKey) || mission.trackKey) === 'vocab' ? 'VOCAB' : 'SCENARIO'),
       stageCode: (task && task.stageCode) || '',
       stageName: (task && task.stageName) || '',
       accuracy: (task && typeof task.accuracy === 'number' && isFinite(task.accuracy)) ? Math.round(task.accuracy) : null,
@@ -14184,6 +14165,37 @@
     saveDailyLedger(ledger);
   }
   window.__neneReadDailyLedger = readDailyLedger;
+
+  /* --- Celebratory green check badge + confetti burst (bottom-right) --- */
+  window.__nenePlayCelebrateBadge = () => {
+    try {
+      const old = document.getElementById('neneCelebrateBadge');
+      if (old) old.remove();
+      const wrap = document.createElement('div');
+      wrap.id = 'neneCelebrateBadge';
+      wrap.className = 'nene-celebrate-badge';
+      wrap.setAttribute('aria-hidden', 'true');
+      wrap.innerHTML = `
+        <span class="ncb-ring r1"></span>
+        <span class="ncb-ring r2"></span>
+        <span class="ncb-dot d1"></span>
+        <span class="ncb-dot d2"></span>
+        <span class="ncb-dot d3"></span>
+        <span class="ncb-dot d4"></span>
+        <span class="ncb-dot d5"></span>
+        <span class="ncb-core">
+          <svg viewBox="0 0 36 36" fill="none">
+            <path d="M10.5 18.5L15.6 23.6L26 12.6" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      `;
+      document.body.appendChild(wrap);
+      requestAnimationFrame(() => wrap.classList.add('is-playing'));
+      setTimeout(() => { wrap.classList.add('is-leaving'); }, 1450);
+      setTimeout(() => { wrap.remove(); }, 1850);
+    } catch {}
+  };
+
   window.__neneFlushMissionElapsed = flushMissionElapsed;
 
   function showMissionReport(aiOverride) {
@@ -14195,20 +14207,28 @@
       return;
     }
     const _ai = aiOverride || {};
-    const _tasks = (mission.tasks || []).map((t, i) => ({
-      passed: Array.isArray(_ai.passFlags) ? (_ai.passFlags[i] !== false) : true,
-      title: t.title, stageCode: t.stageCode, stageZh: t.stageZh,
-      prevCount: t.prevCount, origReply: t.origReply || '', userAnswer: t.userAnswer, aiReply: t.aiReply,
-      accuracy: t.accuracy, done: true
-    }));
+    const _tasks = (mission.tasks || []).map((t, i) => {
+      const tk = t.trackKey || mission.trackKey || 'scenario';
+      return {
+        passed: Array.isArray(_ai.passFlags) ? (_ai.passFlags[i] !== false) : true,
+        trackKey: tk,
+        trackLabel: (tk === 'lexicon' || tk === 'vocab') ? 'VOCAB' : 'SCENARIO',
+        title: t.title, stageCode: t.stageCode, stageZh: t.stageZh, stageName: t.stageName,
+        prevCount: t.prevCount, origReply: t.origReply || '', userAnswer: t.userAnswer, aiReply: t.aiReply,
+        accuracy: t.accuracy, done: true
+      };
+    });
     const _items = _tasks.map(t => ({
       title: t.title,
       word: t.title,
       lineA: t.title,
-      rate: (typeof t.accuracy === 'number' && !isNaN(t.accuracy)) ? t.accuracy : 100,
+      trackKey: t.trackKey,
+      trackLabel: t.trackLabel,
+      rate: (typeof t.accuracy === 'number' && !isNaN(t.accuracy)) ? t.accuracy : null,
       accuracy: t.accuracy,
       stageCode: t.stageCode,
       stageZh: t.stageZh,
+      stageName: t.stageName,
       userAnswer: t.userAnswer,
       aiReply: t.aiReply,
       done: true
@@ -14220,6 +14240,7 @@
       completedCount: _tasks.length,
       highlight: _ai.highlight || '',
       summary: _ai.summary || '',
+      progressNote: _ai.progressNote || '',
       nextPractice: _ai.nextPractice || '',
       nextReady: _ai.nextReady || '',
       passCount: typeof _ai.passCount === 'number' ? _ai.passCount : _tasks.filter(t => t.passed !== false).length,
@@ -16879,14 +16900,7 @@
       }
     }
 
-    if (!composingNow && isMismatch && partialAt === -1) {
-      const wrongKey = `${matched}:${inpStr.slice(0, matched + 1)}`;
-      if (wrongKey !== traceLastWrongKey) {
-        traceLastWrongKey = wrongKey;
-        traceMistakes++;
-      }
-    }
-
+    // Forgiving typing: do not count mid-typing mistakes or flash errors while user is still editing the sentence.
     if (traceEchoEl) {
       if (!raw) {
         traceEchoEl.textContent = '';
@@ -16894,7 +16908,7 @@
       } else {
         traceEchoEl.textContent = raw;
         traceEchoEl.classList.add('has-text');
-        traceEchoEl.classList.toggle('is-warn', Boolean(!composingNow && isMismatch && !isDone));
+        traceEchoEl.classList.remove('is-warn');
       }
     }
 
@@ -18820,60 +18834,81 @@
     }
 
     const todayListEl = document.getElementById('v4120TodayItems');
+    const tapeLabelOf = (it, fallbackTk) => {
+      if (it && it.trackLabel) return it.trackLabel;
+      const tk = (it && it.trackKey) || fallbackTk || '';
+      return (tk === 'lexicon' || tk === 'vocab') ? 'VOCAB' : (tk ? 'SCENARIO' : '');
+    };
     const displayToday = repItems.length
-      ? repItems.slice(0, 4).map(it => ({
-          name: it.title || it.word || it.lineA || 'Practice task',
-          rate: (typeof it.rate === 'number' ? `${Math.round(it.rate)}%` : (typeof it.accuracy === 'number' ? `${Math.round(it.accuracy)}%` : '✓'))
-        }))
-      : todayCards.slice(0, 4).map(({ item }) => ({
+      ? repItems.slice(0, 3).map(it => {
+          const tape = tapeLabelOf(it, '');
+          const stage = it.stageName || it.stageZh || '';
+          const meta = [tape ? `${tape} 磁带` : '', stage].filter(Boolean).join(' · ');
+          return {
+            name: it.title || it.word || it.lineA || 'Practice task',
+            meta,
+            rate: (typeof it.rate === 'number' ? `${Math.round(it.rate)}%` : (typeof it.accuracy === 'number' ? `${Math.round(it.accuracy)}%` : '✓'))
+          };
+        })
+      : todayCards.slice(0, 3).map(({ trackKey, item }) => ({
           name: item.word || item.meaning || 'Card',
+          meta: `${(trackKey === 'lexicon' || trackKey === 'vocab') ? 'VOCAB' : 'SCENARIO'} 磁带`,
           rate: item.stageCount ? `${item.stageCount}/5 环` : '✓'
         }));
 
     todayListEl.innerHTML = displayToday.length
-      ? displayToday.map(x => `<div class="v4120-today-item"><span class="v4120-today-item-name">${escHtml(x.name)}</span><span class="v4120-today-item-rate">${escHtml(x.rate)}</span></div>`).join('')
+      ? displayToday.map(x => `
+          <div class="v4120-today-item">
+            <div class="v4120-today-item-main">
+              <span class="v4120-today-item-name">${escHtml(x.name)}</span>
+              ${x.meta ? `<span class="v4120-today-tape-tag">${escHtml(x.meta)}</span>` : ''}
+            </div>
+            <span class="v4120-today-item-rate">${escHtml(x.rate)}</span>
+          </div>`).join('')
       : `<div class="v4120-today-item" style="opacity:0.6;">今天还没有完成记录，完成 1 组任务后会汇总在这里。</div>`;
 
-    // ---- 02. PROGRESS PROOF (Reply Diff primary + optional Audio compare) ----
+    // ---- 02. PROGRESS PROOF (AI text encouragement & progress comparison; audio compare hidden) ----
     const progBox = document.getElementById('v4120ProgressBox');
-    const withAnswer = repItems.filter(it => it.userAnswer && String(it.userAnswer).trim().length > 0);
-    const prevCardsWithAnswer = cards
-      .filter(({ item }) => item.lastMissionAnswer && String(item.lastMissionAnswer).trim().length > 0)
+    const audioRowEl = document.getElementById('v4120AudioRow');
+    if (audioRowEl) audioRowEl.style.display = 'none';
+
+    const aiProgressText = (rep && (rep.progressNote || rep.summary || rep.highlight))
+      ? String(rep.progressNote || rep.summary || rep.highlight).trim()
+      : '';
+    const aiHighlightText = (rep && rep.highlight && String(rep.highlight).trim() !== aiProgressText)
+      ? String(rep.highlight).trim()
+      : '';
+    const withAiReply = repItems.find(it => it.aiReply && String(it.aiReply).trim().length > 0);
+    const prevCardsWithFeedback = cards
+      .filter(({ item }) => item.lastAiFeedback && String(item.lastAiFeedback).trim().length > 0)
       .sort((a, b) => Number(b.item.lastPracticedAt || 0) - Number(a.item.lastPracticedAt || 0));
 
-    if (withAnswer.length) {
-      const top = withAnswer[0];
-      const aiNote = top.aiReply ? String(top.aiReply).slice(0, 90) : '';
+    if (aiProgressText) {
       progBox.innerHTML = `
-        <div class="v4120-diff-card">
-          <div class="v4120-diff-title">${escHtml(top.title || top.word || '今日表达')}</div>
-          <div class="v4120-diff-row">
-            <span class="v4120-diff-badge now">本次回复</span>
-            <span>${escHtml(String(top.userAnswer).slice(0, 120))}</span>
-          </div>
-          ${aiNote ? `<div class="v4120-diff-row">
-            <span class="v4120-diff-badge prev">反馈</span>
-            <span>${escHtml(aiNote)}</span>
+        <div class="v4120-diff-card v4120-ai-prog-card">
+          <div class="v4120-diff-title">AI 进度评价</div>
+          <div class="v4120-ai-prog-text">${escHtml(aiProgressText)}</div>
+          ${aiHighlightText ? `<div class="v4120-diff-row" style="margin-top:8px;">
+            <span class="v4120-diff-badge now">今日高光</span>
+            <span>${escHtml(aiHighlightText)}</span>
           </div>` : ''}
         </div>`;
-    } else if (prevCardsWithAnswer.length) {
-      const c = prevCardsWithAnswer[0].item;
+    } else if (withAiReply) {
       progBox.innerHTML = `
-        <div class="v4120-diff-card">
-          <div class="v4120-diff-title">${escHtml(c.word || c.meaning || '最近练习表达')}</div>
-          <div class="v4120-diff-row">
-            <span class="v4120-diff-badge now">最近回复</span>
-            <span>${escHtml(String(c.lastMissionAnswer).slice(0, 120))}</span>
-          </div>
-          ${c.lastAiFeedback ? `<div class="v4120-diff-row">
-            <span class="v4120-diff-badge prev">上次反馈</span>
-            <span>${escHtml(String(c.lastAiFeedback).slice(0, 90))}</span>
-          </div>` : ''}
+        <div class="v4120-diff-card v4120-ai-prog-card">
+          <div class="v4120-diff-title">${escHtml(withAiReply.title || withAiReply.word || '今日表达')}</div>
+          <div class="v4120-ai-prog-text">${escHtml(String(withAiReply.aiReply).trim())}</div>
+        </div>`;
+    } else if (prevCardsWithFeedback.length) {
+      const c = prevCardsWithFeedback[0].item;
+      progBox.innerHTML = `
+        <div class="v4120-diff-card v4120-ai-prog-card">
+          <div class="v4120-diff-title">${escHtml(c.word || c.meaning || '最近反馈')}</div>
+          <div class="v4120-ai-prog-text">${escHtml(String(c.lastAiFeedback).trim())}</div>
         </div>`;
     } else {
-      progBox.innerHTML = `<div class="v4120-diff-card" style="font-size:12.5px;color:#5C574D;">完成带输入/回复的练习后，这里会自动展示你的前后回复对比（如有录音也会出现播放对比按钮）。</div>`;
+      progBox.innerHTML = `<div class="v4120-diff-card" style="font-size:12.5px;color:#5C574D;">粘贴一次 AI 今日总结后，这里会展示它给你的进步对比与鼓励。</div>`;
     }
-    loadOptionalAudioCompare();
 
     // ---- 03. THIS WEEK VS LAST WEEK & FASTEST 5-RING CARD ----
     let thisWk = 0, lastWk = 0;
@@ -19894,9 +19929,22 @@
     lines.push(
       ``,
       `评分标准请宽松友好：**只要核心意思对、本地人能听懂你想表达什么，就给 PASS！** 不要死抠必须和参考答案一字不差；允许近义表达、自然口语省略、轻微拼写/助词/敬语小瑕疵。只有在完全答偏、意思相反、空白/敷衍或本地人完全看不懂时，才给 RETRY。`,
+      ...(() => {
+        try {
+          const prevRep = JSON.parse(localStorage.getItem('nene_last_mission_report') || 'null');
+          const prevTasks = prevRep && Array.isArray(prevRep.tasks) ? prevRep.tasks : [];
+          const prevAccArr = prevTasks.map(x => Number(x.accuracy)).filter(n => !isNaN(n) && n > 0);
+          const prevAvg = prevAccArr.length ? `${Math.round(prevAccArr.reduce((a, b) => a + b, 0) / prevAccArr.length)}%` : '';
+          if (prevRep && (prevAvg || prevRep.elapsedSec)) {
+            return [``, `（背景参考，供你自然对比、不用生硬复述数字：上次完成 ${prevTasks.length || prevRep.completedCount || 0} 项${prevAvg ? `，均分约 ${prevAvg}` : ''}${prevRep.elapsedSec ? `，用时约 ${Math.round(prevRep.elapsedSec)} 秒` : ''}）`];
+          }
+        } catch {}
+        return [];
+      })(),
       ``,
-      `请用自然易懂的中文，严格按以下 [TAG] 标签逐行回复（不要添加任何具体时间，如 08:30 AM）：`,
+      `请用自然易懂、像朋友一样真诚鼓励的中文，严格按以下 [TAG] 标签逐行回复（不要添加任何具体时间，如 08:30 AM）：`,
       `[HIGHLIGHT]: 今日高光（1句话）`,
+      `[PROGRESS]: 像真人真心鼓励一样，自然点出我比起之前进步在哪里（1-2句话，别像报表）`,
       `[SUMMARY]: 今日总结（1-2句话）`,
       `[NEXT_PRACTICE]: 哪些卡片需要多练、留在本环再挑战（1句话，没有可写“无明显卡点”）`,
       `[NEXT_READY]: 哪些卡片可以进入下一个环节（1句话）`,
@@ -19999,6 +20047,7 @@
 
       onDone && onDone({
         highlight: tags.HIGHLIGHT || '',
+        progressNote: tags.PROGRESS || '',
         summary: tags.SUMMARY || '',
         nextPractice: tags.NEXT_PRACTICE || '',
         nextReady: tags.NEXT_READY || '',
