@@ -1,10 +1,12 @@
-const CACHE_VERSION = 'v4.2.0';
+const CACHE_VERSION = 'v4.12.0';
 const CACHE_NAME = `nene-acoustic-deck-${CACHE_VERSION}`;
 const AUDIO_CACHE = 'nene-acoustic-audio-v1';
 
 const CORE_ASSETS = [
   './',
   './index.html',
+  './styles.css',
+  './app.js',
   './manifest.json',
   './assets/sfx/type.mp3',
   './assets/sfx/write.mp3',
