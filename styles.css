@@ -16164,3 +16164,42 @@ body.weekly-active #btnHomeOpenOverview {
     border-radius: 22px !important;
     box-shadow: 0 24px 60px rgba(24, 20, 16, 0.28) !important;
   }
+
+/* === KO/JA IME single-word input & persisted strike lines on Today Popup === */
+.letter-blanks-row.is-ime-single {
+  width: 100%;
+  justify-content: center;
+}
+.letter-slot.is-ime-word {
+  width: min(280px, 86%);
+  height: 48px;
+  font-size: 19px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 0 14px;
+  border-radius: 10px;
+}
+#vmTodayPopup .v450-todo-row {
+  position: relative;
+}
+#vmTodayPopup .v450-todo-row.is-struck-done .v450-ring-prog {
+  fill: #2E9B5B;
+  stroke: #2E9B5B;
+}
+#vmTodayPopup .v450-todo-row.is-struck-done .v450-todo-title {
+  opacity: 0.62;
+}
+#vmTodayPopup .v450-todo-row.is-struck-done .v450-todo-sub {
+  color: #2E9B5B;
+  font-weight: 600;
+}
+#vmTodayPopup .v450-todo-row.is-struck-done .v4190-persisted-strike {
+  position: absolute;
+  left: 44px;
+  right: 8px;
+  top: 50%;
+  width: calc(100% - 52px);
+  height: 24px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
