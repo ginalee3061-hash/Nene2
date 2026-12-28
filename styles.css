@@ -4537,14 +4537,6 @@
       visibility: hidden;
       pointer-events: none;
     }
-    .ncs-grain {
-      position: absolute;
-      inset: 0;
-      opacity: 0.045;
-      pointer-events: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
-      mix-blend-mode: overlay;
-    }
     .ncs-kinetic-lines {
       position: absolute;
       inset: 0;
@@ -5738,15 +5730,6 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-    }
-
-    .wkf-grain-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 3;
-      opacity: 0.25;
-      mix-blend-mode: multiply;
     }
 
     /* Shape-Match persistent geometric focus frame */
@@ -15159,21 +15142,6 @@ body.weekly-active #btnHomeOpenOverview {
   #v480ReceiptOverlay { z-index: 9600 !important; }
 
 /* ===== [20] v4140-polish-styles ===== */
-/* 1. Global subtle paper / film grain overlay (inline SVG feTurbulence, never blocks clicks) */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 99990;
-    opacity: 0.048;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-    background-size: 140px 140px;
-    transform: translateZ(0);
-    contain: strict;
-  }
-
   /* 2. Overview Staggered Entrance (restrained physical paper feel, transform + opacity only) */
   #v480OverviewOverlay .v480-ov-topbar,
   #v480OverviewOverlay .v4120-ov-zone,

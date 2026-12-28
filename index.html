@@ -21,7 +21,6 @@
 <body>
   <!-- 1. COLD-START LAUNCH SPLASH (SCHEME A · GLIDE) -->
   <section class="nene-cold-splash" id="neneColdSplash" aria-label="Nene loading">
-    <div class="ncs-grain" aria-hidden="true"></div>
     <div class="ncs-kinetic-lines" aria-hidden="true">
       <span class="ncs-k-line top"></span>
       <span class="ncs-k-line bot"></span>
@@ -206,15 +205,6 @@
       <!-- 5-Step Weekly Report Overlay (Focal Aesthetic Edition) -->
       <div class="wk-report-overlay" id="wkReportOverlay" data-p="1">
         <div class="wkf-shell">
-          <!-- Subtle film grain overlay -->
-          <svg class="wkf-grain-overlay" width="100%" height="100%">
-            <filter id="wkfNoiseFilter">
-              <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch" />
-              <feColorMatrix type="saturate" values="0" />
-            </filter>
-            <rect width="100%" height="100%" filter="url(#wkfNoiseFilter)" />
-          </svg>
-
           <!-- Shape-Match geometric frame -->
           <div class="wkf-match-shape"></div>
 
