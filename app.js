@@ -14222,7 +14222,11 @@
       summary: _ai.summary || '',
       nextPractice: _ai.nextPractice || '',
       nextReady: _ai.nextReady || '',
-      passCount: typeof _ai.passCount === 'number' ? _ai.passCount : _tasks.length,
+      passCount: typeof _ai.passCount === 'number' ? _ai.passCount : _tasks.filter(t => t.passed !== false).length,
+      todos: _tasks.map((t, i) => ({
+        text: `${String(t.title || `任务 0${i+1}`).slice(0, 26)}${(t.title || '').length > 26 ? '…' : ''}`,
+        done: t.passed !== false
+      })),
       elapsedSec: Math.max(1, Math.round((Date.now() - (mission.startedAt || Date.now())) / 1000))
     };
     try {
@@ -17558,22 +17562,26 @@
       : '先巩固本环内容再进入下一环节。');
 
     const _formulaLine = `完成 ${doneCount} 项 · 用时 ${durTxt} · 通过 ${passCount}/${Math.max(1, todos.length)}`;
+    const _hlTxt = (rep.highlight && String(rep.highlight).trim()) ? String(rep.highlight).trim() : '';
+    const _sumTxt = (rep.summary && String(rep.summary).trim()) ? String(rep.summary).trim() : '';
+    const _combinedHighlight = (_hlTxt && _sumTxt && _hlTxt !== _sumTxt)
+      ? `${_hlTxt}\n${_sumTxt}`
+      : (_hlTxt || _sumTxt);
     return {
       date: `DAILY REFLECTION · ${dStr}`,
       serial,
       passCount,
       greeting: _formulaLine,
-      highlight: (rep.summary && String(rep.summary).trim())
-        ? String(rep.summary).trim()
-        : ((rep.highlight && String(rep.highlight).trim()) ? String(rep.highlight).trim() : ''),
+      highlight: _combinedHighlight,
+      summary: _sumTxt,
       blinds,
       todos,
       schedule: [
         {
           day: "下一步 · Next Step",
           rows: [
-            { time: "需多练", label: String(nextPractice).slice(0, 26) },
-            { time: "可进阶", label: String(nextReady).slice(0, 26) }
+            { time: "需多练", label: String(nextPractice) },
+            { time: "可进阶", label: String(nextReady) }
           ]
         }
       ],
@@ -17796,7 +17804,10 @@
     if (issue.highlight && String(issue.highlight).trim()) {
       ctx.fillStyle = '#36342F';
       ctx.font = '23px -apple-system, "PingFang SC", sans-serif';
-      y = wrapText(ctx, issue.highlight, W / 2, y, W - 104, 34);
+      String(issue.highlight).split('\n').filter(Boolean).forEach((para, idx) => {
+        if (idx > 0) y += 6;
+        y = wrapText(ctx, para.trim(), W / 2, y, W - 104, 34);
+      });
       y += 26;
     } else {
       y += 8;
@@ -19139,8 +19150,8 @@
     const serial = (rep && rep.fileCode) || `NN-${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}-${String(count).padStart(2,'0')}${String(avgRate).padStart(2,'0')}`;
 
     const todos = (repItems.length ? repItems : doneTodayCards.map(c => c.item)).slice(0, 3).map((it, i) => ({
-      text: `${String(it.lineA || it.word || `表达 0${i+1}`).slice(0, 24)}`,
-      done: true
+      text: `${String(it.lineA || it.word || it.title || `表达 0${i+1}`).slice(0, 24)}`,
+      done: it.passed !== false
     }));
 
     return {
@@ -19157,8 +19168,8 @@
         {
           day: `下一步 · Next Step`,
           rows: [
-            { time: `需多练`, label: String((rep && rep.nextPractice) || (blindList.some(b => !b.tag.startsWith('OK')) ? '低分项留在本环再次挑战' : '暂无明显卡点，继续巩固')).slice(0, 26) },
-            { time: `可进阶`, label: String((rep && rep.nextReady) || `已通过项可进入下一环节`).slice(0, 26) }
+            { time: `需多练`, label: String((rep && rep.nextPractice) || (blindList.some(b => !b.tag.startsWith('OK')) ? '低分项留在本环再次挑战' : '暂无明显卡点，继续巩固')) },
+            { time: `可进阶`, label: String((rep && rep.nextReady) || `已通过项可进入下一环节`) }
           ]
         }
       ],
@@ -19188,7 +19199,14 @@
         nextPractice: (_rep.nextPractice && String(_rep.nextPractice).trim()) ? _rep.nextPractice : '',
         nextReady: (_rep.nextReady && String(_rep.nextReady).trim()) ? _rep.nextReady : '',
         passCount: (typeof _rep.passCount === 'number') ? _rep.passCount : _formula.passCount,
-        todos: (Array.isArray(_rep.todos) && _rep.todos.length) ? _rep.todos : _formula.todos
+        todos: (Array.isArray(_rep.todos) && _rep.todos.length)
+          ? _rep.todos
+          : (Array.isArray(_rep.tasks) && _rep.tasks.length
+              ? _rep.tasks.slice(0, 3).map((t, i) => ({
+                  text: `${String(t.title || t.word || t.lineA || `任务 0${i+1}`).slice(0, 26)}`,
+                  done: t.passed !== false
+                }))
+              : _formula.todos)
       });
       origOpen(_merged, opts);
     };
@@ -19875,22 +19893,25 @@
     });
     lines.push(
       ``,
+      `评分标准请宽松友好：**只要核心意思对、本地人能听懂你想表达什么，就给 PASS！** 不要死抠必须和参考答案一字不差；允许近义表达、自然口语省略、轻微拼写/助词/敬语小瑕疵。只有在完全答偏、意思相反、空白/敷衍或本地人完全看不懂时，才给 RETRY。`,
+      ``,
       `请用自然易懂的中文，严格按以下 [TAG] 标签逐行回复（不要添加任何具体时间，如 08:30 AM）：`,
       `[HIGHLIGHT]: 今日高光（1句话）`,
       `[SUMMARY]: 今日总结（1-2句话）`,
-      `[NEXT_PRACTICE]: 哪些卡片需要多练、留在本环再挑战（1句话）`,
+      `[NEXT_PRACTICE]: 哪些卡片需要多练、留在本环再挑战（1句话，没有可写“无明显卡点”）`,
       `[NEXT_READY]: 哪些卡片可以进入下一个环节（1句话）`,
-      ...arr.map((_, i) => `[PASS_${i + 1}]: PASS 或 RETRY（决定该卡片是否推进进度条）`)
+      ...arr.map((_, i) => `[PASS_${i + 1}]: PASS 或 RETRY（本地人能懂意思就给 PASS）`)
     );
     return lines.join('\n');
   }
 
   function parseSummaryTags(raw) {
     const out = {};
-    const re = /\[([A-Z0-9_]+)\]\s*[:：]\s*([^\n\[]+)/g;
+    const cleaned = String(raw || '').replace(/\*\*\s*(\[[A-Z0-9_]+\])\s*[:：]?\s*\*\*/g, '$1:');
+    const re = /\[([A-Z0-9_]+)\]\s*[:：]\s*([^\n]+)/g;
     let m;
-    while ((m = re.exec(String(raw || ''))) !== null) {
-      out[m[1].trim()] = m[2].trim();
+    while ((m = re.exec(cleaned)) !== null) {
+      out[m[1].trim()] = m[2].replace(/^\*\*|\*\*$/g, '').trim();
     }
     return out;
   }
