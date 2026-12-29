@@ -11790,6 +11790,18 @@
               playDeskSfx('page');
               if (currentPassage) currentPassage.completedPages = Math.max(currentPassage.completedPages || 0, nextPage);
               recordDailyActivity('desk_page', currentPassage ? currentPassage.title : 'Desk Page');
+            if (typeof window.__neneLogActivity === 'function') {
+              window.__neneLogActivity({
+                id: `desk_day_${new Date().toISOString().slice(0, 10)}`,
+                mode: 'desk',
+                trackKey: 'desk',
+                trackLabel: 'DESK 抄写',
+                title: currentPassage ? currentPassage.title : 'Desk 抄写',
+                meta: '完成 1 页',
+                elapsedSec: 0,
+                accuracy: null
+              });
+            }
               updateArchiveStackVisual();
               showDeskToast(`✦ 第 ${prevPage + 1} 页已归档至左侧镇纸下`);
             }
@@ -12381,6 +12393,23 @@
         };
 
         const closeDeskStudio = () => {
+          if (typeof window.__neneDeskStartAt === 'number' && window.__neneDeskStartAt > 0) {
+            const dSec = Math.max(0, Math.min(3600, Math.round((Date.now() - window.__neneDeskStartAt) / 1000)));
+            window.__neneDeskStartAt = 0;
+            if (dSec >= 2 && typeof window.__neneLogActivity === 'function') {
+              const title = (typeof currentPassage !== 'undefined' && currentPassage && currentPassage.title) ? currentPassage.title : 'Desk 抄写';
+              window.__neneLogActivity({
+                id: `desk_day_${new Date().toISOString().slice(0, 10)}`,
+                mode: 'desk',
+                trackKey: 'desk',
+                trackLabel: 'DESK 抄写',
+                title,
+                meta: '抄写练习',
+                elapsedSec: dSec,
+                accuracy: null
+              });
+            }
+          }
           isOpen = false;
           stopAmbienceAudio();
           typeInput.blur();
@@ -18837,17 +18866,42 @@
     const tapeLabelOf = (it, fallbackTk) => {
       if (it && it.trackLabel) return it.trackLabel;
       const tk = (it && it.trackKey) || fallbackTk || '';
-      return (tk === 'lexicon' || tk === 'vocab') ? 'VOCAB' : (tk ? 'SCENARIO' : '');
+      if (tk === 'shadow') return 'SHADOW 跟读';
+      if (tk === 'desk') return 'DESK 抄写';
+      return (tk === 'lexicon' || tk === 'vocab') ? 'VOCAB 磁带' : (tk ? 'SCENARIO 磁带' : '');
     };
+    // Minimal mode-duration summary strip (only shows modes practiced today)
+    const modeSecMap = (ledger && ledger.modeSec && typeof ledger.modeSec === 'object') ? ledger.modeSec : {};
+    const modeParts = [
+      ['type', 'TYPE'],
+      ['desk', 'DESK'],
+      ['shadow', 'SHADOW']
+    ].filter(([k]) => Number(modeSecMap[k] || 0) > 0)
+     .map(([k, lbl]) => `${lbl} ${formatSec(modeSecMap[k])}`);
+    let stripEl = document.getElementById('v4120ModeStrip');
+    if (!stripEl && todayListEl && todayListEl.parentNode) {
+      stripEl = document.createElement('div');
+      stripEl.id = 'v4120ModeStrip';
+      stripEl.className = 'v4120-mode-strip';
+      todayListEl.parentNode.insertBefore(stripEl, todayListEl);
+    }
+    if (stripEl) {
+      stripEl.textContent = modeParts.join(' · ');
+      stripEl.style.display = modeParts.length ? 'block' : 'none';
+    }
+
     const displayToday = repItems.length
-      ? repItems.slice(0, 3).map(it => {
+      ? repItems.slice(0, 5).map(it => {
           const tape = tapeLabelOf(it, '');
-          const stage = it.stageName || it.stageZh || '';
-          const meta = [tape ? `${tape} 磁带` : '', stage].filter(Boolean).join(' · ');
+          const extra = it.meta || it.stageName || it.stageZh || '';
+          const meta = [tape, extra].filter(Boolean).join(' · ');
+          const accPart = (typeof it.rate === 'number' ? `${Math.round(it.rate)}%` : (typeof it.accuracy === 'number' ? `${Math.round(it.accuracy)}%` : ''));
+          const durPart = Number(it.elapsedSec || 0) > 0 ? formatSec(it.elapsedSec) : '';
+          const rightTxt = [accPart, durPart].filter(Boolean).join(' · ') || '✓';
           return {
             name: it.title || it.word || it.lineA || 'Practice task',
             meta,
-            rate: (typeof it.rate === 'number' ? `${Math.round(it.rate)}%` : (typeof it.accuracy === 'number' ? `${Math.round(it.accuracy)}%` : '✓'))
+            rate: rightTxt
           };
         })
       : todayCards.slice(0, 3).map(({ trackKey, item }) => ({
@@ -20618,3 +20672,106 @@ ${teachInp.value.trim() || '（空）'}
   };
 })();
 ;
+
+/* ===== Shadowing Bridge & Unified Daily Activity Logger ===== */
+window.__neneLogActivity = (entry) => {
+  try {
+    const d = new Date();
+    const tKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    let ledger = { dateKey: tKey, elapsedSec: 0, modeSec: {}, tasks: [], updatedAt: Date.now() };
+    try {
+      const raw = JSON.parse(localStorage.getItem('nene_daily_progress_v1') || '{}');
+      if (raw && raw.dateKey === tKey) {
+        ledger = {
+          dateKey: tKey,
+          elapsedSec: Math.max(0, Number(raw.elapsedSec || 0)),
+          modeSec: (raw.modeSec && typeof raw.modeSec === 'object') ? raw.modeSec : {},
+          tasks: Array.isArray(raw.tasks) ? raw.tasks : [],
+          updatedAt: Number(raw.updatedAt || 0)
+        };
+      }
+    } catch {}
+    const mode = String((entry && entry.mode) || 'type').toLowerCase();
+    const addSec = Math.max(0, Math.round(Number((entry && entry.elapsedSec) || 0)));
+    ledger.elapsedSec += addSec;
+    if (addSec > 0) ledger.modeSec[mode] = Math.max(0, Number(ledger.modeSec[mode] || 0)) + addSec;
+
+    const id = String((entry && entry.id) || `${mode}_${Date.now()}`);
+    const prevIdx = ledger.tasks.findIndex(x => String(x.id) === id);
+    const prevSec = prevIdx >= 0 ? Math.max(0, Number(ledger.tasks[prevIdx].elapsedSec || 0)) : 0;
+    const item = {
+      id,
+      mode,
+      trackKey: (entry && entry.trackKey) || mode,
+      trackLabel: (entry && entry.trackLabel) || mode.toUpperCase(),
+      title: (entry && entry.title) || mode.toUpperCase(),
+      meta: (entry && entry.meta) || '',
+      elapsedSec: prevSec + addSec,
+      accuracy: (entry && typeof entry.accuracy === 'number' && isFinite(entry.accuracy)) ? Math.round(entry.accuracy) : null,
+      rate: (entry && typeof entry.accuracy === 'number' && isFinite(entry.accuracy)) ? Math.round(entry.accuracy) : null,
+      completedAt: Date.now()
+    };
+    if (prevIdx >= 0) ledger.tasks[prevIdx] = item;
+    else ledger.tasks.push(item);
+    ledger.updatedAt = Date.now();
+    localStorage.setItem('nene_daily_progress_v1', JSON.stringify(ledger));
+  } catch {}
+};
+
+window.__neneShadowBridge = {
+  getLang: () => (typeof state !== 'undefined' && state.lang) ? state.lang : 'en',
+  toast: (msg) => { if (typeof toast === 'function') toast(msg); },
+  getCards: () => {
+    try {
+      if (typeof state === 'undefined' || !state.archives) return [];
+      const lang = state.lang || 'en';
+      const sc = (state.archives[lang] && state.archives[lang].scenario) || [];
+      const lx = (state.archives[lang] && state.archives[lang].lexicon) || [];
+      const out = [];
+      sc.slice(0, 30).forEach(it => {
+        const txt = String(it.meaning || it.reply || it.word || '').trim();
+        if (txt) out.push({ tag: 'SCENARIO', text: txt, lang: lang === 'ko' ? 'ko-KR' : (lang === 'ja' ? 'ja-JP' : 'en-US') });
+      });
+      lx.slice(0, 30).forEach(it => {
+        const txt = String(it.word || it.meaning || '').trim();
+        if (txt) out.push({ tag: 'VOCAB', text: txt, lang: lang === 'ko' ? 'ko-KR' : (lang === 'ja' ? 'ja-JP' : 'en-US') });
+      });
+      return out;
+    } catch { return []; }
+  },
+  addCard: ({ type, text, notes, lang }) => {
+    try {
+      const clean = String(text || '').trim();
+      if (!clean || typeof state === 'undefined' || !state.archives) return;
+      const targetLang = (lang && state.archives[lang]) ? lang : (state.lang || 'en');
+      const trackKey = type === 'phrase' ? 'lexicon' : 'scenario';
+      const newItem = {
+        id: `shdw_${Date.now()}`,
+        word: clean,
+        meaning: trackKey === 'scenario' ? clean : (notes || clean),
+        notes: notes || '',
+        createdAt: Date.now(),
+        tests: 0,
+        deepReviews: 0,
+        lastRate: 0,
+        rings: { r1: false, r2: false, r3: false, r4: false, r5: false }
+      };
+      state.archives[targetLang][trackKey].unshift(newItem);
+      if (state.selectedIdx) state.selectedIdx[trackKey] = 0;
+      if (typeof saveState === 'function') saveState();
+      if (typeof renderTrackBrowser === 'function') renderTrackBrowser();
+      if (typeof toast === 'function') toast(`已存到 ${trackKey === 'lexicon' ? 'VOCAB' : 'SCENARIO'} 磁带 ✓`);
+    } catch {}
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  const shdwBtn = document.getElementById('btnTrackShadow');
+  if (shdwBtn) {
+    shdwBtn.addEventListener('click', () => {
+      if (window.NeneShadowing && typeof window.NeneShadowing.open === 'function') {
+        window.NeneShadowing.open();
+      }
+    });
+  }
+});
