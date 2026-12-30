@@ -18,6 +18,7 @@
 
   <link rel="stylesheet" href="./styles.css" />
 <link rel="stylesheet" href="./shadowing.css" />
+  <link rel="stylesheet" href="./longflow.css" />
 </head>
 <body>
   <!-- 1. COLD-START LAUNCH SPLASH (SCHEME A · GLIDE) -->
@@ -429,7 +430,7 @@
       <div class="track-mid-actions">
         <button type="button" class="pill-action-btn is-today-test" id="btnTrackTodayTest">TEST ●</button>
         <button type="button" class="pill-action-btn" id="btnTrackType" style="background:#475232;color:#FBF0BA;">TYPE ⌨</button>
-        <button type="button" class="pill-action-btn is-desk" id="btnTrackDesk">DESK ✒</button>
+        <button type="button" class="pill-action-btn is-desk" id="btnTrackDesk">READ ✒</button>
         <button type="button" class="pill-action-btn" id="btnTrackShadow">SHADOW 〰</button>
 
       </div>
@@ -1835,6 +1836,28 @@
 </div>
 
   <section id="shadowingOverlay" class="shdw-overlay" aria-hidden="true"></section>
+  <div id="readChooserModal" aria-hidden="true">
+    <div class="read-chooser-sheet" role="dialog" aria-label="选择长文模式">
+      <div class="read-chooser-head">
+        <span class="read-chooser-kicker">READ</span>
+        <button type="button" class="read-chooser-close" id="readChooserCloseBtn" aria-label="关闭">×</button>
+      </div>
+      <div class="read-chooser-grid">
+        <button type="button" class="read-chooser-card" id="readChooseDeskBtn">
+          <span class="read-chooser-icon">✒</span>
+          <span class="read-chooser-title">DESK</span>
+          <span class="read-chooser-desc">3D 书桌抄写与阅读</span>
+        </button>
+        <button type="button" class="read-chooser-card is-flow" id="readChooseFlowBtn">
+          <span class="read-chooser-icon">〰</span>
+          <span class="read-chooser-title">FLOW</span>
+          <span class="read-chooser-desc">轻读轮换与精读流</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <section id="longFlowOverlay" aria-hidden="true"></section>
+  <script src="./longflow.js" defer></script>
   <script src="./shadowing.js" defer></script>
   <script src="./app.js" defer></script>
 </body>

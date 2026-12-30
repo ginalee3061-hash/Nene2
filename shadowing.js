@@ -320,7 +320,10 @@
               <button class="shdw-btn" id="shdwQuickABtn" type="button">A</button>
               <button class="shdw-btn" id="shdwQuickBBtn" type="button" disabled>B</button>
             </div>
-            <input class="shdw-note-input" id="shdwStageNoteInput" type="text" placeholder="笔记…" />
+            <div class="shdw-note-fold-bar">
+              <button class="shdw-note-toggle-btn" id="shdwNoteToggleBtn" type="button">✎ 笔记<span class="shdw-note-dot"></span></button>
+            </div>
+            <input class="shdw-note-input is-collapsed" id="shdwStageNoteInput" type="text" placeholder="笔记…" />
           </div>
 
           <div class="shdw-stage-nav">
@@ -351,8 +354,10 @@
             </div>
           </div>
           <div class="shdw-panel">
-            <span class="shdw-sec-label">本轮笔记</span>
-            <div id="shdwFinalNotesList" style="display:flex;flex-direction:column;gap:6px;"></div>
+            <details class="shdw-summary-notes-fold" id="shdwFinalNotesFold">
+              <summary id="shdwFinalNotesSummary">本轮笔记</summary>
+              <div id="shdwFinalNotesList" style="display:flex;flex-direction:column;gap:6px;"></div>
+            </details>
             <textarea class="shdw-final-note-input" id="shdwFinalReflectionInput" placeholder="写下感想或学到的点…"></textarea>
             <div class="shdw-card-tag-row">
               <button class="shdw-tag-pill-btn" data-shdw-cardtype="phrase" type="button">＋ 短语</button>
@@ -473,6 +478,18 @@
     const quickABtn = $("shdwQuickABtn");
     const quickBBtn = $("shdwQuickBBtn");
     const stageNoteInput = $("shdwStageNoteInput");
+    const noteToggleBtn = $("shdwNoteToggleBtn");
+    const syncNoteDot = () => {
+      if (!noteToggleBtn || !stageNoteInput) return;
+      noteToggleBtn.classList.toggle("has-note", Boolean(String(stageNoteInput.value || "").trim()));
+    };
+    if (noteToggleBtn && stageNoteInput) {
+      noteToggleBtn.addEventListener("click", () => {
+        const collapsed = stageNoteInput.classList.toggle("is-collapsed");
+        if (!collapsed) stageNoteInput.focus();
+      });
+      stageNoteInput.addEventListener("input", syncNoteDot);
+    }
     const prevStageBtn = $("shdwPrevStageBtn");
     const nextStageBtn = $("shdwNextStageBtn");
 
@@ -608,20 +625,20 @@
     tokEditor.querySelectorAll("[data-shdw-sz]").forEach(btn => {
       btn.addEventListener("click", () => {
         if (selectedTokIdx < 0) return;
-        tokens[selectedTokIdx].sz = btn.getAttribute("data-shdw-sz");
+        tokens[selectedTokIdx].sz = btn.getAttribute("data-shdw-sz"); selectedTokIdx = -1;
         renderTokens(); syncEditor();
       });
     });
     tokEditor.querySelectorAll("[data-shdw-hl]").forEach(btn => {
       btn.addEventListener("click", () => {
         if (selectedTokIdx < 0) return;
-        tokens[selectedTokIdx].hl = btn.getAttribute("data-shdw-hl");
+        tokens[selectedTokIdx].hl = btn.getAttribute("data-shdw-hl"); selectedTokIdx = -1;
         renderTokens(); syncEditor();
       });
     });
     toggleLinkBtn.addEventListener("click", () => {
       if (selectedTokIdx < 0) return;
-      tokens[selectedTokIdx].link = !tokens[selectedTokIdx].link;
+      tokens[selectedTokIdx].link = !tokens[selectedTokIdx].link; selectedTokIdx = -1;
       renderTokens(); syncEditor();
     });
     parenInput.addEventListener("input", () => {

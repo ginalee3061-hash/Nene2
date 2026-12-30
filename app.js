@@ -11067,16 +11067,20 @@
           if (!Array.isArray(state.deskShelf)) state.deskShelf = [];
           if (state.deskShelf.length === 0) {
             const now = Date.now();
+            const guides = (window.__neneLongFlow && window.__neneLongFlow.guides) || null;
             ['en', 'ja', 'ko'].forEach((lng, idx) => {
-              const st = DESK_STARTERS[lng];
+              const g = guides && guides[lng];
+              const st = g || DESK_STARTERS[lng];
               state.deskShelf.push({
                 id: st.id,
                 title: st.title,
                 lang: st.lang,
                 text: st.text,
+                flowSegments: g ? JSON.parse(JSON.stringify(g.flowSegments)) : undefined,
                 wordIdx: 0,
                 highlights: [],
                 completedPages: 0,
+                progress: g ? { flow: { cursor: 0, total: g.flowSegments.length, updatedAt: now } } : undefined,
                 createdAt: now - (3 - idx) * 1000,
                 updatedAt: now - (3 - idx) * 1000
               });
@@ -12425,9 +12429,21 @@
         };
 
         // --- Event Bindings ---
+        window.__neneOpenDeskById = (id) => {
+          const found = (state.deskShelf || []).find(p => p.id === id);
+          if (found) {
+            state.deskActiveId = found.id;
+            saveState();
+          }
+          openDeskStudio();
+        };
+
         btnTrackDesk.addEventListener('click', () => {
           playSfx('clack');
-          openDeskStudio();
+          const modal = document.getElementById('readChooserModal');
+          if (!modal) { openDeskStudio(); return; }
+          modal.classList.add('is-open');
+          modal.setAttribute('aria-hidden', 'false');
         });
 
         btnExit.addEventListener('click', () => {
@@ -20775,3 +20791,76 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
+
+
+/* ===== READ Chooser & Shared LongFlow Bridge ===== */
+window.__neneFlowBridge = {
+  getLang: () => (typeof state !== 'undefined' && state.lang) ? state.lang : 'en',
+  setLang: (lang) => {
+    try {
+      if (typeof state !== 'undefined' && (lang === 'en' || lang === 'ja' || lang === 'ko')) {
+        state.lang = lang;
+        if (typeof saveState === 'function') saveState();
+        if (typeof renderTrackBrowser === 'function') renderTrackBrowser();
+      }
+    } catch {}
+  },
+  getShelf: () => {
+    if (typeof state !== 'undefined') {
+      if (!Array.isArray(state.deskShelf)) state.deskShelf = [];
+      return state.deskShelf;
+    }
+    return [];
+  },
+  saveShelf: (nextList) => {
+    try {
+      if (typeof state !== 'undefined') {
+        if (Array.isArray(nextList)) state.deskShelf = nextList;
+        if (typeof saveState === 'function') saveState();
+      }
+    } catch {}
+  },
+  openDeskPassage: (id) => {
+    if (typeof window.__neneOpenDeskById === 'function') {
+      window.__neneOpenDeskById(id);
+    }
+  },
+  logActivity: (entry) => {
+    if (typeof window.__neneLogActivity === 'function') {
+      window.__neneLogActivity(entry);
+    }
+  },
+  toast: (msg) => {
+    if (typeof toast === 'function') toast(msg);
+  }
+};
+
+(() => {
+  const initReadChooser = () => {
+    const modal = document.getElementById('readChooserModal');
+    const closeBtn = document.getElementById('readChooserCloseBtn');
+    const deskBtn = document.getElementById('readChooseDeskBtn');
+    const flowBtn = document.getElementById('readChooseFlowBtn');
+    if (!modal) return;
+    const hide = () => {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+    };
+    if (closeBtn) closeBtn.addEventListener('click', hide);
+    modal.addEventListener('click', (e) => { if (e.target === modal) hide(); });
+    if (deskBtn) deskBtn.addEventListener('click', () => {
+      hide();
+      if (typeof window.__neneOpenDeskById === 'function') {
+        window.__neneOpenDeskById(state && state.deskActiveId);
+      }
+    });
+    if (flowBtn) flowBtn.addEventListener('click', () => {
+      hide();
+      if (window.__neneLongFlow && typeof window.__neneLongFlow.open === 'function') {
+        window.__neneLongFlow.open();
+      }
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initReadChooser);
+  else initReadChooser();
+})();
