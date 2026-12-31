@@ -17654,7 +17654,7 @@
   // =========================================================================
   const overlay = document.getElementById('v480ReceiptOverlay');
   const sceneLayer = document.getElementById('v480SceneLayer');
-  const printerCanvas = document.getElementById('v480PrinterCanvas');
+  const printerCanvas = null; /* 3D thermal receipt printer removed; replaced by summary.js */
   const tearCanvas = document.getElementById('v480TearCanvas');
   const tearCtx = tearCanvas.getContext('2d');
   const tearZone = document.getElementById('v480TearZone');
@@ -18050,7 +18050,7 @@
     if (pState.threeInited || typeof THREE === 'undefined') return;
     pState.threeInited = true;
 
-    renderer = new THREE.WebGLRenderer({ canvas: printerCanvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    if (!printerCanvas) return; renderer = new THREE.WebGLRenderer({ canvas: printerCanvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -18492,7 +18492,7 @@
   }
 
   printBtn.addEventListener('click', startPrint);
-  printerCanvas.addEventListener('click', () => { if (pState.mode === 'IDLE') startPrint(); });
+  if (printerCanvas) printerCanvas.addEventListener('click', () => { if (pState.mode === 'IDLE') startPrint(); });
   quickTearBtn.addEventListener('click', () => { if (pState.mode === 'READY_TO_TEAR') completeTear(); });
   closePrinterBtn.addEventListener('click', closeReceiptOverlay);
   function sfxVacuumWhoosh() {

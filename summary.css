@@ -1,0 +1,220 @@
+/* ===== Today's 3-Task Summary Screen (Zero 3D, Replaces Receipt Printer) ===== */
+#dailySummaryOverlay {
+  --sum-bg: #1B1B19;
+  --sum-paper: #FAF5E8;
+  --sum-ink: #22211C;
+  --sum-muted: #6E685B;
+  --sum-line: rgba(34, 33, 28, 0.12);
+  --sum-gold: #D9B44A;
+  --sum-sage: #475232;
+  --sum-pass: #2F7D4A;
+  --sum-retry: #B8523A;
+
+  position: fixed;
+  inset: 0;
+  z-index: 9600;
+  background: rgba(16, 16, 14, 0.88);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: max(18px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans JP", "Noto Sans KR", sans-serif;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+#dailySummaryOverlay:not(.is-open) * {
+  pointer-events: none !important;
+}
+#dailySummaryOverlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+#dailySummaryOverlay *,
+#dailySummaryOverlay *::before,
+#dailySummaryOverlay *::after {
+  box-sizing: border-box;
+}
+#dailySummaryOverlay .sum-sheet {
+  width: 100%;
+  max-width: 460px;
+  background: var(--sum-paper);
+  color: var(--sum-ink);
+  border-radius: 22px;
+  padding: 20px 18px 22px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#dailySummaryOverlay .sum-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--sum-line);
+}
+#dailySummaryOverlay .sum-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--sum-muted);
+}
+#dailySummaryOverlay .sum-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--sum-ink);
+  margin-top: 2px;
+}
+#dailySummaryOverlay .sum-meta {
+  font-size: 12px;
+  color: var(--sum-muted);
+  margin-top: 2px;
+}
+#dailySummaryOverlay .sum-close-btn {
+  border: 1px solid var(--sum-line);
+  background: rgba(34, 33, 28, 0.04);
+  color: var(--sum-ink);
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+#dailySummaryOverlay .sum-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#dailySummaryOverlay .sum-task-card {
+  border: 1px solid var(--sum-line);
+  background: #FFFDF7;
+  border-radius: 14px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#dailySummaryOverlay .sum-task-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#dailySummaryOverlay .sum-task-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--sum-ink);
+  word-break: break-word;
+}
+#dailySummaryOverlay .sum-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: rgba(34, 33, 28, 0.08);
+  color: var(--sum-muted);
+}
+#dailySummaryOverlay .sum-badge.is-pass {
+  background: rgba(47, 125, 74, 0.14);
+  color: var(--sum-pass);
+}
+#dailySummaryOverlay .sum-badge.is-retry {
+  background: rgba(184, 82, 58, 0.14);
+  color: var(--sum-retry);
+}
+#dailySummaryOverlay .sum-row {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--sum-muted);
+  word-break: break-word;
+}
+#dailySummaryOverlay .sum-row strong {
+  color: var(--sum-ink);
+  font-weight: 600;
+}
+#dailySummaryOverlay .sum-ai-box {
+  border-top: 1px dashed var(--sum-line);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#dailySummaryOverlay .sum-ai-tip {
+  font-size: 12px;
+  color: var(--sum-muted);
+  line-height: 1.45;
+}
+#dailySummaryOverlay .sum-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#dailySummaryOverlay .sum-btn {
+  border: 1px solid rgba(34, 33, 28, 0.18);
+  background: #FFFDF7;
+  color: var(--sum-ink);
+  border-radius: 12px;
+  padding: 11px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#dailySummaryOverlay .sum-btn:active { transform: scale(0.98); }
+#dailySummaryOverlay .sum-btn.is-primary {
+  background: var(--sum-sage);
+  border-color: var(--sum-sage);
+  color: #FBF0BA;
+}
+#dailySummaryOverlay .sum-paste-input {
+  width: 100%;
+  min-height: 92px;
+  border: 1px solid rgba(34, 33, 28, 0.18);
+  background: #FFFDF7;
+  color: var(--sum-ink);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 16px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  font-family: inherit;
+}
+#dailySummaryOverlay .sum-paste-input:focus {
+  border-color: var(--sum-sage);
+}
+#dailySummaryOverlay .sum-parsed {
+  border: 1px solid rgba(71, 82, 50, 0.22);
+  background: rgba(71, 82, 50, 0.06);
+  border-radius: 14px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--sum-ink);
+}
+#dailySummaryOverlay .sum-parsed-item strong {
+  color: var(--sum-sage);
+  font-weight: 700;
+}
+#dailySummaryOverlay .sum-toast {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sum-pass);
+  min-height: 16px;
+}

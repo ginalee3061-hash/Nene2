@@ -996,10 +996,16 @@ ${selectedLines.map((l, i) => `${i + 1}. ${l}`).join('\n')}`;
         createdAt: now,
         updatedAt: now
       };
-      shelf.unshift(art);
-      saveShelf(shelf);
-      showToast('已保存（Desk 与 Flow 互通）');
-      openPreview(art.id);
+      try {
+        const nextShelf = Array.isArray(shelf) ? shelf.slice() : [];
+        nextShelf.unshift(art);
+        saveShelf(nextShelf);
+        showToast('已保存（Desk 与 Flow 互通）');
+        openPreview(art.id);
+      } catch (err) {
+        showToast('保存失败，请重试');
+        console.error('LongFlow save error:', err);
+      }
     });
 
     overlay.querySelector('#lflEditToggle').addEventListener('click', () => {
@@ -1105,8 +1111,11 @@ ${selectedLines.map((l, i) => `${i + 1}. ${l}`).join('\n')}`;
     clearTimers();
     logFlowElapsed((getActiveArticle() || {}).title || 'Flow 长文', false);
     isOpen = false;
+    try { if (document.activeElement && overlay.contains(document.activeElement)) document.activeElement.blur(); } catch {}
     overlay.classList.remove('is-open');
     overlay.setAttribute('aria-hidden', 'true');
+    const chooser = document.getElementById('readChooserModal');
+    if (chooser) { chooser.classList.remove('is-open'); chooser.setAttribute('aria-hidden', 'true'); }
   }
 
   window.__neneLongFlow = {

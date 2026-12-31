@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="./styles.css" />
 <link rel="stylesheet" href="./shadowing.css" />
   <link rel="stylesheet" href="./longflow.css" />
+  <link rel="stylesheet" href="./summary.css" />
 </head>
 <body>
   <!-- 1. COLD-START LAUNCH SPLASH (SCHEME A · GLIDE) -->
@@ -1648,7 +1649,7 @@
 <!-- === V4.8.0: 3D THERMAL RECEIPT PRINTER + SOFT-PAPER SPRING-MESH CANVAS + BENTO OVERVIEW === -->
 
 <!-- 3D Thermal Printer & Soft Cloth-Physics Receipt DOM -->
-<div id="v480ReceiptOverlay" aria-hidden="true">
+<div id="v480ReceiptOverlay" aria-hidden="true" style="display:none !important;">
   <div id="v480SceneLayer">
     <canvas id="v480PrinterCanvas"></canvas>
   </div>
@@ -1859,6 +1860,8 @@
   <section id="longFlowOverlay" aria-hidden="true"></section>
   <script src="./longflow.js" defer></script>
   <script src="./shadowing.js" defer></script>
+  <section id="dailySummaryOverlay" aria-hidden="true"></section>
   <script src="./app.js" defer></script>
+  <script src="./summary.js" defer></script>
 </body>
 </html>
