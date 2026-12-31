@@ -940,9 +940,21 @@ ${selectedLines.map((l, i) => `${i + 1}. ${l}`).join('\n')}`;
         getBridge().openDeskPassage(id);
         return;
       }
-      const goFlow = e.target.closest('[data-lfl-open-flow]');
-      if (goFlow) {
-        openPreview(goFlow.dataset.lflOpenFlow);
+      const flowChip = e.target.closest('.lfl-card-chip.is-flow');
+      if (flowChip) {
+        e.stopPropagation();
+        openPreview(flowChip.dataset.lflOpenFlow);
+        return;
+      }
+      const goCard = e.target.closest('[data-lfl-open-flow]');
+      if (goCard) {
+        const id = goCard.dataset.lflOpenFlow;
+        const art = getShelf().find(a => a.id === id);
+        if (typeof window.__neneOpenReadChooser === 'function') {
+          window.__neneOpenReadChooser(id, art ? (art.title || '未命名长文') : '');
+        } else {
+          openPreview(id);
+        }
       }
     });
 
@@ -999,7 +1011,11 @@ ${selectedLines.map((l, i) => `${i + 1}. ${l}`).join('\n')}`;
       try {
         const nextShelf = Array.isArray(shelf) ? shelf.slice() : [];
         nextShelf.unshift(art);
-        saveShelf(nextShelf);
+        const ok = saveShelf(nextShelf);
+        if (ok === false) {
+          showToast('保存失败，请检查存储空间');
+          return;
+        }
         showToast('已保存（Desk 与 Flow 互通）');
         openPreview(art.id);
       } catch (err) {

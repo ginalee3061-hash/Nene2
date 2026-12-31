@@ -12438,12 +12438,105 @@
           openDeskStudio();
         };
 
+        window.__neneFlowBridge = {
+          getLang: () => (state && state.lang) ? state.lang : 'en',
+          setLang: (lang) => {
+            try {
+              if (lang === 'en' || lang === 'ja' || lang === 'ko') {
+                state.lang = lang;
+                saveState();
+                if (typeof renderTrackBrowser === 'function') renderTrackBrowser();
+                return true;
+              }
+            } catch {}
+            return false;
+          },
+          getShelf: () => {
+            if (!Array.isArray(state.deskShelf)) state.deskShelf = [];
+            return state.deskShelf;
+          },
+          saveShelf: (nextList) => {
+            try {
+              if (Array.isArray(nextList)) {
+                state.deskShelf = nextList;
+              }
+              saveState();
+              return true;
+            } catch (err) {
+              console.error('saveShelf failed:', err);
+              return false;
+            }
+          },
+          openDeskPassage: (id) => {
+            if (typeof window.__neneOpenDeskById === 'function') {
+              window.__neneOpenDeskById(id);
+            }
+          },
+          logActivity: (entry) => {
+            if (typeof window.__neneLogActivity === 'function') {
+              window.__neneLogActivity(entry);
+            }
+          },
+          toast: (msg) => {
+            if (typeof toast === 'function') toast(msg);
+          }
+        };
+
+        window.__neneShadowBridge = {
+          getLang: () => (state && state.lang) ? state.lang : 'en',
+          toast: (msg) => { if (typeof toast === 'function') toast(msg); },
+          getCards: () => {
+            try {
+              if (!state || !state.archives) return [];
+              const lang = state.lang || 'en';
+              const sc = (state.archives[lang] && state.archives[lang].scenario) || [];
+              const lx = (state.archives[lang] && state.archives[lang].lexicon) || [];
+              const out = [];
+              sc.slice(0, 30).forEach(it => {
+                const txt = String(it.meaning || it.reply || it.word || '').trim();
+                if (txt) out.push({ tag: 'SCENARIO', text: txt, lang: lang === 'ko' ? 'ko-KR' : (lang === 'ja' ? 'ja-JP' : 'en-US') });
+              });
+              lx.slice(0, 30).forEach(it => {
+                const txt = String(it.word || it.meaning || '').trim();
+                if (txt) out.push({ tag: 'VOCAB', text: txt, lang: lang === 'ko' ? 'ko-KR' : (lang === 'ja' ? 'ja-JP' : 'en-US') });
+              });
+              return out;
+            } catch { return []; }
+          },
+          addCard: ({ type, text, notes, lang }) => {
+            try {
+              const clean = String(text || '').trim();
+              if (!clean || !state || !state.archives) return;
+              const targetLang = (lang && state.archives[lang]) ? lang : (state.lang || 'en');
+              const trackKey = type === 'phrase' ? 'lexicon' : 'scenario';
+              const newItem = {
+                id: `shdw_${Date.now()}`,
+                word: clean,
+                meaning: trackKey === 'scenario' ? clean : (notes || clean),
+                notes: notes || '',
+                createdAt: Date.now(),
+                tests: 0,
+                deepReviews: 0,
+                lastRate: 0,
+                rings: { r1: false, r2: false, r3: false, r4: false, r5: false }
+              };
+              state.archives[targetLang][trackKey].unshift(newItem);
+              if (state.selectedIdx) state.selectedIdx[trackKey] = 0;
+              saveState();
+              if (typeof renderTrackBrowser === 'function') renderTrackBrowser();
+              if (typeof toast === 'function') toast(`已存到 ${trackKey === 'lexicon' ? 'VOCAB' : 'SCENARIO'} 磁带 ✓`);
+            } catch {}
+          }
+        };
+
+        // Clicking READ opens the unified article library immediately (defaults to main app state.lang)
         btnTrackDesk.addEventListener('click', () => {
           playSfx('clack');
-          const modal = document.getElementById('readChooserModal');
-          if (!modal) { openDeskStudio(); return; }
-          modal.classList.add('is-open');
-          modal.setAttribute('aria-hidden', 'false');
+          if (window.__neneLongFlow && typeof window.__neneLongFlow.open === 'function') {
+            window.__neneLongFlow.open();
+          } else {
+            openDeskStudio();
+          }
         });
 
         btnExit.addEventListener('click', () => {
@@ -20734,53 +20827,6 @@ window.__neneLogActivity = (entry) => {
   } catch {}
 };
 
-window.__neneShadowBridge = {
-  getLang: () => (typeof state !== 'undefined' && state.lang) ? state.lang : 'en',
-  toast: (msg) => { if (typeof toast === 'function') toast(msg); },
-  getCards: () => {
-    try {
-      if (typeof state === 'undefined' || !state.archives) return [];
-      const lang = state.lang || 'en';
-      const sc = (state.archives[lang] && state.archives[lang].scenario) || [];
-      const lx = (state.archives[lang] && state.archives[lang].lexicon) || [];
-      const out = [];
-      sc.slice(0, 30).forEach(it => {
-        const txt = String(it.meaning || it.reply || it.word || '').trim();
-        if (txt) out.push({ tag: 'SCENARIO', text: txt, lang: lang === 'ko' ? 'ko-KR' : (lang === 'ja' ? 'ja-JP' : 'en-US') });
-      });
-      lx.slice(0, 30).forEach(it => {
-        const txt = String(it.word || it.meaning || '').trim();
-        if (txt) out.push({ tag: 'VOCAB', text: txt, lang: lang === 'ko' ? 'ko-KR' : (lang === 'ja' ? 'ja-JP' : 'en-US') });
-      });
-      return out;
-    } catch { return []; }
-  },
-  addCard: ({ type, text, notes, lang }) => {
-    try {
-      const clean = String(text || '').trim();
-      if (!clean || typeof state === 'undefined' || !state.archives) return;
-      const targetLang = (lang && state.archives[lang]) ? lang : (state.lang || 'en');
-      const trackKey = type === 'phrase' ? 'lexicon' : 'scenario';
-      const newItem = {
-        id: `shdw_${Date.now()}`,
-        word: clean,
-        meaning: trackKey === 'scenario' ? clean : (notes || clean),
-        notes: notes || '',
-        createdAt: Date.now(),
-        tests: 0,
-        deepReviews: 0,
-        lastRate: 0,
-        rings: { r1: false, r2: false, r3: false, r4: false, r5: false }
-      };
-      state.archives[targetLang][trackKey].unshift(newItem);
-      if (state.selectedIdx) state.selectedIdx[trackKey] = 0;
-      if (typeof saveState === 'function') saveState();
-      if (typeof renderTrackBrowser === 'function') renderTrackBrowser();
-      if (typeof toast === 'function') toast(`已存到 ${trackKey === 'lexicon' ? 'VOCAB' : 'SCENARIO'} 磁带 ✓`);
-    } catch {}
-  }
-};
-
 document.addEventListener('DOMContentLoaded', () => {
   const shdwBtn = document.getElementById('btnTrackShadow');
   if (shdwBtn) {
@@ -20792,71 +20838,44 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-
-/* ===== READ Chooser & Shared LongFlow Bridge ===== */
-window.__neneFlowBridge = {
-  getLang: () => (typeof state !== 'undefined' && state.lang) ? state.lang : 'en',
-  setLang: (lang) => {
-    try {
-      if (typeof state !== 'undefined' && (lang === 'en' || lang === 'ja' || lang === 'ko')) {
-        state.lang = lang;
-        if (typeof saveState === 'function') saveState();
-        if (typeof renderTrackBrowser === 'function') renderTrackBrowser();
-      }
-    } catch {}
-  },
-  getShelf: () => {
-    if (typeof state !== 'undefined') {
-      if (!Array.isArray(state.deskShelf)) state.deskShelf = [];
-      return state.deskShelf;
-    }
-    return [];
-  },
-  saveShelf: (nextList) => {
-    try {
-      if (typeof state !== 'undefined') {
-        if (Array.isArray(nextList)) state.deskShelf = nextList;
-        if (typeof saveState === 'function') saveState();
-      }
-    } catch {}
-  },
-  openDeskPassage: (id) => {
-    if (typeof window.__neneOpenDeskById === 'function') {
-      window.__neneOpenDeskById(id);
-    }
-  },
-  logActivity: (entry) => {
-    if (typeof window.__neneLogActivity === 'function') {
-      window.__neneLogActivity(entry);
-    }
-  },
-  toast: (msg) => {
-    if (typeof toast === 'function') toast(msg);
-  }
-};
-
+/* ===== READ Per-Article Chooser (DESK vs FLOW) ===== */
 (() => {
+  let pendingArticleId = null;
   const initReadChooser = () => {
     const modal = document.getElementById('readChooserModal');
     const closeBtn = document.getElementById('readChooserCloseBtn');
     const deskBtn = document.getElementById('readChooseDeskBtn');
     const flowBtn = document.getElementById('readChooseFlowBtn');
+    const kicker = modal ? modal.querySelector('.read-chooser-kicker') : null;
     if (!modal) return;
     const hide = () => {
       modal.classList.remove('is-open');
       modal.setAttribute('aria-hidden', 'true');
     };
+    window.__neneOpenReadChooser = (articleId, title) => {
+      pendingArticleId = articleId || null;
+      if (kicker) kicker.textContent = title ? title.slice(0, 26) : 'READ';
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+    };
     if (closeBtn) closeBtn.addEventListener('click', hide);
     modal.addEventListener('click', (e) => { if (e.target === modal) hide(); });
     if (deskBtn) deskBtn.addEventListener('click', () => {
+      const id = pendingArticleId;
       hide();
+      if (window.__neneLongFlow && typeof window.__neneLongFlow.close === 'function') {
+        window.__neneLongFlow.close();
+      }
       if (typeof window.__neneOpenDeskById === 'function') {
-        window.__neneOpenDeskById(state && state.deskActiveId);
+        window.__neneOpenDeskById(id);
       }
     });
     if (flowBtn) flowBtn.addEventListener('click', () => {
+      const id = pendingArticleId;
       hide();
-      if (window.__neneLongFlow && typeof window.__neneLongFlow.open === 'function') {
+      if (window.__neneLongFlow && typeof window.__neneLongFlow.openPassage === 'function' && id) {
+        window.__neneLongFlow.openPassage(id);
+      } else if (window.__neneLongFlow && typeof window.__neneLongFlow.open === 'function') {
         window.__neneLongFlow.open();
       }
     });
