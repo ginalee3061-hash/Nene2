@@ -16364,3 +16364,93 @@ body.weekly-active #btnHomeOpenOverview {
 }
 
 html, body { max-width: 100% !important; overflow-x: clip !important; }
+
+
+/* ===== READ Per-Article Chooser Modal Fix (v4.12.13) ===== */
+#readChooserModal {
+  position: fixed;
+  inset: 0;
+  z-index: 9700;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(18, 19, 22, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+#readChooserModal.is-open {
+  display: flex;
+  pointer-events: auto;
+}
+#readChooserModal .read-chooser-sheet {
+  width: min(360px, 100%);
+  background: #f7eedb;
+  color: #2b221e;
+  border-radius: 24px;
+  padding: 18px 18px 20px;
+  border: 2.5px solid #e94e1b;
+  box-shadow: 0 8px 0 #b83d14, 0 24px 48px rgba(0, 0, 0, 0.45);
+}
+#readChooserModal .read-chooser-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+#readChooserModal .read-chooser-kicker {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #e94e1b;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 260px;
+}
+#readChooserModal .read-chooser-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(43, 34, 30, 0.22);
+  background: rgba(255, 255, 255, 0.6);
+  color: #2b221e;
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+#readChooserModal .read-chooser-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+#readChooserModal .read-chooser-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px 12px;
+  border-radius: 18px;
+  border: none;
+  background: #5a6630;
+  color: #f7eedb;
+  box-shadow: 0 5px 0 #3f4821;
+  text-align: left;
+  cursor: pointer;
+}
+#readChooserModal .read-chooser-card.is-flow {
+  background: #e9944c;
+  color: #2b221e;
+  box-shadow: 0 5px 0 #b86a29;
+}
+#readChooserModal .read-chooser-card:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 rgba(0,0,0,0.28);
+}
+#readChooserModal .read-chooser-icon { font-size: 20px; line-height: 1; }
+#readChooserModal .read-chooser-title { font-size: 16px; font-weight: 800; letter-spacing: 0.04em; }
+#readChooserModal .read-chooser-desc { font-size: 11px; opacity: 0.9; line-height: 1.35; }
